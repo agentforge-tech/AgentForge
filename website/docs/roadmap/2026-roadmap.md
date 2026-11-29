@@ -79,7 +79,7 @@ AgentForge
 
 ### 外部协议转 Function Call 协议与执行
 
-> **核心代码**：<a href="https://github.com/agentforge-tech/AgentForge/tree/master/agentforge-framework/agentforge-agent-core" target="_blank" rel="noopener noreferrer">agentforge-agent-core</a> 的 src 源码包 `cloud.changlu.agentforge.agent.tool`
+> **核心代码**：<a href="https://github.com/agentforge-tech/AgentForge/tree/master/agentforge-framework/agentforge-agent-core" target="_blank" rel="noopener noreferrer">agentforge-agent-core</a> 的 src 源码包 `cloud.changlu.agentforge.agent.component.tool`
 
 - [x] 支持本地 Local Tool（Java 代码）转换：<a href="https://github.com/agentforge-tech/AgentForge/blob/master/docs/dev/backend/AgentForge%E6%A0%B8%E5%BF%83%E6%A8%A1%E5%9D%97%E8%AE%BE%E8%AE%A1%E5%8E%9F%E7%90%86%E6%96%87%E7%AB%A0%E7%B3%BB%E5%88%97/02%E3%80%81%E9%80%9A%E7%94%A8ReActagent%E5%B1%82/functioncall%E6%A0%B8%E5%BF%83%E6%89%A9%E5%B1%95%E4%B8%9A%E5%8A%A1tool/local/Java%E4%BB%A3%E7%A0%81%E8%BD%AC%E6%8D%A2FunctionCall%E5%8D%8F%E8%AE%AE01%E3%80%81AgentForge%20Local%E5%B7%A5%E5%85%B7%E6%A8%A1%E5%9D%97%E6%A0%B8%E5%BF%83%E8%AE%BE%E8%AE%A1%E5%8E%9F%E7%90%86.md" target="_blank" rel="noopener noreferrer">Java代码转换FunctionCall协议01、AgentForge Local工具模块核心设计原理</a>
   - 实现：`LocalToolFactory` 将本地方法映射为 `ToolSpecification`，`LocalToolExecutor` 负责入参转换与反射调用

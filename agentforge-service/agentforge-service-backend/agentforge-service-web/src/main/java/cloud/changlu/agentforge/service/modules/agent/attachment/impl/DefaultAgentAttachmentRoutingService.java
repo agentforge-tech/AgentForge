@@ -1,8 +1,8 @@
 package cloud.changlu.agentforge.service.modules.agent.attachment.impl;
 
 import cloud.changlu.agentforge.agent.config.LlmModelConfig;
-import cloud.changlu.agentforge.agent.domain.AgentAttachmentType;
-import cloud.changlu.agentforge.agent.domain.AttachmentPayloadType;
+import cloud.changlu.agentforge.agent.enums.AgentAttachmentType;
+import cloud.changlu.agentforge.agent.enums.AttachmentPayloadType;
 import cloud.changlu.agentforge.model.registry.enums.LlmEnum;
 import cloud.changlu.agentforge.service.modules.agent.attachment.AgentAttachmentRoutingService;
 

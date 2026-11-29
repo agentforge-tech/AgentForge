@@ -73,7 +73,7 @@ User Question
 
 ```java
 import cloud.changlu.agentforge.agent.ReActAgent;
-import cloud.changlu.agentforge.agent.domain.AgentSettings;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentSettings;
 import cloud.changlu.agentforge.agent.extend.memory.window.MessageWindowChatMemoryProvider;
 import cloud.changlu.agentforge.model.tool.execution.ToolService;
 
@@ -114,8 +114,8 @@ ReActAgent agent = ReActAgent.builder()
 ## 4. 非流式执行
 
 ```java
-import cloud.changlu.agentforge.agent.domain.AgentRequest;
-import cloud.changlu.agentforge.agent.step.ChatResult;
+import cloud.changlu.agentforge.agent.domain.req.AgentRequest;
+import cloud.changlu.agentforge.agent.domain.vo.ChatResult;
 
 ChatResult result = agent.run(AgentRequest.builder()
         .memoryId("user-1")
@@ -245,10 +245,10 @@ public class MyAgent extends Agent {
 ### 10.1 最小示例
 
 ```java
-import cloud.changlu.agentforge.agent.domain.AgentAttachment;
-import cloud.changlu.agentforge.agent.domain.AgentAttachmentType;
-import cloud.changlu.agentforge.agent.domain.AttachmentPayloadType;
-import cloud.changlu.agentforge.agent.domain.AgentRequest;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentAttachment;
+import cloud.changlu.agentforge.agent.enums.AgentAttachmentType;
+import cloud.changlu.agentforge.agent.enums.AttachmentPayloadType;
+import cloud.changlu.agentforge.agent.domain.req.AgentRequest;
 
 AgentRequest request = AgentRequest.builder()
         .memoryId("session-001")

@@ -1,10 +1,10 @@
 package cloud.changlu.agentforge.agent.component.middleware;
 
-import cloud.changlu.agentforge.agent.domain.AgentChatContext;
-import cloud.changlu.agentforge.agent.domain.AgentRequest;
-import cloud.changlu.agentforge.agent.domain.StopResult;
-import cloud.changlu.agentforge.agent.step.StepResult;
-import cloud.changlu.agentforge.agent.step.StopResultState;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentChatContext;
+import cloud.changlu.agentforge.agent.domain.req.AgentRequest;
+import cloud.changlu.agentforge.agent.domain.vo.StepResult;
+import cloud.changlu.agentforge.agent.domain.vo.StopResult;
+import cloud.changlu.agentforge.agent.enums.StopResultState;
 import cloud.changlu.agentforge.agent.stream.PartialThinking;
 import cloud.changlu.agentforge.model.chat.message.AiMessage;
 import cloud.changlu.agentforge.model.chat.message.ToolExecutionRequest;

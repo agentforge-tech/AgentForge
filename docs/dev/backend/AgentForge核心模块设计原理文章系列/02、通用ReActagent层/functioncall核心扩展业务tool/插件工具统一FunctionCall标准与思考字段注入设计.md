@@ -60,7 +60,7 @@ ToolService ──► 模型 Function Call ──► SSE tool_call 事件 ──
 
 ### 4.1 实现位置
 
-`cloud.changlu.agentforge.agent.tool.support.ToolSpecificationThoughts`
+`cloud.changlu.agentforge.agent.component.tool.support.ToolSpecificationThoughts`
 
 该组件位于 `agentforge-agent-core`，与三个工厂同模块，避免各来源重复实现。
 

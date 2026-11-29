@@ -121,10 +121,10 @@ The return value of a `@Tool` method is converted into a tool result and written
 
 ```java
 import cloud.changlu.agentforge.agent.ReActAgent;
-import cloud.changlu.agentforge.agent.domain.AgentRequest;
-import cloud.changlu.agentforge.agent.domain.AgentSettings;
+import cloud.changlu.agentforge.agent.domain.req.AgentRequest;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentSettings;
 import cloud.changlu.agentforge.agent.extend.memory.window.MessageWindowChatMemoryProvider;
-import cloud.changlu.agentforge.agent.step.ChatResult;
+import cloud.changlu.agentforge.agent.domain.vo.ChatResult;
 import cloud.changlu.agentforge.model.chat.ChatModel;
 import cloud.changlu.agentforge.model.chat.StreamingChatModel;
 import cloud.changlu.agentforge.model.openai.OpenAiChatModel;

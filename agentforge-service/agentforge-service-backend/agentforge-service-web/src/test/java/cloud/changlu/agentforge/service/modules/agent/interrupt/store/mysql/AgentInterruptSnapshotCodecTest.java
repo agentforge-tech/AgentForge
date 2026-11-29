@@ -1,13 +1,13 @@
 package cloud.changlu.agentforge.service.modules.agent.interrupt.store.mysql;
 
-import cloud.changlu.agentforge.agent.governance.interrupt.domain.AgentInterruptSnapshot;
-import cloud.changlu.agentforge.agent.governance.interrupt.domain.InterruptRequest;
-import cloud.changlu.agentforge.agent.governance.interrupt.domain.InterruptType;
-import cloud.changlu.agentforge.agent.governance.permission.domain.PermissionDenial;
-import cloud.changlu.agentforge.agent.governance.tool.askuser.AskQuestion;
-import cloud.changlu.agentforge.agent.governance.tool.askuser.AskUserAnswerType;
-import cloud.changlu.agentforge.agent.governance.tool.askuser.AskUserOption;
-import cloud.changlu.agentforge.agent.governance.tool.askuser.AskUserRequest;
+import cloud.changlu.agentforge.agent.component.governance.interrupt.domain.AgentInterruptSnapshot;
+import cloud.changlu.agentforge.agent.component.governance.interrupt.domain.InterruptRequest;
+import cloud.changlu.agentforge.agent.component.governance.interrupt.domain.InterruptType;
+import cloud.changlu.agentforge.agent.component.governance.permission.domain.PermissionDenial;
+import cloud.changlu.agentforge.agent.component.governance.tool.askuser.AskQuestion;
+import cloud.changlu.agentforge.agent.component.governance.tool.askuser.AskUserAnswerType;
+import cloud.changlu.agentforge.agent.component.governance.tool.askuser.AskUserOption;
+import cloud.changlu.agentforge.agent.component.governance.tool.askuser.AskUserRequest;
 import cloud.changlu.agentforge.model.chat.message.ToolExecutionRequest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;

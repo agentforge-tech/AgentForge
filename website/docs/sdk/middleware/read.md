@@ -31,7 +31,7 @@ ReadArtifactMiddleware 收集结果
 ```java
 import cloud.changlu.agentforge.agent.extend.middlewares.read.tool.ReadResourceTool;
 import cloud.changlu.agentforge.agent.extend.middlewares.read.tool.ReadToolOptions;
-import cloud.changlu.agentforge.agent.tool.local.LocalToolFactory;
+import cloud.changlu.agentforge.agent.component.tool.local.LocalToolFactory;
 import cloud.changlu.agentforge.model.tool.execution.ToolService;
 import cloud.changlu.agentforge.model.tool.spec.ToolSpecification;
 import cloud.changlu.agentforge.model.tool.ToolExecutor;

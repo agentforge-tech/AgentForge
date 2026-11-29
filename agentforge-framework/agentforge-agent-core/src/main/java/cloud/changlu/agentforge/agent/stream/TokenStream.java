@@ -1,6 +1,6 @@
 package cloud.changlu.agentforge.agent.stream;
 
-import cloud.changlu.agentforge.agent.governance.interrupt.domain.AgentSuspendInfo;
+import cloud.changlu.agentforge.agent.component.governance.interrupt.domain.AgentSuspendInfo;
 import cloud.changlu.agentforge.model.chat.response.ChatResponse;
 import cloud.changlu.agentforge.model.tool.execution.ToolExecution;
 

@@ -1,7 +1,7 @@
 # AgentForge Local 工具模块核心设计原理
 
 > 更新日期：2026-10-05  
-> 适用模块：`agentforge-agent-core`（`cloud.changlu.agentforge.agent.tool.local`）  
+> 适用模块：`agentforge-agent-core`（`cloud.changlu.agentforge.agent.component.tool.local`）<br>
 > 依赖契约：`agentforge-model-api` / `agentforge-model-core`  
 > 维护者：changlu
 

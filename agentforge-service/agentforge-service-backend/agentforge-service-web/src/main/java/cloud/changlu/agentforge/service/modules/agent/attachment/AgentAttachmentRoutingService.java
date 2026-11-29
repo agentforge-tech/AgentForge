@@ -1,8 +1,8 @@
 package cloud.changlu.agentforge.service.modules.agent.attachment;
 
 import cloud.changlu.agentforge.agent.config.LlmModelConfig;
-import cloud.changlu.agentforge.agent.domain.AgentAttachmentType;
-import cloud.changlu.agentforge.agent.domain.AttachmentPayloadType;
+import cloud.changlu.agentforge.agent.enums.AgentAttachmentType;
+import cloud.changlu.agentforge.agent.enums.AttachmentPayloadType;
 
 /**
  * 附件载荷路由：按模型能力与 URL 可达性决定下发给模型的形态。

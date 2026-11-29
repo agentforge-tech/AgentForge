@@ -1,7 +1,7 @@
 package cloud.changlu.agentforge.agent.extend.memory.window;
 
-import cloud.changlu.agentforge.agent.memory.ChatMemory;
-import cloud.changlu.agentforge.agent.memory.ChatMemoryProvider;
+import cloud.changlu.agentforge.agent.component.memory.ChatMemory;
+import cloud.changlu.agentforge.agent.component.memory.ChatMemoryProvider;
 import cloud.changlu.agentforge.model.chat.message.AiMessage;
 import cloud.changlu.agentforge.model.chat.message.ChatMessage;
 import cloud.changlu.agentforge.model.chat.message.SystemMessage;

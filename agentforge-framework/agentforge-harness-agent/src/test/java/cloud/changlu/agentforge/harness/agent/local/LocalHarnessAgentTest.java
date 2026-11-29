@@ -1,10 +1,10 @@
 package cloud.changlu.agentforge.harness.agent.local;
 
-import cloud.changlu.agentforge.agent.domain.AgentRequest;
+import cloud.changlu.agentforge.agent.domain.req.AgentRequest;
+import cloud.changlu.agentforge.agent.domain.vo.ChatResult;
+import cloud.changlu.agentforge.agent.enums.ChatResultState;
 import cloud.changlu.agentforge.agent.extend.memory.window.MessageWindowChatMemoryProvider;
 import cloud.changlu.agentforge.agent.extend.middlewares.LoggingIAgentMiddleware;
-import cloud.changlu.agentforge.agent.step.ChatResult;
-import cloud.changlu.agentforge.agent.step.ChatResultState;
 import cloud.changlu.agentforge.harness.agent.HarnessAgent;
 import cloud.changlu.agentforge.harness.runtime.RuntimeType;
 import cloud.changlu.agentforge.harness.runtime.local.LocalRuntime;

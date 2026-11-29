@@ -131,8 +131,8 @@ HarnessAgent agent =
 ### 3.4 Run and close
 
 ```java
-import cloud.changlu.agentforge.agent.domain.AgentRequest;
-import cloud.changlu.agentforge.agent.step.ChatResult;
+import cloud.changlu.agentforge.agent.domain.req.AgentRequest;
+import cloud.changlu.agentforge.agent.domain.vo.ChatResult;
 
 try {
     ChatResult result =

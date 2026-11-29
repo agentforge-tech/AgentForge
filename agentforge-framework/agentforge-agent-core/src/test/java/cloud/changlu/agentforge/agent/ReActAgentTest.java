@@ -1,14 +1,14 @@
 package cloud.changlu.agentforge.agent;
 
+import cloud.changlu.agentforge.agent.component.memory.ChatMemoryProvider;
 import cloud.changlu.agentforge.agent.component.state.domain.AgentExecutionStatus;
-import cloud.changlu.agentforge.agent.domain.AgentRequest;
-import cloud.changlu.agentforge.agent.domain.AgentRunState;
-import cloud.changlu.agentforge.agent.domain.AgentSettings;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentSettings;
+import cloud.changlu.agentforge.agent.domain.req.AgentRequest;
+import cloud.changlu.agentforge.agent.domain.vo.ChatResult;
+import cloud.changlu.agentforge.agent.enums.AgentRunState;
+import cloud.changlu.agentforge.agent.enums.ChatResultState;
 import cloud.changlu.agentforge.agent.exception.AgentException;
 import cloud.changlu.agentforge.agent.extend.memory.window.MessageWindowChatMemoryProvider;
-import cloud.changlu.agentforge.agent.memory.ChatMemoryProvider;
-import cloud.changlu.agentforge.agent.step.ChatResult;
-import cloud.changlu.agentforge.agent.step.ChatResultState;
 import cloud.changlu.agentforge.agent.support.ScriptedChatModel;
 import cloud.changlu.agentforge.agent.support.SideEffectTools;
 import cloud.changlu.agentforge.agent.support.WeatherTools;

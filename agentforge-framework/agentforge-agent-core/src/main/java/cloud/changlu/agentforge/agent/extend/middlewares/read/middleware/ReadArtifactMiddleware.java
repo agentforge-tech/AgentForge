@@ -1,18 +1,18 @@
 package cloud.changlu.agentforge.agent.extend.middlewares.read.middleware;
 
+import cloud.changlu.agentforge.agent.component.attachment.AttachmentContentAssembler;
+import cloud.changlu.agentforge.agent.component.attachment.ImageLoader;
 import cloud.changlu.agentforge.agent.component.middleware.IAgentMiddleware;
-import cloud.changlu.agentforge.agent.domain.AgentAttachment;
-import cloud.changlu.agentforge.agent.domain.AgentAttachmentType;
-import cloud.changlu.agentforge.agent.domain.AgentChatContext;
-import cloud.changlu.agentforge.agent.domain.AttachmentPayloadType;
-import cloud.changlu.agentforge.agent.domain.ImageLoader;
-import cloud.changlu.agentforge.agent.domain.StopResult;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentAttachment;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentChatContext;
+import cloud.changlu.agentforge.agent.domain.vo.StopResult;
+import cloud.changlu.agentforge.agent.enums.AgentAttachmentType;
+import cloud.changlu.agentforge.agent.enums.AttachmentPayloadType;
 import cloud.changlu.agentforge.agent.extend.middlewares.read.domain.ReadBatchResult;
 import cloud.changlu.agentforge.agent.extend.middlewares.read.domain.ReadResourceKind;
 import cloud.changlu.agentforge.agent.extend.middlewares.read.domain.ReadResult;
 import cloud.changlu.agentforge.agent.extend.middlewares.read.support.ReadResultJson;
 import cloud.changlu.agentforge.agent.extend.middlewares.read.tool.ReadResourceTool;
-import cloud.changlu.agentforge.agent.support.AttachmentContentAssembler;
 import cloud.changlu.agentforge.model.chat.message.ToolExecutionRequest;
 import cloud.changlu.agentforge.model.chat.message.UserMessage;
 import cloud.changlu.agentforge.model.chat.request.ChatRequest;

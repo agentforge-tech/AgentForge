@@ -1,6 +1,6 @@
 package cloud.changlu.agentforge.service.modules.trace.middleware;
 
-import cloud.changlu.agentforge.agent.domain.AgentChatContext;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentChatContext;
 import cloud.changlu.agentforge.agent.extend.middlewares.trace.AgentTraceCollector;
 import cloud.changlu.agentforge.agent.extend.middlewares.trace.AgentTraceMiddleware;
 import cloud.changlu.agentforge.agent.extend.middlewares.trace.domain.AgentTraceSnapshot;

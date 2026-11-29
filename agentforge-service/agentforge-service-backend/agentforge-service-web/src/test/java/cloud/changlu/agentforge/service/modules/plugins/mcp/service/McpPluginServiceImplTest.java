@@ -1,6 +1,6 @@
 package cloud.changlu.agentforge.service.modules.plugins.mcp.service;
 
-import cloud.changlu.agentforge.agent.tool.mcp.domain.McpTool;
+import cloud.changlu.agentforge.agent.component.tool.mcp.domain.McpTool;
 import cloud.changlu.agentforge.service.common.pager.PageResult;
 import cloud.changlu.agentforge.service.modules.plugins.mcp.dao.McpPluginMapper;
 import cloud.changlu.agentforge.service.modules.plugins.mcp.dao.McpPluginServerMapper;

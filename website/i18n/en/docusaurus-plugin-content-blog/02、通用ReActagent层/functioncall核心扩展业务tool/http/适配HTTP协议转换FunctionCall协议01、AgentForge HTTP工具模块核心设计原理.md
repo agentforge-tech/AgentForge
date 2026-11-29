@@ -7,7 +7,7 @@ tags: [AgentForge, General ReAct Agent Layer, Function Calling, HTTP]
 # Core Design Principles of the AgentForge HTTP Tool Module
 
 > Updated: 2026-10-05  
-> Applicable module: `agentforge-agent-core` (`cloud.changlu.agentforge.agent.tool.http`)  
+> Applicable module: `agentforge-agent-core` (`cloud.changlu.agentforge.agent.component.tool.http`)<br>
 > Dependent contracts: `agentforge-model-api` / `agentforge-model-core`  
 > Maintainer: changlu
 

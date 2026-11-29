@@ -1,6 +1,6 @@
 package cloud.changlu.agentforge.service.modules.agent.middleware.todoplan;
 
-import cloud.changlu.agentforge.agent.domain.AgentChatContext;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentChatContext;
 import cloud.changlu.agentforge.agent.extend.middlewares.todoplan.listener.TodoPlanListener;
 import cloud.changlu.agentforge.agent.extend.middlewares.todoplan.model.TodoItem;
 import cloud.changlu.agentforge.agent.extend.middlewares.todoplan.model.TodoPriority;

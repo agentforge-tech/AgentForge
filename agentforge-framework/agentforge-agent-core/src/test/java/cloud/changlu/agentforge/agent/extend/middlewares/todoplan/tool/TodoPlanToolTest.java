@@ -1,9 +1,9 @@
 package cloud.changlu.agentforge.agent.extend.middlewares.todoplan.tool;
 
+import cloud.changlu.agentforge.agent.component.tool.local.LocalToolFactory;
 import cloud.changlu.agentforge.agent.extend.middlewares.todoplan.model.TodoItem;
 import cloud.changlu.agentforge.agent.extend.middlewares.todoplan.model.TodoPriority;
 import cloud.changlu.agentforge.agent.extend.middlewares.todoplan.model.TodoStatus;
-import cloud.changlu.agentforge.agent.tool.local.LocalToolFactory;
 import cloud.changlu.agentforge.model.chat.message.ToolExecutionRequest;
 import cloud.changlu.agentforge.model.tool.ToolExecutor;
 import cloud.changlu.agentforge.model.tool.spec.ToolSpecification;

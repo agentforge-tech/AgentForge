@@ -1,6 +1,6 @@
 package cloud.changlu.agentforge.agent.component.middleware;
 
-import cloud.changlu.agentforge.agent.domain.AgentChatContext;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentChatContext;
 import cloud.changlu.agentforge.agent.stream.PartialThinking;
 import cloud.changlu.agentforge.model.chat.response.ChatResponse;
 

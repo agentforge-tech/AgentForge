@@ -1,7 +1,7 @@
 package cloud.changlu.agentforge.service.modules.agent.runtime.context;
 
-import cloud.changlu.agentforge.agent.domain.AgentChatContext;
-import cloud.changlu.agentforge.agent.governance.interrupt.domain.AgentInterruptSnapshot;
+import cloud.changlu.agentforge.agent.component.governance.interrupt.domain.AgentInterruptSnapshot;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentChatContext;
 
 import org.springframework.stereotype.Component;
 

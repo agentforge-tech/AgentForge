@@ -1,6 +1,6 @@
 package cloud.changlu.agentforge.service.modules.agent.runtime.mode.react.memory.factory;
 
-import cloud.changlu.agentforge.agent.memory.ChatMemoryProvider;
+import cloud.changlu.agentforge.agent.component.memory.ChatMemoryProvider;
 import cloud.changlu.agentforge.service.modules.agent.domain.config.ChatMemoryConfig;
 import cloud.changlu.agentforge.service.modules.agent.runtime.mode.react.memory.enums.ChatMemoryType;
 import cloud.changlu.agentforge.service.modules.agent.runtime.mode.react.memory.factory.extension.ChatMemoryProviderFactoryExtension;
