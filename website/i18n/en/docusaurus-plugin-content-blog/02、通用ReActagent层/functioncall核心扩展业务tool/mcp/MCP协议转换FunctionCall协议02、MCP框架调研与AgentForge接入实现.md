@@ -884,7 +884,7 @@ mvn test -Dagentforge.mcp.live=true \
   -Dtest=McpPublicServersLiveTest,McpStdioLiveTest,McpHttpLiveTest
 
 # Real application tests of documentation cases (run by default, disable with -Dagentforge.mcp.live=false)
-mvn test -Dtest='cloud.changlu.agentforge.agent.tool.mcp.real.**'
+mvn test -Dtest='cloud.changlu.agentforge.agent.component.tool.mcp.real.**'
 ```
 
 > **Note**: After `initialize`, `gitmcp` requires subsequent requests to return `Mcp-Session-Id`, and the current P0 stateless implementation reports `Bad Request: Mcp-Session-Id header is required`—this is exactly why stateful HTTP sessions are left to P1.

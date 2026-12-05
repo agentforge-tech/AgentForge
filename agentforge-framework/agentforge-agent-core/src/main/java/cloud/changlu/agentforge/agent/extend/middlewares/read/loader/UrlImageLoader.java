@@ -1,6 +1,6 @@
 package cloud.changlu.agentforge.agent.extend.middlewares.read.loader;
 
-import cloud.changlu.agentforge.agent.domain.ImageLoader;
+import cloud.changlu.agentforge.agent.component.attachment.ImageLoader;
 import cloud.changlu.agentforge.agent.extend.middlewares.read.tool.ReadToolOptions;
 
 import java.io.ByteArrayOutputStream;

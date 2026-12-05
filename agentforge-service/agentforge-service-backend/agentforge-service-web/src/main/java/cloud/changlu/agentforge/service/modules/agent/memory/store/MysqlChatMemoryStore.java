@@ -1,7 +1,7 @@
 package cloud.changlu.agentforge.service.modules.agent.memory.store;
 
-import cloud.changlu.agentforge.agent.memory.store.ChatMemoryStore;
-import cloud.changlu.agentforge.agent.memory.store.ChatMessageCodec;
+import cloud.changlu.agentforge.agent.component.memory.store.ChatMemoryStore;
+import cloud.changlu.agentforge.agent.component.memory.store.ChatMessageCodec;
 import cloud.changlu.agentforge.model.chat.message.ChatMessage;
 import cloud.changlu.agentforge.service.modules.agent.memory.dao.AgentMemoryMapper;
 import cloud.changlu.agentforge.service.modules.agent.memory.domain.AgentMemoryPojo;

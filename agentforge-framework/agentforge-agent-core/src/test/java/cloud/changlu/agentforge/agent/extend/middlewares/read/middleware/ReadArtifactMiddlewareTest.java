@@ -1,15 +1,15 @@
 package cloud.changlu.agentforge.agent.extend.middlewares.read.middleware;
 
-import cloud.changlu.agentforge.agent.domain.AgentChatContext;
-import cloud.changlu.agentforge.agent.domain.AgentRequest;
-import cloud.changlu.agentforge.agent.domain.ImageLoader;
+import cloud.changlu.agentforge.agent.component.attachment.ImageLoader;
+import cloud.changlu.agentforge.agent.component.memory.ChatMemory;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentChatContext;
+import cloud.changlu.agentforge.agent.domain.req.AgentRequest;
 import cloud.changlu.agentforge.agent.extend.memory.window.MessageWindowChatMemoryProvider;
 import cloud.changlu.agentforge.agent.extend.middlewares.read.domain.ReadBatchResult;
 import cloud.changlu.agentforge.agent.extend.middlewares.read.domain.ReadResourceKind;
 import cloud.changlu.agentforge.agent.extend.middlewares.read.domain.ReadResult;
 import cloud.changlu.agentforge.agent.extend.middlewares.read.support.ReadResultJson;
 import cloud.changlu.agentforge.agent.extend.middlewares.read.tool.ReadResourceTool;
-import cloud.changlu.agentforge.agent.memory.ChatMemory;
 import cloud.changlu.agentforge.model.chat.message.Content;
 import cloud.changlu.agentforge.model.chat.message.ImageContent;
 import cloud.changlu.agentforge.model.chat.message.TextContent;

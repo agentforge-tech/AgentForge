@@ -1,6 +1,12 @@
 # AgentForge 本地发布工具
 
-`release.sh` 用于一键构建、GPG 签名并将 AgentForge 正式版构件推送到 Maven Central Portal。脚本只处理公开库模块，不发布 examples / service。
+`release.sh` 用于一键构建、GPG 签名并将 AgentForge 正式版构件推送到 Maven Central Portal。发布模块在 `conf/release-modules.conf` 中逐行维护；当前包含框架模块、`agentforge-service-protocal` 及其父 POM，不发布 examples / service-ui / service-web。
+
+## 发布模块清单
+
+编辑 `bin/local/conf/release-modules.conf`，每行填写一个 Maven reactor 模块路径。脚本会忽略空行和以 `#` 开头的注释行，并将模块传给 Maven `-pl`。新增子模块时，将其未发布的父 POM 一并列入。
+
+同一版本只上传一次完整清单。`1.0.3` 的框架模块已进入发布流程，下一次统一发布应使用新版本（下文以 `1.0.4` 为例）。
 
 ## 前置条件
 
@@ -11,12 +17,12 @@
 
 ## 标准发布流程（三步）
 
-以下命令均在仓库根目录执行，`settings.xml` 固定使用 `bin/local/settings.xml`。当前 `pom.xml` 的开发版本为 `1.0.2-SNAPSHOT`，正式发布时去掉 `-SNAPSHOT` 得到 `1.0.2`（脚本会拒绝带 `-SNAPSHOT` 的版本号），后续发布替换为新版本号即可。
+以下命令均在仓库根目录执行，`settings.xml` 固定使用 `bin/local/settings.xml`。以未来的完整版本 `1.0.4` 为例；已经在发布的 `1.0.3` 不应再次使用完整模块清单。脚本会通过 `-Drevision` 指定正式版本，并拒绝带 `-SNAPSHOT` 的版本号。
 
 ### 1. 签名 + 构建预检
 
 ```bash
-bin/local/release.sh 1.0.2 --settings bin/local/settings.xml --dry-run
+bin/local/release.sh 1.0.4 --settings bin/local/settings.xml --dry-run
 ```
 
 真实执行构建与 GPG 签名，但不上传。预检失败时先修复签名、测试或构建问题，不要直接进入正式上传。
@@ -24,10 +30,10 @@ bin/local/release.sh 1.0.2 --settings bin/local/settings.xml --dry-run
 ### 2. 正式上传
 
 ```bash
-bin/local/release.sh 1.0.2 --settings bin/local/settings.xml
+bin/local/release.sh 1.0.4 --settings bin/local/settings.xml
 ```
 
-脚本上传后，deployment 会停在 Central Portal 的待审核状态。
+脚本上传后，deployment 会停在 Central Portal 的待审核状态。已上传的 `1.0.3` deployment 不会因本次增加模块而自动补齐；发布前应核对 Portal 中的构件列表。若 `1.0.3` 已发布，新增模块须随下一个版本一并发布。
 
 ### 3. Portal 手动发布
 
@@ -42,7 +48,7 @@ open https://central.sonatype.com/publishing/deployments
 确认三步流程稳定后，可让 Central 上传后自动发布：
 
 ```bash
-bin/local/release.sh 1.0.2 \
+bin/local/release.sh 1.0.4 \
   --settings bin/local/settings.xml \
   --auto-publish
 ```

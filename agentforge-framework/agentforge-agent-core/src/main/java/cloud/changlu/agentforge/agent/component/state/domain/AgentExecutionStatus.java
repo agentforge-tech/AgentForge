@@ -4,7 +4,7 @@ package cloud.changlu.agentforge.agent.component.state.domain;
  * Agent 单次执行的生命周期状态。
  *
  * <p>status 只描述“整体处于哪个阶段”，不描述具体执行位置；具体位置由 {@link AgentExecutionPhase} 表达， 结束原因由 {@link
- * cloud.changlu.agentforge.agent.domain.AgentRunState} 表达。
+ * cloud.changlu.agentforge.agent.enums.AgentRunState} 表达。
  */
 public enum AgentExecutionStatus {
 

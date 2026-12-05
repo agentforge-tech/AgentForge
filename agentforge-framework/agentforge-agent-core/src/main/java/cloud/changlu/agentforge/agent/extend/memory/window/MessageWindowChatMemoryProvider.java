@@ -1,9 +1,9 @@
 package cloud.changlu.agentforge.agent.extend.memory.window;
 
-import cloud.changlu.agentforge.agent.memory.ChatMemory;
-import cloud.changlu.agentforge.agent.memory.ChatMemoryProvider;
-import cloud.changlu.agentforge.agent.memory.store.ChatMemoryStore;
-import cloud.changlu.agentforge.agent.memory.store.InMemoryChatMemoryStore;
+import cloud.changlu.agentforge.agent.component.memory.ChatMemory;
+import cloud.changlu.agentforge.agent.component.memory.ChatMemoryProvider;
+import cloud.changlu.agentforge.agent.component.memory.store.ChatMemoryStore;
+import cloud.changlu.agentforge.agent.component.memory.store.InMemoryChatMemoryStore;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;

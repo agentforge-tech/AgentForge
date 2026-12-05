@@ -1,8 +1,8 @@
 package cloud.changlu.agentforge.service.modules.plugins.http.support;
 
-import cloud.changlu.agentforge.agent.tool.http.domain.HttpPlugin;
-import cloud.changlu.agentforge.agent.tool.http.domain.HttpPluginMethod;
-import cloud.changlu.agentforge.agent.tool.http.domain.HttpToolParameter;
+import cloud.changlu.agentforge.agent.component.tool.http.domain.HttpPlugin;
+import cloud.changlu.agentforge.agent.component.tool.http.domain.HttpPluginMethod;
+import cloud.changlu.agentforge.agent.component.tool.http.domain.HttpToolParameter;
 import cloud.changlu.agentforge.service.modules.plugins.http.domain.pojo.HttpPluginMethodPojo;
 import cloud.changlu.agentforge.service.modules.plugins.http.domain.pojo.HttpPluginParameterPojo;
 import cloud.changlu.agentforge.service.modules.plugins.http.domain.pojo.HttpPluginPojo;

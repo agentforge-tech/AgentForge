@@ -1,7 +1,7 @@
 package cloud.changlu.agentforge.agent;
 
-import cloud.changlu.agentforge.agent.governance.interrupt.domain.InterruptBatchResumeCommand;
-import cloud.changlu.agentforge.agent.step.ChatResult;
+import cloud.changlu.agentforge.agent.component.governance.interrupt.domain.InterruptBatchResumeCommand;
+import cloud.changlu.agentforge.agent.domain.vo.ChatResult;
 import cloud.changlu.agentforge.agent.stream.TokenStream;
 
 /**

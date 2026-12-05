@@ -1,10 +1,10 @@
 package cloud.changlu.agentforge.agent.component.middleware;
 
-import cloud.changlu.agentforge.agent.domain.AgentChatContext;
-import cloud.changlu.agentforge.agent.domain.StopResult;
-import cloud.changlu.agentforge.agent.governance.interrupt.domain.AgentSuspendInfo;
-import cloud.changlu.agentforge.agent.governance.interrupt.domain.InterruptResumeContext;
-import cloud.changlu.agentforge.agent.step.StepResult;
+import cloud.changlu.agentforge.agent.component.governance.interrupt.domain.AgentSuspendInfo;
+import cloud.changlu.agentforge.agent.component.governance.interrupt.domain.InterruptResumeContext;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentChatContext;
+import cloud.changlu.agentforge.agent.domain.vo.StepResult;
+import cloud.changlu.agentforge.agent.domain.vo.StopResult;
 import cloud.changlu.agentforge.model.chat.message.ToolExecutionRequest;
 import cloud.changlu.agentforge.model.chat.request.ChatRequest;
 import cloud.changlu.agentforge.model.chat.response.ChatResponse;

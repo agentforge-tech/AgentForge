@@ -1,7 +1,7 @@
 package cloud.changlu.agentforge.harness.agent;
 
-import cloud.changlu.agentforge.agent.step.ChatResultState;
-import cloud.changlu.agentforge.agent.step.StepState;
+import cloud.changlu.agentforge.agent.enums.ChatResultState;
+import cloud.changlu.agentforge.agent.enums.StepState;
 
 import org.junit.Test;
 

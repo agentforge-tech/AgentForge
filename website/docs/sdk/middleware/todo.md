@@ -47,7 +47,7 @@ import cloud.changlu.agentforge.agent.ReActAgent;
 import cloud.changlu.agentforge.agent.extend.middlewares.todoplan.middleware.TodoPlanMiddleware;
 import cloud.changlu.agentforge.agent.extend.middlewares.todoplan.model.TodoItem;
 import cloud.changlu.agentforge.agent.extend.middlewares.todoplan.tool.TodoPlanTool;
-import cloud.changlu.agentforge.agent.tool.local.LocalToolFactory;
+import cloud.changlu.agentforge.agent.component.tool.local.LocalToolFactory;
 import cloud.changlu.agentforge.model.tool.execution.ToolService;
 import cloud.changlu.agentforge.model.tool.spec.ToolSpecification;
 import cloud.changlu.agentforge.model.tool.ToolExecutor;

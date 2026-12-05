@@ -1,16 +1,16 @@
 package cloud.changlu.agentforge.agent;
 
+import cloud.changlu.agentforge.agent.component.governance.PermissionInterruptModule;
 import cloud.changlu.agentforge.agent.component.state.control.AgentRunControl;
-import cloud.changlu.agentforge.agent.domain.AgentChatContext;
-import cloud.changlu.agentforge.agent.domain.AgentRunState;
-import cloud.changlu.agentforge.agent.domain.ThinkResult;
+import cloud.changlu.agentforge.agent.component.tool.AgentToolExecutor;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentChatContext;
+import cloud.changlu.agentforge.agent.domain.vo.StepResult;
+import cloud.changlu.agentforge.agent.domain.vo.ThinkResult;
+import cloud.changlu.agentforge.agent.enums.AgentRunState;
+import cloud.changlu.agentforge.agent.enums.StepState;
 import cloud.changlu.agentforge.agent.exception.CancelException;
-import cloud.changlu.agentforge.agent.governance.PermissionInterruptModule;
-import cloud.changlu.agentforge.agent.step.StepResult;
-import cloud.changlu.agentforge.agent.step.StepState;
 import cloud.changlu.agentforge.agent.stream.ReActTokenStream;
 import cloud.changlu.agentforge.agent.stream.TokenStream;
-import cloud.changlu.agentforge.agent.tool.AgentToolExecutor;
 import cloud.changlu.agentforge.model.chat.StreamingChatModel;
 import cloud.changlu.agentforge.model.chat.message.ToolExecutionRequest;
 import cloud.changlu.agentforge.model.tool.spec.ToolSpecification;

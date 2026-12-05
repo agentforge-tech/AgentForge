@@ -117,10 +117,10 @@ When the model returns tool calls, it executes them, appends `ToolExecutionResul
 HTTP plugins turn a group of REST methods into tools. curl conversion is supported:
 
 ```java
-import cloud.changlu.agentforge.agent.tool.http.HttpToolFactory;
-import cloud.changlu.agentforge.agent.tool.http.domain.HttpPlugin;
-import cloud.changlu.agentforge.agent.tool.http.parser.curl.CurlParser;
-import cloud.changlu.agentforge.agent.tool.http.parser.curl.CurlToHttpPluginConverter;
+import cloud.changlu.agentforge.agent.component.tool.http.HttpToolFactory;
+import cloud.changlu.agentforge.agent.component.tool.http.domain.HttpPlugin;
+import cloud.changlu.agentforge.agent.component.tool.http.parser.curl.CurlParser;
+import cloud.changlu.agentforge.agent.component.tool.http.parser.curl.CurlToHttpPluginConverter;
 
 String curl = "curl -X GET 'https://api.example.com/weather?city=beijing'";
 
@@ -160,10 +160,10 @@ McpToolFactory.buildToolsWithThought(client, "weather", true);
 ### 4.1 Streamable HTTP
 
 ```java
-import cloud.changlu.agentforge.agent.tool.mcp.DefaultMcpClient;
-import cloud.changlu.agentforge.agent.tool.mcp.McpClient;
-import cloud.changlu.agentforge.agent.tool.mcp.McpToolFactory;
-import cloud.changlu.agentforge.agent.tool.mcp.transport.StreamableHttpMcpTransport;
+import cloud.changlu.agentforge.agent.component.tool.mcp.DefaultMcpClient;
+import cloud.changlu.agentforge.agent.component.tool.mcp.McpClient;
+import cloud.changlu.agentforge.agent.component.tool.mcp.McpToolFactory;
+import cloud.changlu.agentforge.agent.component.tool.mcp.transport.StreamableHttpMcpTransport;
 
 McpClient client = DefaultMcpClient.builder()
         .serverAlias("weather")
@@ -179,7 +179,7 @@ toolService.tools(McpToolFactory.buildTools(client));
 ### 4.2 stdio
 
 ```java
-import cloud.changlu.agentforge.agent.tool.mcp.transport.StdioMcpTransport;
+import cloud.changlu.agentforge.agent.component.tool.mcp.transport.StdioMcpTransport;
 
 McpClient client = DefaultMcpClient.builder()
         .serverAlias("filesystem")

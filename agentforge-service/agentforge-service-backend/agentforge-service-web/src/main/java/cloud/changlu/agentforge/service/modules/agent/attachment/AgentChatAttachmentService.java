@@ -1,9 +1,9 @@
 package cloud.changlu.agentforge.service.modules.agent.attachment;
 
 import cloud.changlu.agentforge.agent.config.LlmModelConfig;
-import cloud.changlu.agentforge.agent.domain.AgentAttachment;
-import cloud.changlu.agentforge.agent.domain.AgentAttachmentType;
-import cloud.changlu.agentforge.agent.domain.AttachmentPayloadType;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentAttachment;
+import cloud.changlu.agentforge.agent.enums.AgentAttachmentType;
+import cloud.changlu.agentforge.agent.enums.AttachmentPayloadType;
 import cloud.changlu.agentforge.service.common.exception.AgentForgeException;
 import cloud.changlu.agentforge.service.domain.req.ChatStreamRequest;
 import cloud.changlu.agentforge.service.modules.upload.config.LocalUploadProperties;

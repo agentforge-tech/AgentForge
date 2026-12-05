@@ -1,6 +1,6 @@
 package cloud.changlu.agentforge.service.modules.agent.service.impl;
 
-import cloud.changlu.agentforge.agent.governance.interrupt.domain.AgentInterruptSnapshot;
+import cloud.changlu.agentforge.agent.component.governance.interrupt.domain.AgentInterruptSnapshot;
 import cloud.changlu.agentforge.service.modules.agent.runtime.context.ServiceAgentExecutionContext;
 import cloud.changlu.agentforge.service.modules.session.domain.AgentSessionPojo;
 

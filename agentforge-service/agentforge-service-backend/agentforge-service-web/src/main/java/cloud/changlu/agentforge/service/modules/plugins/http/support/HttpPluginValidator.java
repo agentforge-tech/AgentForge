@@ -1,6 +1,6 @@
 package cloud.changlu.agentforge.service.modules.plugins.http.support;
 
-import cloud.changlu.agentforge.agent.tool.http.enums.HttpPluginEnums;
+import cloud.changlu.agentforge.agent.component.tool.http.enums.HttpPluginEnums;
 import cloud.changlu.agentforge.service.modules.plugins.http.domain.req.HttpPluginMethodSaveReq;
 import cloud.changlu.agentforge.service.modules.plugins.http.domain.req.HttpPluginParameterReq;
 import cloud.changlu.agentforge.service.modules.plugins.http.domain.req.HttpPluginSaveReq;

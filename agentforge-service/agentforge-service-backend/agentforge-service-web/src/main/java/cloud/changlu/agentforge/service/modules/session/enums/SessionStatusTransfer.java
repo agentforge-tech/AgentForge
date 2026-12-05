@@ -1,7 +1,7 @@
 package cloud.changlu.agentforge.service.modules.session.enums;
 
-import cloud.changlu.agentforge.agent.domain.AgentRunState;
-import cloud.changlu.agentforge.agent.step.StopResultState;
+import cloud.changlu.agentforge.agent.enums.AgentRunState;
+import cloud.changlu.agentforge.agent.enums.StopResultState;
 
 /** 框架运行状态到会话消息状态的统一映射，避免中间件直接写数字。 */
 public final class SessionStatusTransfer {

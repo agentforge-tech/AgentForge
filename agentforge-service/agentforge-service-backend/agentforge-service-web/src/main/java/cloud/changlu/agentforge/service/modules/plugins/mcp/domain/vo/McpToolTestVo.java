@@ -1,6 +1,6 @@
 package cloud.changlu.agentforge.service.modules.plugins.mcp.domain.vo;
 
-import cloud.changlu.agentforge.agent.tool.mcp.domain.McpTool;
+import cloud.changlu.agentforge.agent.component.tool.mcp.domain.McpTool;
 
 import java.util.ArrayList;
 import java.util.Collections;

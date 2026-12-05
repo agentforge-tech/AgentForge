@@ -1,6 +1,6 @@
 package cloud.changlu.agentforge.service.config;
 
-import cloud.changlu.agentforge.agent.memory.store.ChatMemoryStore;
+import cloud.changlu.agentforge.agent.component.memory.store.ChatMemoryStore;
 import cloud.changlu.agentforge.service.modules.agent.memory.dao.AgentMemoryMapper;
 import cloud.changlu.agentforge.service.modules.agent.memory.store.MysqlChatMemoryStore;
 import cloud.changlu.agentforge.service.modules.agent.runtime.mode.react.memory.factory.ChatMemoryProviderFactory;

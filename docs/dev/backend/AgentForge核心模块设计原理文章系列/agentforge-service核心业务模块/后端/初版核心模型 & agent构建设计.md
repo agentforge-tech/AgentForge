@@ -164,7 +164,7 @@ CREATE TABLE `ai_agent_config` (
 | agent_config(JSON) 片段 | 核心类 |
 | --- | --- |
 | `chatModels[].llm_model_id` | 关联 `ai_model_config.id`，构建 ChatModel |
-| `agentSettings.*` | `cloud.changlu.agentforge.agent.domain.AgentSettings`（`maxSteps` / `aiCallRetry` / `aiCallRetryDelay` / `enableConcurrentToolExecution`） |
+| `agentSettings.*` | `cloud.changlu.agentforge.agent.domain.pojo.AgentSettings`（`maxSteps` / `aiCallRetry` / `aiCallRetryDelay` / `enableConcurrentToolExecution`） |
 | `systemPrompt` | `ReActAgent.builder().systemPrompt(...)` |
 | `tools[]` | `ToolService`（local tool / http tool / mcp tool 统一转换 FunctionCall 协议） |
 | `chatMemory.windowSize` | `ChatMemoryProvider.windowChatMemoryProvider(n)` |

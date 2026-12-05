@@ -1,11 +1,11 @@
 package cloud.changlu.agentforge.service.modules.plugins.http.service.impl;
 
-import cloud.changlu.agentforge.agent.tool.http.HttpToolFactory;
-import cloud.changlu.agentforge.agent.tool.http.domain.HttpPlugin;
-import cloud.changlu.agentforge.agent.tool.http.domain.HttpPluginMethod;
-import cloud.changlu.agentforge.agent.tool.http.domain.HttpToolParameter;
-import cloud.changlu.agentforge.agent.tool.http.parser.curl.CurlParser;
-import cloud.changlu.agentforge.agent.tool.http.parser.curl.CurlToHttpPluginConverter;
+import cloud.changlu.agentforge.agent.component.tool.http.HttpToolFactory;
+import cloud.changlu.agentforge.agent.component.tool.http.domain.HttpPlugin;
+import cloud.changlu.agentforge.agent.component.tool.http.domain.HttpPluginMethod;
+import cloud.changlu.agentforge.agent.component.tool.http.domain.HttpToolParameter;
+import cloud.changlu.agentforge.agent.component.tool.http.parser.curl.CurlParser;
+import cloud.changlu.agentforge.agent.component.tool.http.parser.curl.CurlToHttpPluginConverter;
 import cloud.changlu.agentforge.model.chat.message.ToolExecutionRequest;
 import cloud.changlu.agentforge.model.tool.ToolExecutor;
 import cloud.changlu.agentforge.model.tool.spec.ToolSpecification;

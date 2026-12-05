@@ -1,14 +1,14 @@
 package cloud.changlu.agentforge.agent;
 
+import cloud.changlu.agentforge.agent.component.attachment.AttachmentContentAssembler;
+import cloud.changlu.agentforge.agent.component.memory.ChatMemory;
+import cloud.changlu.agentforge.agent.component.memory.ChatMemoryProvider;
 import cloud.changlu.agentforge.agent.component.state.control.AgentRunControl;
 import cloud.changlu.agentforge.agent.component.state.control.AgentRunRegistry;
 import cloud.changlu.agentforge.agent.component.state.domain.AgentExecutionState;
-import cloud.changlu.agentforge.agent.domain.AgentChatContext;
-import cloud.changlu.agentforge.agent.domain.AgentRequest;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentChatContext;
+import cloud.changlu.agentforge.agent.domain.req.AgentRequest;
 import cloud.changlu.agentforge.agent.exception.AgentException;
-import cloud.changlu.agentforge.agent.memory.ChatMemory;
-import cloud.changlu.agentforge.agent.memory.ChatMemoryProvider;
-import cloud.changlu.agentforge.agent.support.AttachmentContentAssembler;
 import cloud.changlu.agentforge.model.chat.ChatModel;
 import cloud.changlu.agentforge.model.chat.message.ChatMessage;
 import cloud.changlu.agentforge.model.chat.message.UserMessage;

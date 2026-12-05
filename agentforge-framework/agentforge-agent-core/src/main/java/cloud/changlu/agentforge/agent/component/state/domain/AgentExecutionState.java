@@ -1,6 +1,6 @@
 package cloud.changlu.agentforge.agent.component.state.domain;
 
-import cloud.changlu.agentforge.agent.domain.AgentRunState;
+import cloud.changlu.agentforge.agent.enums.AgentRunState;
 
 import java.util.ArrayList;
 import java.util.Collections;

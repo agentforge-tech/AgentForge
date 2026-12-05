@@ -1,7 +1,7 @@
 package cloud.changlu.agentforge.service.modules.plugins.http.component.agent;
 
-import cloud.changlu.agentforge.agent.tool.http.HttpToolFactory;
-import cloud.changlu.agentforge.agent.tool.http.domain.HttpPlugin;
+import cloud.changlu.agentforge.agent.component.tool.http.HttpToolFactory;
+import cloud.changlu.agentforge.agent.component.tool.http.domain.HttpPlugin;
 import cloud.changlu.agentforge.model.tool.ToolExecutor;
 import cloud.changlu.agentforge.model.tool.spec.ToolSpecification;
 import cloud.changlu.agentforge.service.modules.agent.domain.config.HttpToolConfig;

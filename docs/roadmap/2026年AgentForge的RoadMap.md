@@ -93,7 +93,7 @@ AgentForge
 
 #### 外部协议转Function Call协议 & 执行
 
-> **核心代码**： [agentforge-agent-core](../../agentforge-framework/agentforge-agent-core)的src源码包cloud.changlu.agentforge.agent.tool 
+> **核心代码**： [agentforge-agent-core](../../agentforge-framework/agentforge-agent-core)的src源码包cloud.changlu.agentforge.agent.component.tool
 
 - [x] 支持本地Local Tool（Java代码）转换：[Java代码转换FunctionCall协议01、AgentForge Local工具模块核心设计原理](../dev/backend/AgentForge核心模块设计原理文章系列/02、通用ReActagent层/functioncall核心扩展业务tool/local/Java代码转换FunctionCall协议01、AgentForge%20Local工具模块核心设计原理.md)
   - 实现：`LocalToolFactory` 将本地方法映射为 `ToolSpecification`，`LocalToolExecutor` 负责入参转换与反射调用 → `...agent.tool.local`

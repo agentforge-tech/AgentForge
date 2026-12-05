@@ -1,6 +1,6 @@
 package cloud.changlu.agentforge.service.plugins.openreach;
 
-import cloud.changlu.agentforge.agent.tool.local.LocalToolFactory;
+import cloud.changlu.agentforge.agent.component.tool.local.LocalToolFactory;
 import cloud.changlu.agentforge.model.tool.ToolExecutor;
 import cloud.changlu.agentforge.model.tool.spec.ToolSpecification;
 
