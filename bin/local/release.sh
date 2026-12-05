@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly RELEASE_MODULES='agentforge-ai-parent,agentforge-ai-bom,agentforge-model,agentforge-model/agentforge-model-api,agentforge-model/agentforge-model-core,agentforge-model/agentforge-model-openai,agentforge-model/agentforge-model-anthropic,agentforge-model/agentforge-model-dashscope,agentforge-model/agentforge-model-registry,agentforge-framework,agentforge-framework/agentforge-agent-core,agentforge-framework/agentforge-harness-agent'
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 usage() {
     cat <<'EOF'
@@ -25,6 +25,7 @@ fi
 VERSION="$1"
 shift
 SETTINGS_FILE="${MAVEN_SETTINGS:-${HOME}/.m2/settings.xml}"
+RELEASE_MODULES_FILE="${SCRIPT_DIR}/conf/release-modules.conf"
 DRY_RUN=0
 AUTO_PUBLISH=0
 SKIP_TESTS=0
@@ -43,6 +44,15 @@ while [[ $# -gt 0 ]]; do
         *) echo "Error: unknown option: $1" >&2; usage; exit 1 ;;
     esac
 done
+
+[[ -f "$RELEASE_MODULES_FILE" ]] || { echo "Error: release module list not found: $RELEASE_MODULES_FILE" >&2; exit 1; }
+RELEASE_MODULES=()
+while IFS= read -r module || [[ -n "$module" ]]; do
+    [[ -z "$module" || "$module" == \#* ]] && continue
+    RELEASE_MODULES+=("$module")
+done < "$RELEASE_MODULES_FILE"
+[[ ${#RELEASE_MODULES[@]} -gt 0 ]] || { echo "Error: release module list is empty: $RELEASE_MODULES_FILE" >&2; exit 1; }
+RELEASE_MODULES_CSV="$(IFS=,; echo "${RELEASE_MODULES[*]}")"
 
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9]+)*$ ]] || {
     echo "Error: invalid release version: $VERSION" >&2
@@ -98,12 +108,13 @@ MVN_ARGS=(
     -P release
     "-Drevision=${VERSION}"
     "-Dgpg.executable=${GPG_EXECUTABLE}"
-    -pl "$RELEASE_MODULES"
+    -pl "$RELEASE_MODULES_CSV"
 )
 [[ "$SKIP_TESTS" -eq 1 ]] && MVN_ARGS+=(-DskipTests)
 
 echo ">> version=$VERSION dryRun=$DRY_RUN autoPublish=$AUTO_PUBLISH"
 echo ">> settings=$SETTINGS_FILE"
+echo ">> modules=$RELEASE_MODULES_FILE"
 echo ">> gpg=$GPG_EXECUTABLE"
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
