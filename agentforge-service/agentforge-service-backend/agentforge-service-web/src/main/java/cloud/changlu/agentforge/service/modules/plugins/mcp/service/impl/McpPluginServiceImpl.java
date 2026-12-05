@@ -1,9 +1,9 @@
 package cloud.changlu.agentforge.service.modules.plugins.mcp.service.impl;
 
-import cloud.changlu.agentforge.agent.tool.mcp.DefaultMcpClient;
-import cloud.changlu.agentforge.agent.tool.mcp.McpClient;
-import cloud.changlu.agentforge.agent.tool.mcp.domain.McpTool;
-import cloud.changlu.agentforge.agent.tool.mcp.transport.StreamableHttpMcpTransport;
+import cloud.changlu.agentforge.agent.component.tool.mcp.DefaultMcpClient;
+import cloud.changlu.agentforge.agent.component.tool.mcp.McpClient;
+import cloud.changlu.agentforge.agent.component.tool.mcp.domain.McpTool;
+import cloud.changlu.agentforge.agent.component.tool.mcp.transport.StreamableHttpMcpTransport;
 import cloud.changlu.agentforge.service.common.pager.PageResult;
 import cloud.changlu.agentforge.service.modules.plugins.mcp.dao.McpPluginMapper;
 import cloud.changlu.agentforge.service.modules.plugins.mcp.dao.McpPluginServerMapper;

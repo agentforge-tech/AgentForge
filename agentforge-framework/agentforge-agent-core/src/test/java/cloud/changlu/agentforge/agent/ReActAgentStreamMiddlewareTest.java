@@ -1,8 +1,8 @@
 package cloud.changlu.agentforge.agent;
 
 import cloud.changlu.agentforge.agent.component.middleware.IAgentMiddleware;
-import cloud.changlu.agentforge.agent.domain.AgentRequest;
-import cloud.changlu.agentforge.agent.domain.AgentSettings;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentSettings;
+import cloud.changlu.agentforge.agent.domain.req.AgentRequest;
 import cloud.changlu.agentforge.agent.exception.AgentException;
 import cloud.changlu.agentforge.agent.extend.memory.window.MessageWindowChatMemoryProvider;
 import cloud.changlu.agentforge.agent.support.RecordingMiddleware;
@@ -177,7 +177,7 @@ public class ReActAgentStreamMiddlewareTest {
                             @Override
                             public void beforeLoop(
                                     int currentStep,
-                                    cloud.changlu.agentforge.agent.domain.AgentChatContext
+                                    cloud.changlu.agentforge.agent.domain.pojo.AgentChatContext
                                             chatContext) {
                                 throw new IllegalStateException("middleware down");
                             }

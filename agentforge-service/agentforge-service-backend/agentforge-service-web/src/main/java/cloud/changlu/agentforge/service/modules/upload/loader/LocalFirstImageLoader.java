@@ -1,6 +1,6 @@
 package cloud.changlu.agentforge.service.modules.upload.loader;
 
-import cloud.changlu.agentforge.agent.domain.ImageLoader;
+import cloud.changlu.agentforge.agent.component.attachment.ImageLoader;
 import cloud.changlu.agentforge.service.modules.upload.config.LocalUploadProperties;
 
 import org.springframework.stereotype.Component;

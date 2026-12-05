@@ -1,6 +1,6 @@
 package cloud.changlu.agentforge.service.modules.agent.domain.req;
 
-import cloud.changlu.agentforge.agent.domain.AgentAttachment;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentAttachment;
 import cloud.changlu.agentforge.service.domain.req.ChatFileRef;
 
 import java.util.List;

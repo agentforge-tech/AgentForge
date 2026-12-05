@@ -1,6 +1,6 @@
 package cloud.changlu.agentforge.service.modules.agent.service.impl;
 
-import cloud.changlu.agentforge.agent.domain.AgentAttachment;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentAttachment;
 import cloud.changlu.agentforge.service.common.exception.AgentForgeException;
 import cloud.changlu.agentforge.service.domain.req.ChatStreamRequest;
 import cloud.changlu.agentforge.service.modules.agent.attachment.AgentChatAttachmentService;

@@ -5,7 +5,7 @@ import cloud.changlu.agentforge.agent.component.state.domain.AgentExecutionState
 import cloud.changlu.agentforge.agent.component.state.domain.AgentExecutionStatus;
 import cloud.changlu.agentforge.agent.component.state.domain.RunningToolState;
 import cloud.changlu.agentforge.agent.component.state.domain.ToolExecutionStatus;
-import cloud.changlu.agentforge.agent.domain.AgentRunState;
+import cloud.changlu.agentforge.agent.enums.AgentRunState;
 import cloud.changlu.agentforge.model.cancel.CancellationHandle;
 import cloud.changlu.agentforge.model.chat.message.ToolExecutionRequest;
 

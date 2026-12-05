@@ -1,9 +1,9 @@
 package cloud.changlu.agentforge.service.modules.agent.interrupt.store.mysql;
 
-import cloud.changlu.agentforge.agent.domain.AgentChatContext;
-import cloud.changlu.agentforge.agent.governance.interrupt.domain.AgentInterruptSnapshot;
-import cloud.changlu.agentforge.agent.governance.interrupt.domain.InterruptBatchStatus;
-import cloud.changlu.agentforge.agent.governance.interrupt.spi.AgentInterruptStore;
+import cloud.changlu.agentforge.agent.component.governance.interrupt.domain.AgentInterruptSnapshot;
+import cloud.changlu.agentforge.agent.component.governance.interrupt.domain.InterruptBatchStatus;
+import cloud.changlu.agentforge.agent.component.governance.interrupt.spi.AgentInterruptStore;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentChatContext;
 import cloud.changlu.agentforge.service.modules.agent.runtime.context.ServiceAgentContextAccessor;
 import cloud.changlu.agentforge.service.modules.agent.runtime.context.ServiceAgentExecutionContext;
 

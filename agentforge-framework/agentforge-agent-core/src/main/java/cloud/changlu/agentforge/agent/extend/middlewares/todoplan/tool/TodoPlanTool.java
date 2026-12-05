@@ -29,14 +29,20 @@ public final class TodoPlanTool {
 
     /** 追加到系统提示词中的任务计划使用说明。 */
     public static final String SYSTEM_PROMPT =
-            "当任务需要多个步骤、需要调用多个工具，或预计无法在一次回复内完成时，先调用 todoplan 制定计划。\n"
-                    + "维护计划时遵守：\n"
-                    + "- 每项 seq 使用从 1 开始的递增序号，保证展示顺序；\n"
-                    + "- 每项 content 保持简短、可执行；\n"
-                    + "- 同一时间最多一项 in_progress；\n"
-                    + "- 每次推进任务后立即调用 todoplan 全量更新状态；\n"
-                    + "- 已完成、已取消或失败的任务也要保留在列表中并更新状态；\n"
-                    + "- 简单问答、单步查询不要调用 todoplan。";
+            "# 任务计划（todoplan）\n\n"
+                    + "## 何时使用\n"
+                    + "任务需要多个步骤、多个工具，或无法在一次回复内完成时，先调用 todoplan 制定完整计划；简单问答和单步查询无需调用。\n\n"
+                    + "## 执行过程中同步计划\n"
+                    + "- 开始执行某项时，将该项设为进行中（status=2）；同一时间最多一项进行中。\n"
+                    + "- 每完成一项任务，立即再次调用 todoplan，将该项改为已完成（status=3），并提交包含全部任务的最新计划；不要只在文字回复中说明进度。\n"
+                    + "- 任务取消、无法继续或计划发生变化时，也要主动调用 todoplan 更新完整计划；已完成和已取消的任务继续保留在列表中。\n"
+                    + "- 每次调用都是全量替换，遗漏的任务会从计划中移除。\n\n"
+                    + "## 参数格式\n"
+                    + "- 每项 seq 从 1 开始递增且唯一；content 简短、可执行。\n"
+                    + "- seq、status、priority 必须是 JSON 数字，不得写成字符串名称。\n"
+                    + "- status：1=待处理，2=进行中，3=已完成，4=已取消；priority：1=高，2=中，3=低。\n"
+                    + "- 正确示例：{\"todos\":[{\"seq\":1,\"content\":\"梳理需求\",\"status\":2,\"priority\":1}]}。\n"
+                    + "- 错误示例：\"status\":\"in_progress\"、\"priority\":\"high\"。";
 
     @Tool(name = TOOL_NAME, value = DESCRIPTION)
     public String plan(

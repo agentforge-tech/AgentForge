@@ -1,14 +1,14 @@
 package cloud.changlu.agentforge.agent;
 
+import cloud.changlu.agentforge.agent.component.memory.ChatMemoryProvider;
 import cloud.changlu.agentforge.agent.component.middleware.IAgentMiddleware;
-import cloud.changlu.agentforge.agent.domain.AgentChatContext;
-import cloud.changlu.agentforge.agent.domain.AgentRequest;
-import cloud.changlu.agentforge.agent.domain.AgentRunState;
-import cloud.changlu.agentforge.agent.domain.AgentSettings;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentChatContext;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentSettings;
+import cloud.changlu.agentforge.agent.domain.req.AgentRequest;
+import cloud.changlu.agentforge.agent.domain.vo.ChatResult;
+import cloud.changlu.agentforge.agent.enums.AgentRunState;
 import cloud.changlu.agentforge.agent.extend.memory.window.MessageWindowChatMemoryProvider;
 import cloud.changlu.agentforge.agent.extend.middlewares.LoggingIAgentMiddleware;
-import cloud.changlu.agentforge.agent.memory.ChatMemoryProvider;
-import cloud.changlu.agentforge.agent.step.ChatResult;
 import cloud.changlu.agentforge.agent.support.RecordingMiddleware;
 import cloud.changlu.agentforge.agent.support.ScriptedChatModel;
 import cloud.changlu.agentforge.agent.support.SideEffectTools;

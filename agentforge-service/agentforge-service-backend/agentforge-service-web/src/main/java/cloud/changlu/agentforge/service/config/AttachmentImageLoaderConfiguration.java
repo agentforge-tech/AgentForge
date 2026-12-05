@@ -1,6 +1,6 @@
 package cloud.changlu.agentforge.service.config;
 
-import cloud.changlu.agentforge.agent.support.AttachmentContentAssembler;
+import cloud.changlu.agentforge.agent.component.attachment.AttachmentContentAssembler;
 import cloud.changlu.agentforge.service.modules.upload.loader.LocalFirstImageLoader;
 
 import org.springframework.context.annotation.Configuration;

@@ -1,8 +1,8 @@
 package cloud.changlu.agentforge.agent.extend.middlewares.append;
 
 import cloud.changlu.agentforge.agent.component.middleware.IAgentMiddleware;
-import cloud.changlu.agentforge.agent.domain.AgentChatContext;
-import cloud.changlu.agentforge.agent.domain.StopResult;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentChatContext;
+import cloud.changlu.agentforge.agent.domain.vo.StopResult;
 import cloud.changlu.agentforge.agent.extend.middlewares.append.domain.AppendedUserMessage;
 import cloud.changlu.agentforge.agent.extend.middlewares.append.event.UserMessageAppendEventListener;
 import cloud.changlu.agentforge.agent.extend.middlewares.append.service.IUserMessageAppendService;

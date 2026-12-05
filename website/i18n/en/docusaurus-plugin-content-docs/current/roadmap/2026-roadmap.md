@@ -79,7 +79,7 @@ The project has two core parts:
 
 ### External protocols to Function Calls
 
-> **Core code**: the `cloud.changlu.agentforge.agent.tool` package in <a href="https://github.com/agentforge-tech/AgentForge/tree/master/agentforge-framework/agentforge-agent-core" target="_blank" rel="noopener noreferrer">agentforge-agent-core</a>
+> **Core code**: the `cloud.changlu.agentforge.agent.component.tool` package in <a href="https://github.com/agentforge-tech/AgentForge/tree/master/agentforge-framework/agentforge-agent-core" target="_blank" rel="noopener noreferrer">agentforge-agent-core</a>
 
 - [x] Local Tool (Java code) conversion: <a href="https://github.com/agentforge-tech/AgentForge/blob/master/docs/dev/backend/AgentForge%E6%A0%B8%E5%BF%83%E6%A8%A1%E5%9D%97%E8%AE%BE%E8%AE%A1%E5%8E%9F%E7%90%86%E6%96%87%E7%AB%A0%E7%B3%BB%E5%88%97/02%E3%80%81%E9%80%9A%E7%94%A8ReActagent%E5%B1%82/functioncall%E6%A0%B8%E5%BF%83%E6%89%A9%E5%B1%95%E4%B8%9A%E5%8A%A1tool/local/Java%E4%BB%A3%E7%A0%81%E8%BD%AC%E6%8D%A2FunctionCall%E5%8D%8F%E8%AE%AE01%E3%80%81AgentForge%20Local%E5%B7%A5%E5%85%B7%E6%A8%A1%E5%9D%97%E6%A0%B8%E5%BF%83%E8%AE%BE%E8%AE%A1%E5%8E%9F%E7%90%86.md" target="_blank" rel="noopener noreferrer">Java code to FunctionCall 01: AgentForge Local tool module design</a>
   - `LocalToolFactory` maps local methods to `ToolSpecification`, and `LocalToolExecutor` handles argument conversion and reflective invocation

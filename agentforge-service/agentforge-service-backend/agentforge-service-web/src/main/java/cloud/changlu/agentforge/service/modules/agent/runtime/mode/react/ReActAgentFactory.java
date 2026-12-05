@@ -1,20 +1,20 @@
 package cloud.changlu.agentforge.service.modules.agent.runtime.mode.react;
 
 import cloud.changlu.agentforge.agent.ReActAgent;
+import cloud.changlu.agentforge.agent.component.governance.PermissionInterruptModule;
+import cloud.changlu.agentforge.agent.component.governance.interrupt.spi.AgentInterruptStore;
+import cloud.changlu.agentforge.agent.component.governance.permission.domain.PermissionMode;
 import cloud.changlu.agentforge.agent.component.middleware.IAgentMiddleware;
+import cloud.changlu.agentforge.agent.component.tool.local.LocalToolFactory;
 import cloud.changlu.agentforge.agent.config.LlmModelConfig;
 import cloud.changlu.agentforge.agent.config.LlmModelConfigRegistry;
 import cloud.changlu.agentforge.agent.config.LlmModelConfigRegistryApi;
-import cloud.changlu.agentforge.agent.domain.AgentSettings;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentSettings;
 import cloud.changlu.agentforge.agent.extend.middlewares.LoggingIAgentMiddleware;
 import cloud.changlu.agentforge.agent.extend.middlewares.compact.CompactSummarizationMiddleware;
 import cloud.changlu.agentforge.agent.extend.middlewares.read.middleware.ReadArtifactMiddleware;
 import cloud.changlu.agentforge.agent.extend.middlewares.read.tool.ReadResourceTool;
 import cloud.changlu.agentforge.agent.extend.middlewares.todoplan.tool.TodoPlanTool;
-import cloud.changlu.agentforge.agent.governance.PermissionInterruptModule;
-import cloud.changlu.agentforge.agent.governance.interrupt.spi.AgentInterruptStore;
-import cloud.changlu.agentforge.agent.governance.permission.domain.PermissionMode;
-import cloud.changlu.agentforge.agent.tool.local.LocalToolFactory;
 import cloud.changlu.agentforge.model.registry.LlmFactory;
 import cloud.changlu.agentforge.model.registry.config.LlmBasicConfig;
 import cloud.changlu.agentforge.model.registry.constant.ChatModelProperties;

@@ -1653,7 +1653,7 @@ public enum ParameterType {
 }
 ```
 
-以上枚举直接复用 `cloud.changlu.agentforge.agent.tool.http.enums.HttpPluginEnums`，Service 层不要重复定义，避免两套值不一致。
+以上枚举直接复用 `cloud.changlu.agentforge.agent.component.tool.http.enums.HttpPluginEnums`，Service 层不要重复定义，避免两套值不一致。
 
 ### 12.2 参数位置与类型组合矩阵
 

@@ -1,10 +1,10 @@
 package cloud.changlu.agentforge.agent.extend.middlewares.compact;
 
+import cloud.changlu.agentforge.agent.component.memory.ChatMemory;
 import cloud.changlu.agentforge.agent.component.middleware.IAgentMiddleware;
-import cloud.changlu.agentforge.agent.domain.AgentChatContext;
+import cloud.changlu.agentforge.agent.domain.pojo.AgentChatContext;
 import cloud.changlu.agentforge.agent.extend.middlewares.compact.domain.CompactEvent;
 import cloud.changlu.agentforge.agent.extend.middlewares.compact.domain.CompactTrigger;
-import cloud.changlu.agentforge.agent.memory.ChatMemory;
 import cloud.changlu.agentforge.model.chat.ChatModel;
 import cloud.changlu.agentforge.model.chat.message.AiMessage;
 import cloud.changlu.agentforge.model.chat.message.ChatMessage;

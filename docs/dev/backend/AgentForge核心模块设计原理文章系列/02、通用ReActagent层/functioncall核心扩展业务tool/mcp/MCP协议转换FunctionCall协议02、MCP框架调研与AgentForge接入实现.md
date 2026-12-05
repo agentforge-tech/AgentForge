@@ -875,7 +875,7 @@ mvn test -Dagentforge.mcp.live=true \
   -Dtest=McpPublicServersLiveTest,McpStdioLiveTest,McpHttpLiveTest
 
 # 文档案例的真实应用测试（默认运行，-Dagentforge.mcp.live=false 关闭）
-mvn test -Dtest='cloud.changlu.agentforge.agent.tool.mcp.real.**'
+mvn test -Dtest='cloud.changlu.agentforge.agent.component.tool.mcp.real.**'
 ```
 
 > **注意**：`gitmcp` 在 `initialize` 后要求后续请求回传 `Mcp-Session-Id`，当前 P0 无状态实现会报 `Bad Request: Mcp-Session-Id header is required`——这正是有状态 HTTP 会话要留到 P1 的原因。

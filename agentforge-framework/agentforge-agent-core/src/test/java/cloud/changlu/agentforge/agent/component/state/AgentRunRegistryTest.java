@@ -5,7 +5,7 @@ import cloud.changlu.agentforge.agent.component.state.control.AgentRunRegistry;
 import cloud.changlu.agentforge.agent.component.state.domain.AgentExecutionPhase;
 import cloud.changlu.agentforge.agent.component.state.domain.AgentExecutionState;
 import cloud.changlu.agentforge.agent.component.state.domain.AgentExecutionStatus;
-import cloud.changlu.agentforge.agent.domain.AgentRunState;
+import cloud.changlu.agentforge.agent.enums.AgentRunState;
 import cloud.changlu.agentforge.model.cancel.CancellationHandle;
 
 import org.junit.Test;
