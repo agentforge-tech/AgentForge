@@ -21,7 +21,10 @@ AgentForge
 │   └── agentforge-harness-agent  # Harness 运行时（权限 / 审批 / 沙箱 / 可恢复执行）
 ├── agentforge-service            # 开箱即用服务（Vue 前端 + Spring Boot 后端）
 │   ├── agentforge-service-ui     # Vue 2 + Vite 前端
-│   └── agentforge-service-web    # Spring Boot 后端
+│   └── agentforge-service-backend # 后端聚合模块
+│       ├── agentforge-service-protocal # 流式协议契约
+│       ├── agentforge-service-schedule # 定时任务调度
+│       └── agentforge-service-web      # Spring Boot 后端
 ├── agentforge-examples
 ├── pom.xml
 └── README.md

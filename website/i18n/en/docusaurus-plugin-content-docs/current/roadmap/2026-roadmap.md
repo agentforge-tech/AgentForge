@@ -30,7 +30,10 @@ AgentForge
 │   └── agentforge-harness-agent   # Harness runtime (permissions / approval / sandbox / resumable execution)
 ├── agentforge-service             # Out-of-the-box service (Vue frontend + Spring Boot backend)
 │   ├── agentforge-service-ui      # Vue 2 + Vite frontend
-│   └── agentforge-service-web     # Spring Boot backend
+│   └── agentforge-service-backend # Backend module aggregator
+│       ├── agentforge-service-protocal # Streaming protocol contracts
+│       ├── agentforge-service-schedule # Scheduled task scheduling
+│       └── agentforge-service-web      # Spring Boot backend
 ├── agentforge-examples
 ├── pom.xml
 └── README.md
