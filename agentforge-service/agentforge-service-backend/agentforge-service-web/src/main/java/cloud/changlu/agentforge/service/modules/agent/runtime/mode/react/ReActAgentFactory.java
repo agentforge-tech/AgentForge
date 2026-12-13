@@ -24,6 +24,7 @@ import cloud.changlu.agentforge.model.tool.spec.ToolSpecification;
 import cloud.changlu.agentforge.service.modules.agent.domain.config.AgentModelConfig;
 import cloud.changlu.agentforge.service.modules.agent.domain.config.PluginConfig;
 import cloud.changlu.agentforge.service.modules.agent.domain.config.StandardAgentConfig;
+import cloud.changlu.agentforge.service.modules.agent.enums.AgentRunScene;
 import cloud.changlu.agentforge.service.modules.agent.middleware.ServiceStreamingMiddleware;
 import cloud.changlu.agentforge.service.modules.agent.middleware.SessionLifecycleMiddleware;
 import cloud.changlu.agentforge.service.modules.agent.middleware.append.UserMessageAppendMiddleware;
@@ -94,11 +95,29 @@ public class ReActAgentFactory {
     }
 
     public ReActAgent createReActAgent(String agentName, StandardAgentConfig standardAgentConfig) {
-        return createReActAgent(agentName, standardAgentConfig, false);
+        return createReActAgent(agentName, standardAgentConfig, false, null);
     }
 
     public ReActAgent createReActAgent(
             String agentName, StandardAgentConfig standardAgentConfig, boolean isDebug) {
+        return createReActAgent(agentName, standardAgentConfig, isDebug, null);
+    }
+
+    /**
+     * 创建 Standard ReAct Agent。
+     *
+     * @param agentName Agent 名称
+     * @param standardAgentConfig Agent 配置
+     * @param isDebug 是否调试实例
+     * @param scene 执行场景编码，取值见 {@link AgentRunScene}。无人值守场景（如定时任务）使用 {@link
+     *     PermissionMode#DONT_ASK}，仅显式 ALLOW 放行、其余拒绝，不产生等待人工审批的 HITL 中断； 其余场景使用 {@link
+     *     PermissionMode#DEFAULT}，按规则判定并允许产生审批中断。
+     */
+    public ReActAgent createReActAgent(
+            String agentName,
+            StandardAgentConfig standardAgentConfig,
+            boolean isDebug,
+            Integer scene) {
         if (standardAgentConfig == null || standardAgentConfig.getChatModel() == null) {
             throw new IllegalArgumentException("StandardAgentConfig.chatModel 不能为空");
         }
@@ -170,10 +189,15 @@ public class ReActAgentFactory {
                         .middlewares(middlewares)
                         .toolService(buildToolService(standardAgentConfig, todoEnabled));
         if (standardAgentConfig.isAskUserEnabled()) {
-            // DEFAULT 只执行规则：没有匹配规则时放行普通工具，只有显式 ASK 规则或 ask_user 才产生中断。
+            // 交互式场景用 DEFAULT：只执行规则，显式 ASK 规则或 ask_user 才产生中断；
+            // 无人值守场景（如定时任务）用 DONT_ASK：仅显式 ALLOW 放行，其余直接拒绝，不产生等待人工的 HITL 中断。
+            PermissionMode permissionMode =
+                    AgentRunScene.fromCodeOrDefault(scene).isUnattended()
+                            ? PermissionMode.BYPASS
+                            : PermissionMode.DEFAULT;
             builder.permissionInterruptModule(
                     PermissionInterruptModule.builder()
-                            .activePermissionMode(PermissionMode.DEFAULT)
+                            .activePermissionMode(permissionMode)
                             .interruptStore(agentInterruptStore)
                             .enableAskUser()
                             .build());

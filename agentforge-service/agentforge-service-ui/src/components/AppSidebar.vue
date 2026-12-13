@@ -56,6 +56,17 @@
             <span slot="title">Agent Trace 监控</span>
           </el-menu-item>
         </el-submenu>
+
+        <el-submenu index="schedule">
+          <template slot="title">
+            <AppNavIcon name="schedule" />
+            <span>任务调度</span>
+          </template>
+          <el-menu-item index="/schedule/agent-task">Agent任务</el-menu-item>
+          <el-menu-item index="/schedule/cycle-task">Agent周期任务</el-menu-item>
+          <el-menu-item index="/schedule/cycle-instance">Agent周期实例</el-menu-item>
+          <el-menu-item index="/schedule/job-queue">调度看板</el-menu-item>
+        </el-submenu>
       </el-menu>
     </nav>
 
@@ -70,14 +81,15 @@ import AppNavIcon from './AppNavIcon.vue'
 export default {
   name: 'AppSidebar',
   components: { AppNavIcon, AppUserPanel },
-  data: () => ({ defaultOpeneds: ['resources', 'plugins', 'agent'] }),
+  data: () => ({ defaultOpeneds: ['resources', 'plugins', 'agent', 'schedule'] }),
   computed: {
     activeIndex() {
       const path = this.$route.path
       if (path.startsWith('/agents')) return '/agents'
       if (path === '/mcp') return '/mcp'
       if (path === '/http-plugins') return '/http-plugins'
-      if (path === '/agent-trace') return '/agent-trace'
+      if (path === '/agent-trace' || path.startsWith('/agent-trace/')) return path
+      if (path.startsWith('/schedule/')) return path
       return '/'
     }
   }

@@ -50,7 +50,8 @@ public class StandardReActAgentManager
         if (agentName == null || agentName.trim().isEmpty()) {
             agentName = context.getAid();
         }
-        return reActAgentFactory.createReActAgent(agentName, agentConfig, context.isDebug());
+        return reActAgentFactory.createReActAgent(
+                agentName, agentConfig, context.isDebug(), context.getScene());
     }
 
     @Override

@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cloud.changlu.agentforge.service.schedule.dao.ScheduleJobQueueMapper">
+
+    <resultMap id="BaseResultMap" type="cloud.changlu.agentforge.service.schedule.domain.pojo.ScheduleJobQueuePojo">
+        <id column="id" property="id"/>
+        <result column="job_id" property="jobId"/>
+        <result column="queue_resource_name" property="queueResourceName"/>
+        <result column="task_id" property="taskId"/>
+        <result column="aid" property="aid"/>
+        <result column="stage" property="stage"/>
+        <result column="retry_count" property="retryCount"/>
+        <result column="next_retry_time" property="nextRetryTime"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="create_time" property="createTime"/>
+        <result column="modify_time" property="modifyTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, job_id, queue_resource_name, task_id, aid, stage, retry_count, next_retry_time, is_deleted, create_time, modify_time
+    </sql>
+
+    <insert id="insertIgnore" parameterType="cloud.changlu.agentforge.service.schedule.domain.pojo.ScheduleJobQueuePojo" useGeneratedKeys="true" keyProperty="id">
+        insert ignore into schedule_job_queue (
+            job_id, queue_resource_name, task_id, aid, stage, retry_count, next_retry_time, is_deleted
+        ) values (
+            #{jobId}, #{queueResourceName}, #{taskId}, #{aid}, #{stage}, #{retryCount}, #{nextRetryTime}, #{isDeleted}
+        )
+    </insert>
+
+    <select id="selectByJobId" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from schedule_job_queue
+        where job_id = #{jobId} and is_deleted = 0
+        limit 1
+    </select>
+
+    <update id="updateStageCas">
+        update schedule_job_queue
+        set stage = #{toStage}
+        where job_id = #{jobId}
+          and is_deleted = 0
+          and stage in
+          <foreach collection="fromStages" item="item" open="(" separator="," close=")">
+              #{item}
+          </foreach>
+    </update>
+
+    <update id="updateRetry">
+        update schedule_job_queue
+        set retry_count = #{retryCount},
+            next_retry_time = #{nextRetryTime}
+        where job_id = #{jobId}
+          and is_deleted = 0
+    </update>
+
+    <select id="selectRetryDue" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from schedule_job_queue
+        where stage = #{stage}
+          and is_deleted = 0
+          and next_retry_time is not null
+          and next_retry_time <![CDATA[ <= ]]> #{nextRetryTime}
+        order by next_retry_time asc
+    </select>
+
+    <select id="selectDueForRescan" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from schedule_job_queue
+        where is_deleted = 0
+          and next_retry_time is not null
+          and next_retry_time <![CDATA[ <= ]]> #{now}
+          and stage in
+          <foreach collection="stages" item="item" open="(" separator="," close=")">
+              #{item}
+          </foreach>
+        order by next_retry_time asc
+        <if test="limit != null">limit #{limit}</if>
+    </select>
+
+    <delete id="deleteByJobId">
+        delete from schedule_job_queue
+        where job_id = #{jobId}
+    </delete>
+
+    <update id="deleteByAid">
+        update schedule_job_queue
+        set is_deleted = 1
+        where aid = #{aid}
+          and is_deleted = 0
+    </update>
+
+    <update id="deleteByTaskId">
+        update schedule_job_queue
+        set is_deleted = 1
+        where task_id = #{taskId}
+          and is_deleted = 0
+    </update>
+
+    <select id="selectAllValid" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from schedule_job_queue
+        where is_deleted = 0
+        order by queue_resource_name asc, id asc
+    </select>
+
+    <select id="countByResourceAndStages" resultType="java.lang.Integer">
+        select count(1)
+        from schedule_job_queue
+        where queue_resource_name = #{queueResourceName}
+          and is_deleted = 0
+          and stage in
+          <foreach collection="stages" item="item" open="(" separator="," close=")">
+              #{item}
+          </foreach>
+    </select>
+
+    <select id="getPageCount" resultType="java.lang.Integer">
+        select count(1)
+        from schedule_job_queue
+        where is_deleted = 0
+        <if test="model != null">
+            <if test="model.id != null">and id = #{model.id}</if>
+            <if test="model.aid != null and model.aid != ''">and aid = #{model.aid}</if>
+            <if test="model.aids != null and model.aids.size() > 0">
+                and aid in
+                <foreach collection="model.aids" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="model.taskId != null">and task_id = #{model.taskId}</if>
+            <if test="model.jobId != null and model.jobId != ''">and job_id = #{model.jobId}</if>
+            <if test="model.queueResourceName != null and model.queueResourceName != ''">
+                and queue_resource_name = #{model.queueResourceName}
+            </if>
+            <if test="model.stage != null">and stage = #{model.stage}</if>
+            <if test="model.stages != null and model.stages.size() > 0">
+                and stage in
+                <foreach collection="model.stages" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </if>
+    </select>
+
+    <select id="selectPageList" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from schedule_job_queue
+        where is_deleted = 0
+        <if test="model != null">
+            <if test="model.id != null">and id = #{model.id}</if>
+            <if test="model.aid != null and model.aid != ''">and aid = #{model.aid}</if>
+            <if test="model.aids != null and model.aids.size() > 0">
+                and aid in
+                <foreach collection="model.aids" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="model.taskId != null">and task_id = #{model.taskId}</if>
+            <if test="model.jobId != null and model.jobId != ''">and job_id = #{model.jobId}</if>
+            <if test="model.queueResourceName != null and model.queueResourceName != ''">
+                and queue_resource_name = #{model.queueResourceName}
+            </if>
+            <if test="model.stage != null">and stage = #{model.stage}</if>
+            <if test="model.stages != null and model.stages.size() > 0">
+                and stage in
+                <foreach collection="model.stages" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </if>
+        order by id desc
+        limit #{start}, #{pageSize}
+    </select>
+
+    <select id="selectSummary" resultType="cloud.changlu.agentforge.service.schedule.domain.dto.ScheduleJobQueueSummaryDto">
+        select queue_resource_name as queueResourceName,
+               count(1) as total,
+               sum(case when stage = 0 then 1 else 0 end) as dbCount,
+               sum(case when stage = 1 then 1 else 0 end) as inQueueCount,
+               sum(case when stage = 2 then 1 else 0 end) as submittedCount,
+               sum(case when stage = 3 then 1 else 0 end) as noResourceCount
+        from schedule_job_queue
+        where is_deleted = 0
+        <if test="model != null">
+            <if test="model.aid != null and model.aid != ''">and aid = #{model.aid}</if>
+            <if test="model.aids != null and model.aids.size() > 0">
+                and aid in
+                <foreach collection="model.aids" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="model.taskId != null">and task_id = #{model.taskId}</if>
+            <if test="model.jobId != null and model.jobId != ''">and job_id = #{model.jobId}</if>
+            <if test="model.queueResourceName != null and model.queueResourceName != ''">
+                and queue_resource_name = #{model.queueResourceName}
+            </if>
+        </if>
+        group by queue_resource_name
+        order by queue_resource_name asc
+    </select>
+</mapper>

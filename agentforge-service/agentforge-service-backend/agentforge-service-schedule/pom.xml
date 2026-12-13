@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>cloud.changlu.agentforge</groupId>
+        <artifactId>agentforge-service-backend</artifactId>
+        <version>${revision}</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>agentforge-service-schedule</artifactId>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>agentforge-service-schedule-dao</module>
+        <module>agentforge-service-schedule-service</module>
+        <module>agentforge-service-schedule-web</module>
+        <module>agentforge-service-schedule-spring-boot-starter</module>
+    </modules>
+
+    <properties>
+        <mybatis-spring-boot.version>2.3.2</mybatis-spring-boot.version>
+    </properties>
+
+    <profiles>
+        <profile>
+            <id>agent-tool</id>
+            <activation>
+                <property>
+                    <name>agentforge.schedule.agent-tool</name>
+                    <value>true</value>
+                </property>
+            </activation>
+            <modules>
+                <module>agentforge-service-schedule-agent-tool</module>
+            </modules>
+        </profile>
+    </profiles>
+</project>

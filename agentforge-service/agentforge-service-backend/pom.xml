@@ -16,6 +16,7 @@
 
     <modules>
         <module>agentforge-service-protocal</module>
+        <module>agentforge-service-schedule</module>
         <module>agentforge-service-web</module>
     </modules>
 

@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cloud.changlu.agentforge.service.schedule.dao.AiAgentTaskShadeMapper">
+
+    <resultMap id="BaseResultMap" type="cloud.changlu.agentforge.service.schedule.domain.pojo.AiAgentTaskShadePojo">
+        <id column="id" property="id"/>
+        <result column="aid" property="aid"/>
+        <result column="task_name" property="taskName"/>
+        <result column="user_id" property="userId"/>
+        <result column="point_desc" property="pointDesc"/>
+        <result column="schedule_conf" property="scheduleConf"/>
+        <result column="schedule_type" property="scheduleType"/>
+        <result column="is_commit" property="isCommit"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="create_time" property="createTime"/>
+        <result column="modify_time" property="modifyTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, aid, task_name, user_id, point_desc, schedule_conf, schedule_type, is_commit, is_deleted, create_time, modify_time
+    </sql>
+
+    <insert id="insert" parameterType="cloud.changlu.agentforge.service.schedule.domain.pojo.AiAgentTaskShadePojo" useGeneratedKeys="true" keyProperty="id">
+        insert into ai_agent_task_shade (
+            aid, task_name, user_id, point_desc, schedule_conf, schedule_type, is_commit, is_deleted
+        ) values (
+            #{aid}, #{taskName}, #{userId}, #{pointDesc}, #{scheduleConf}, #{scheduleType}, #{isCommit}, #{isDeleted}
+        )
+    </insert>
+
+    <insert id="insertBatch">
+        insert into ai_agent_task_shade (
+            aid, task_name, user_id, point_desc, schedule_conf, schedule_type, is_commit, is_deleted
+        ) values
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.aid}, #{item.taskName}, #{item.userId}, #{item.pointDesc}, #{item.scheduleConf}, #{item.scheduleType}, #{item.isCommit}, #{item.isDeleted}
+            )
+        </foreach>
+    </insert>
+
+    <update id="updateById" parameterType="cloud.changlu.agentforge.service.schedule.domain.pojo.AiAgentTaskShadePojo">
+        update ai_agent_task_shade
+        <set>
+            <if test="aid != null and aid != ''">aid = #{aid},</if>
+            <if test="taskName != null and taskName != ''">task_name = #{taskName},</if>
+            <if test="userId != null and userId != ''">user_id = #{userId},</if>
+            <if test="pointDesc != null">point_desc = #{pointDesc},</if>
+            <if test="scheduleConf != null and scheduleConf != ''">schedule_conf = #{scheduleConf},</if>
+            <if test="scheduleType != null">schedule_type = #{scheduleType},</if>
+            <if test="isCommit != null">is_commit = #{isCommit},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </set>
+        where id = #{id} and is_deleted = 0
+    </update>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from ai_agent_task_shade
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectList" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from ai_agent_task_shade
+        where is_deleted = 0
+        <if test="id != null">and id = #{id}</if>
+        <if test="aid != null and aid != ''">and aid = #{aid}</if>
+        <if test="userId != null and userId != '' and userId != 1">and user_id = #{userId}</if>
+        <if test="taskName != null and taskName != ''">and task_name like '%' || #{taskName} || '%'</if>
+        order by id desc
+    </select>
+
+    <select id="getPageCount" resultType="java.lang.Integer">
+        select count(1)
+        from ai_agent_task_shade
+        where is_deleted = 0
+        <if test="model != null">
+            <if test="model.id != null">and id = #{model.id}</if>
+            <if test="model.aid != null and model.aid != ''">and aid = #{model.aid}</if>
+            <if test="model.userId != null and model.userId != '' and model.userId != 1">and user_id = #{model.userId}</if>
+            <if test="model.aids != null and model.aids.size() > 0">
+                and aid in
+                <foreach collection="model.aids" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="model.taskName != null and model.taskName != ''">
+                and task_name like '%' || #{model.taskName} || '%'
+            </if>
+        </if>
+    </select>
+
+    <select id="selectPageList" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from ai_agent_task_shade
+        where is_deleted = 0
+        <if test="model != null">
+            <if test="model.id != null">and id = #{model.id}</if>
+            <if test="model.aid != null and model.aid != ''">and aid = #{model.aid}</if>
+            <if test="model.userId != null and model.userId != '' and model.userId != 1">and user_id = #{model.userId}</if>
+            <if test="model.aids != null and model.aids.size() > 0">
+                and aid in
+                <foreach collection="model.aids" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="model.taskName != null and model.taskName != ''">
+                and task_name like '%' || #{model.taskName} || '%'
+            </if>
+        </if>
+        order by id desc
+        limit #{start}, #{pageSize}
+    </select>
+
+    <update id="deleteById">
+        update ai_agent_task_shade
+        set is_deleted = 1
+        where id = #{id} and is_deleted = 0
+    </update>
+
+    <update id="deleteByAid">
+        update ai_agent_task_shade
+        set is_deleted = 1
+        where aid = #{aid} and is_deleted = 0
+    </update>
+
+    <select id="countByAid" resultType="java.lang.Integer">
+        select count(1)
+        from ai_agent_task_shade
+        where aid = #{aid} and is_deleted = 0
+    </select>
+
+    <select id="countByAidList" resultType="cloud.changlu.agentforge.service.schedule.domain.dto.AgentTaskCountDto">
+        select aid, count(1) as taskCount
+        from ai_agent_task_shade
+        where is_deleted = 0
+        and aid in
+        <foreach collection="aids" item="aid" open="(" separator="," close=")">
+            #{aid}
+        </foreach>
+        group by aid
+    </select>
+</mapper>

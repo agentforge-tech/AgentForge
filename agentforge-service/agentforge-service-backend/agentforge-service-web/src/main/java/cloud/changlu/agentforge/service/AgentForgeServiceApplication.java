@@ -2,10 +2,15 @@ package cloud.changlu.agentforge.service;
 
 import cloud.changlu.agentforge.service.env.SystemPropertyUtil;
 
+import org.apache.ibatis.annotations.Mapper;
+import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 
 @SpringBootApplication
+@MapperScan(
+        basePackages = "cloud.changlu.agentforge.service.modules",
+        annotationClass = Mapper.class)
 public class AgentForgeServiceApplication {
 
     public static void main(String[] args) {

@@ -1,0 +1,2 @@
+cloud.changlu.agentforge.service.schedule.config.ScheduleRuntimeAutoConfiguration
+cloud.changlu.agentforge.service.schedule.dialect.mysql.MySqlScheduleMapperAutoConfiguration
