@@ -313,7 +313,9 @@ AgentForge
 
 > 包含Agent的定时任务对接方式
 
-- [ ] 标准Agent定时任务对接扩展
+- [x] 核心Agent任务调度核心设计方案实现：[Agent任务调度核心能力技术方案](../dev/backend/AgentForge核心模块设计原理文章系列/agentforge-service核心业务模块/后端/agent基础设施/agent任务调度/Agent任务调度核心能力技术方案.md)
+
+
 
 
 

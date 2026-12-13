@@ -1,0 +1,626 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/24.7.5 Chrome/126.0.6478.183 Electron/31.3.0 Safari/537.36" version="24.7.5">
+  <diagram name="第 1 页" id="BEleZTAutVXw4b7bP9tV">
+    <mxGraphModel dx="1614" dy="1697" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-175" value="" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="50.93" y="980.72" width="399.07" height="399.28" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-176" value="&lt;article class=&quot;4ever-article&quot; data-clipboard-cangjie=&quot;[&amp;quot;root&amp;quot;,{&amp;quot;copyFrom&amp;quot;:&amp;quot;im-native&amp;quot;},[&amp;quot;p&amp;quot;,{},[&amp;quot;span&amp;quot;,{&amp;quot;data-type&amp;quot;:&amp;quot;text&amp;quot;},[&amp;quot;span&amp;quot;,{&amp;quot;data-type&amp;quot;:&amp;quot;leaf&amp;quot;},&amp;quot;ScheduleJobServiceImpl#dispatchDueJobs&amp;quot;]]]]&quot; style=&quot;font-size: 10px;&quot;&gt;JobStatusDealer【根据queueResourceName划分】&lt;/article&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="50.93000000000011" y="980.72" width="250" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-124" value="" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="560.93" y="555.72" width="283" height="344.28" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-125" value="&lt;article class=&quot;4ever-article&quot; data-clipboard-cangjie=&quot;[&amp;quot;root&amp;quot;,{&amp;quot;copyFrom&amp;quot;:&amp;quot;im-native&amp;quot;},[&amp;quot;p&amp;quot;,{},[&amp;quot;span&amp;quot;,{&amp;quot;data-type&amp;quot;:&amp;quot;text&amp;quot;},[&amp;quot;span&amp;quot;,{&amp;quot;data-type&amp;quot;:&amp;quot;leaf&amp;quot;},&amp;quot;ScheduleJobServiceImpl#dispatchDueJobs&amp;quot;]]]]&quot; style=&quot;font-size: 10px;&quot;&gt;ClientProxy&lt;/article&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="560.9300000000001" y="555.72" width="70" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="IAVDlEaZyuq4bVAbSOOz-4" value="" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8;" parent="1" vertex="1">
+          <mxGeometry x="50" y="160" width="460" height="362.5" as="geometry" />
+        </mxCell>
+        <mxCell id="IAVDlEaZyuq4bVAbSOOz-5" value="" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="195" y="-150" width="390" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="IAVDlEaZyuq4bVAbSOOz-7" target="OAFQ_89hAoaOldiWiZvb-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IAVDlEaZyuq4bVAbSOOz-7" value="&lt;article style=&quot;font-size: 7px;&quot; data-clipboard-cangjie=&quot;[&amp;quot;root&amp;quot;,{&amp;quot;copyFrom&amp;quot;:&amp;quot;im-native&amp;quot;},[&amp;quot;p&amp;quot;,{},[&amp;quot;span&amp;quot;,{&amp;quot;data-type&amp;quot;:&amp;quot;text&amp;quot;},[&amp;quot;span&amp;quot;,{&amp;quot;data-type&amp;quot;:&amp;quot;leaf&amp;quot;},&amp;quot;WAIT_SUBMIT(0, \&amp;quot;等待提交\&amp;quot;),&amp;quot;]]]]&quot; class=&quot;4ever-article&quot;&gt;&lt;p style=&quot;font-size: 7px;&quot;&gt;WAIT_SUBMIT&lt;br style=&quot;font-size: 7px;&quot;&gt;(0,&amp;nbsp;&quot;等待提交&quot;)&lt;/p&gt;&lt;/article&gt;" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=7;fontStyle=1;fillColor=#e51400;fontColor=#ffffff;strokeColor=#B20000;" parent="1" vertex="1">
+          <mxGeometry x="365" y="-110" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="IAVDlEaZyuq4bVAbSOOz-22" value="&lt;article data-clipboard-cangjie=&quot;[&amp;quot;root&amp;quot;,{&amp;quot;copyFrom&amp;quot;:&amp;quot;im-native&amp;quot;},[&amp;quot;p&amp;quot;,{},[&amp;quot;span&amp;quot;,{&amp;quot;data-type&amp;quot;:&amp;quot;text&amp;quot;},[&amp;quot;span&amp;quot;,{&amp;quot;data-type&amp;quot;:&amp;quot;leaf&amp;quot;},&amp;quot;ScheduleJobServiceImpl#dispatchDueJobs&amp;quot;]]]]&quot; class=&quot;4ever-article&quot;&gt;&lt;br&gt;&lt;p&gt;&lt;span style=&quot;background-color: initial;&quot;&gt;ScheduleJobDispatchTask#dispatchDueJobs【近3天的周期实例】&lt;/span&gt;&lt;/p&gt;&lt;/article&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" parent="1" vertex="1">
+          <mxGeometry x="193.78" y="-170" width="380" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="IAVDlEaZyuq4bVAbSOOz-23" value="&lt;article class=&quot;4ever-article&quot; data-clipboard-cangjie=&quot;[&amp;quot;root&amp;quot;,{&amp;quot;copyFrom&amp;quot;:&amp;quot;im-native&amp;quot;},[&amp;quot;p&amp;quot;,{},[&amp;quot;span&amp;quot;,{&amp;quot;data-type&amp;quot;:&amp;quot;text&amp;quot;},[&amp;quot;span&amp;quot;,{&amp;quot;data-type&amp;quot;:&amp;quot;leaf&amp;quot;},&amp;quot;ScheduleJobServiceImpl#dispatchDueJobs&amp;quot;]]]]&quot; style=&quot;font-size: 10px;&quot;&gt;JobQueueDealer【根据queueResourceName划分】&lt;/article&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontStyle=1" parent="1" vertex="1">
+          <mxGeometry x="50" y="157.5" width="260" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="BvMbcX1a4ljjHf_A7bR1-4" value="资源维度：jobQueueResource&amp;nbsp; 【集群 or 租户 or 组件】&lt;div&gt;=&amp;gt;&lt;span style=&quot;background-color: initial;&quot;&gt;构建JobDealer&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp;=&amp;gt;构建JobSubmitDealer&lt;/div&gt;&lt;div&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp;=&amp;gt; 构建JobStatusDealer&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=#6c8ebf;fillColor=#dae8fc;" parent="1" vertex="1">
+          <mxGeometry x="742.1" y="-310" width="320" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="BvMbcX1a4ljjHf_A7bR1-6" value="队列状态：DB、INQUEUE、SUBMITTED" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=#6c8ebf;fillColor=#dae8fc;" parent="1" vertex="1">
+          <mxGeometry x="742.1" y="-210" width="250" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-2" target="IAVDlEaZyuq4bVAbSOOz-5">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="630" y="35" />
+              <mxPoint x="630" y="-100" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-4" value="N" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="OAFQ_89hAoaOldiWiZvb-3">
+          <mxGeometry x="-0.4678" y="3" relative="1" as="geometry">
+            <mxPoint y="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-2" target="OAFQ_89hAoaOldiWiZvb-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-94" value="Y" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="OAFQ_89hAoaOldiWiZvb-7">
+          <mxGeometry x="0.208" y="-1" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-2" value="isPutQueue" style="rhombus;whiteSpace=wrap;html=1;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="350" y="10" width="80" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-5" value="生成&lt;div&gt;queueResourceName&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="330" y="90" width="120" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-5" target="OAFQ_89hAoaOldiWiZvb-77">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="391" y="156" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="390" y="140" />
+              <mxPoint x="30" y="140" />
+              <mxPoint x="30" y="204" />
+              <mxPoint x="70" y="204" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-28" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-9" target="OAFQ_89hAoaOldiWiZvb-27">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="285" y="291.25" />
+              <mxPoint x="285" y="370" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-45" value="N" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="OAFQ_89hAoaOldiWiZvb-28">
+          <mxGeometry x="-0.2778" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-9" value="是否进内存队列" style="rhombus;whiteSpace=wrap;html=1;fontSize=7;" vertex="1" parent="1">
+          <mxGeometry x="250" y="290" width="70" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-9" target="OAFQ_89hAoaOldiWiZvb-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-44" value="Y" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="OAFQ_89hAoaOldiWiZvb-14">
+          <mxGeometry x="-0.5586" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-50" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-22" target="OAFQ_89hAoaOldiWiZvb-9">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="97" y="305" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-58" value="尝试重新入队" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=8;" vertex="1" connectable="0" parent="OAFQ_89hAoaOldiWiZvb-50">
+          <mxGeometry x="-0.0029" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-22" value="重试任务队列线程池，&lt;div style=&quot;font-size: 7px;&quot;&gt;1线程，单独拉取队列不满足的&lt;/div&gt;" style="shadow=0;dashed=0;html=1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.3d.resource_pool;fontSize=7;" vertex="1" parent="1">
+          <mxGeometry x="70" y="429.16" width="66" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-169" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-27" target="OAFQ_89hAoaOldiWiZvb-168">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-170" value="N" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="OAFQ_89hAoaOldiWiZvb-169">
+          <mxGeometry x="0.421" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-27" value="是否进延迟队列" style="rhombus;whiteSpace=wrap;html=1;fontSize=7;" vertex="1" parent="1">
+          <mxGeometry x="250" y="375" width="70" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-46" value="" style="group" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="222.91" y="438.32000000000005" width="124.18" height="30.839999999999975" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-32" value="" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;rotation=90;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="OAFQ_89hAoaOldiWiZvb-46">
+          <mxGeometry x="47.089999999999975" y="-46.25000000000006" width="30" height="124.18" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-33" value="retrySubmitQueue" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;" vertex="1" parent="OAFQ_89hAoaOldiWiZvb-46">
+          <mxGeometry x="0.839999999999975" width="100" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-47" value="" style="group;fontSize=14;" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="-430" y="389.15999999999997" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-38" value="&lt;div style=&quot;font-size: 4px;&quot;&gt;&lt;br&gt;&lt;/div&gt;" style="strokeWidth=2;html=1;shape=mxgraph.flowchart.database;whiteSpace=wrap;fontSize=4;" vertex="1" parent="OAFQ_89hAoaOldiWiZvb-47">
+          <mxGeometry x="5.555555555555555" width="77.77777777777779" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-40" value="&lt;font style=&quot;font-size: 6px;&quot;&gt;&lt;span style=&quot;text-wrap: wrap;&quot;&gt;table=schedule_job_queue&lt;br style=&quot;&quot;&gt;&lt;/span&gt;&lt;br&gt;&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=5;" vertex="1" parent="OAFQ_89hAoaOldiWiZvb-47">
+          <mxGeometry x="-5.555555555555555" y="10" width="100" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-49" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-33" target="OAFQ_89hAoaOldiWiZvb-22">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="177" y="454" />
+              <mxPoint x="177" y="454" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-51" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;dashed=1;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-168">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="370" as="sourcePoint" />
+            <mxPoint x="-390" y="480" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="-160" y="400" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-149" value="&lt;span style=&quot;font-size: 6px; text-wrap: wrap; background-color: rgb(251, 251, 251);&quot;&gt;变更状态&lt;/span&gt;&lt;b style=&quot;font-size: 6px; text-wrap: wrap; background-color: rgb(251, 251, 251);&quot;&gt;stage=DB&lt;/b&gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="OAFQ_89hAoaOldiWiZvb-51">
+          <mxGeometry x="0.6593" y="-1" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-52" value="" style="group" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="354.99999999999994" y="289.99" width="116.33999999999997" height="30.00999999999999" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-12" value="" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;rotation=90;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="OAFQ_89hAoaOldiWiZvb-52">
+          <mxGeometry x="44.599999999999994" y="-44.09" width="27.65" height="115.83" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-13" value="submitQueue" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;" vertex="1" parent="OAFQ_89hAoaOldiWiZvb-52">
+          <mxGeometry y="0.009999999999990905" width="80" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-53" value="&lt;b&gt;注释：&lt;/b&gt;&lt;br style=&quot;font-size: 8px;&quot;&gt;&lt;span style=&quot;font-size: 8px;&quot;&gt;构建jobresource以资源名来进行线程池设计划分&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size: 8px;&quot;&gt;&lt;b&gt;参数映射：&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;font-size: 8px;&quot;&gt;submitQueue：&lt;/span&gt;队列长度默认1000&lt;div style=&quot;font-size: 8px;&quot;&gt;&lt;span style=&quot;font-size: 8px; text-align: center;&quot;&gt;retrySubmitQueue：&lt;/span&gt;&lt;span style=&quot;background-color: initial; font-size: 8px;&quot;&gt;队列长度默认500&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=#d6b656;fillColor=#fff2cc;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="585" y="80" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-57" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=none;endFill=0;entryX=1;entryY=0;entryDx=0;entryDy=0;exitX=0.015;exitY=0.217;exitDx=0;exitDy=0;exitPerimeter=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-53" target="IAVDlEaZyuq4bVAbSOOz-4">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="630" y="155" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-60" value="" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="-320" y="130" width="300" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-61" value="JobManager" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="-320" y="130" width="80" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-64" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;dashed=1;entryX=0.581;entryY=0.959;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-38" target="OAFQ_89hAoaOldiWiZvb-80">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-285" y="190" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="-386" y="220" />
+              <mxPoint x="-115" y="220" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-67" value="1、捞取stage = db" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="-430" y="197.5" width="100" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-78" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-77" target="OAFQ_89hAoaOldiWiZvb-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-77" value="&lt;span style=&quot;font-size: 8px; font-weight: 700; text-wrap: nowrap;&quot;&gt;JobQueueDealer#addQueue&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="70" y="190.62" width="125" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-83" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-80" target="OAFQ_89hAoaOldiWiZvb-81">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-152" value="2、恢复入队" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=8;" vertex="1" connectable="0" parent="OAFQ_89hAoaOldiWiZvb-83">
+          <mxGeometry x="-0.7734" y="3" relative="1" as="geometry">
+            <mxPoint x="16" y="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-80" value="&lt;span style=&quot;font-size: 8px; font-weight: 700; text-wrap: nowrap;&quot;&gt;JobManager#&lt;/span&gt;&lt;span style=&quot;font-size: 8px; text-wrap: nowrap;&quot;&gt;&lt;b style=&quot;font-size: 8px;&quot;&gt;rescanPendingQueue&lt;/b&gt;&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="-200" y="167.5" width="146" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-82" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-81" target="OAFQ_89hAoaOldiWiZvb-9">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="285" y="253" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-81" value="&lt;span style=&quot;font-size: 8px; font-weight: 700; text-wrap: nowrap;&quot;&gt;JobQueueDealer#&lt;/span&gt;&lt;span style=&quot;text-wrap: nowrap;&quot;&gt;&lt;b&gt;recoverToQueue&lt;/b&gt;&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="70" y="240" width="140" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-85" value="Y" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.611;entryY=0.023;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-27" target="OAFQ_89hAoaOldiWiZvb-33">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-89" value="retryLoop" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="68" y="429.15999999999997" width="70" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-91" value="" style="group" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="380" y="400" width="80" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-17" value="队列任务拉取线程池&lt;div style=&quot;font-size: 7px;&quot;&gt;，1线程，捞取队列&lt;/div&gt;" style="shadow=0;dashed=0;html=1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.3d.resource_pool;fontSize=7;" vertex="1" parent="OAFQ_89hAoaOldiWiZvb-91">
+          <mxGeometry x="7" width="66" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-90" value="consumeLoop" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="OAFQ_89hAoaOldiWiZvb-91">
+          <mxGeometry y="5" width="80" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-96" value="" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="50.93" y="555.72" width="410" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-97" value="&lt;article class=&quot;4ever-article&quot; data-clipboard-cangjie=&quot;[&amp;quot;root&amp;quot;,{&amp;quot;copyFrom&amp;quot;:&amp;quot;im-native&amp;quot;},[&amp;quot;p&amp;quot;,{},[&amp;quot;span&amp;quot;,{&amp;quot;data-type&amp;quot;:&amp;quot;text&amp;quot;},[&amp;quot;span&amp;quot;,{&amp;quot;data-type&amp;quot;:&amp;quot;leaf&amp;quot;},&amp;quot;ScheduleJobServiceImpl#dispatchDueJobs&amp;quot;]]]]&quot; style=&quot;font-size: 10px;&quot;&gt;JobSubmitDealer【根据queueResourceName划分】&lt;/article&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="50.93000000000011" y="556.3399999999999" width="260" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-101" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-98" target="OAFQ_89hAoaOldiWiZvb-100">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-98" value="&lt;span style=&quot;text-wrap: nowrap;&quot;&gt;&lt;b&gt;JobSubmitDealer#submitJob&lt;/b&gt;&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="75.09000000000009" y="592.3399999999999" width="125" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-99" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" target="OAFQ_89hAoaOldiWiZvb-98">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="420" y="460" as="sourcePoint" />
+            <Array as="points">
+              <mxPoint x="420" y="550" />
+              <mxPoint x="30" y="550" />
+              <mxPoint x="30" y="605" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-123" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-100" target="OAFQ_89hAoaOldiWiZvb-102">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-100" value="&lt;article class=&quot;4ever-article&quot; data-clipboard-cangjie=&quot;[&amp;quot;root&amp;quot;,{&amp;quot;copyFrom&amp;quot;:&amp;quot;im-native&amp;quot;},[&amp;quot;p&amp;quot;,{},[&amp;quot;span&amp;quot;,{&amp;quot;data-type&amp;quot;:&amp;quot;text&amp;quot;},[&amp;quot;span&amp;quot;,{&amp;quot;data-type&amp;quot;:&amp;quot;leaf&amp;quot;},&amp;quot;WAIT_SUBMIT(0, \&amp;quot;等待提交\&amp;quot;),&amp;quot;]]]]&quot; style=&quot;font-size: 6px;&quot;&gt;&lt;p style=&quot;font-size: 6px;&quot;&gt;SUBBMITTING&lt;br style=&quot;font-size: 6px;&quot;&gt;(2,&amp;nbsp;&quot;提交中&quot;)&lt;/p&gt;&lt;/article&gt;" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=6;fontStyle=1;fillColor=#e51400;fontColor=#ffffff;strokeColor=#B20000;" vertex="1" parent="1">
+          <mxGeometry x="265.0900000000001" y="580.3399999999999" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-139" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=0;exitY=0.75;exitDx=0;exitDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-102" target="OAFQ_89hAoaOldiWiZvb-129">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="395.0900000000001" y="635.72" />
+              <mxPoint x="135.0900000000001" y="635.72" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-102" value="&lt;span style=&quot;text-wrap: nowrap;&quot;&gt;&lt;b&gt;ClientProxy#submit&lt;/b&gt;&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="580.9300000000001" y="595.47" width="97.5" height="19.75" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-104" value="" style="group" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="590.9300000000001" y="665.72" width="116.33999999999997" height="30.00999999999999" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-105" value="" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;rotation=90;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="OAFQ_89hAoaOldiWiZvb-104">
+          <mxGeometry x="44.599999999999994" y="-44.09" width="27.65" height="115.83" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-106" value="acceptQueue" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;" vertex="1" parent="OAFQ_89hAoaOldiWiZvb-104">
+          <mxGeometry y="0.009999999999990905" width="80" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-108" value="" style="group" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="609.1000000000001" y="735.72" width="85" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-109" value="真正任务提交接受处理器，1线程，延迟队列" style="shadow=0;dashed=0;html=1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.3d.resource_pool;fontSize=7;" vertex="1" parent="OAFQ_89hAoaOldiWiZvb-108">
+          <mxGeometry x="7" width="66" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-110" value="accept&lt;div&gt;Consume&lt;span style=&quot;background-color: initial;&quot;&gt;Loop&lt;/span&gt;&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="OAFQ_89hAoaOldiWiZvb-108">
+          <mxGeometry y="-5" width="80" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-111" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.475;entryY=0.036;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-106" target="OAFQ_89hAoaOldiWiZvb-110">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="647.1000000000001" y="705.72" />
+              <mxPoint x="647.1000000000001" y="705.72" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-113" value="" style="group" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="609.1000000000001" y="824.8799999999999" width="85" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-114" value="真正任务提交接受处理器，50线程任务，延迟队列1个" style="shadow=0;dashed=0;html=1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.3d.resource_pool;fontSize=7;" vertex="1" parent="OAFQ_89hAoaOldiWiZvb-113">
+          <mxGeometry x="7" width="66" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-115" value="runnerExecutor" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="OAFQ_89hAoaOldiWiZvb-113">
+          <mxGeometry x="-5" y="5" width="90" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-116" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-110" target="OAFQ_89hAoaOldiWiZvb-114">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-117" value="&lt;span style=&quot;text-wrap: nowrap;&quot;&gt;&lt;b&gt;ClientProxy#executeJob&lt;br&gt;【任务执行】&lt;/b&gt;&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="742.1000000000001" y="838.72" width="97.5" height="19.75" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-118" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="694.1000000000001" y="848.72" as="sourcePoint" />
+            <mxPoint x="742.1000000000001" y="847.72" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="718.1000000000001" y="848.72" />
+              <mxPoint x="718.1000000000001" y="847.72" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-133" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-129" target="OAFQ_89hAoaOldiWiZvb-132">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-129" value="处理提交任务&lt;div&gt;状态结果&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="225.93000000000012" y="660.47" width="80" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-136" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.425;entryY=0.009;entryDx=0;entryDy=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryPerimeter=0;" edge="1" parent="1" target="OAFQ_89hAoaOldiWiZvb-153">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="265.93" y="730.72" as="sourcePoint" />
+            <mxPoint x="235.93" y="860.72" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="265.93" y="756.72" />
+              <mxPoint x="236.93" y="756.72" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-184" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="265.94886792452843" y="731.7100943396226" as="sourcePoint" />
+            <mxPoint x="350.93" y="806.72" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="265.93" y="756.72" />
+              <mxPoint x="350.93" y="756.72" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-185" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="265.94886792452843" y="731.7100943396226" as="sourcePoint" />
+            <mxPoint x="150.51000000000016" y="771.72" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="265.93" y="756.72" />
+              <mxPoint x="150.93" y="756.72" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-132" value="处理提交状态" style="rhombus;whiteSpace=wrap;html=1;fontSize=6;" vertex="1" parent="1">
+          <mxGeometry x="240.93000000000012" y="704.47" width="50" height="26.25" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-134" value="&lt;article class=&quot;4ever-article&quot; data-clipboard-cangjie=&quot;[&amp;quot;root&amp;quot;,{&amp;quot;copyFrom&amp;quot;:&amp;quot;im-native&amp;quot;},[&amp;quot;p&amp;quot;,{},[&amp;quot;span&amp;quot;,{&amp;quot;data-type&amp;quot;:&amp;quot;text&amp;quot;},[&amp;quot;span&amp;quot;,{&amp;quot;data-type&amp;quot;:&amp;quot;leaf&amp;quot;},&amp;quot;WAIT_SUBMIT(0, \&amp;quot;等待提交\&amp;quot;),&amp;quot;]]]]&quot; style=&quot;font-size: 6px;&quot;&gt;&lt;p style=&quot;font-size: 6px;&quot;&gt;SUBMIT_FAILED&lt;br style=&quot;font-size: 6px;&quot;&gt;(2,&amp;nbsp;&quot;提交失败&quot;)&lt;/p&gt;&lt;/article&gt;" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=6;fontStyle=1;fillColor=#e51400;fontColor=#ffffff;strokeColor=#B20000;" vertex="1" parent="1">
+          <mxGeometry x="215.09000000000012" y="843.97" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-178" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-135" target="OAFQ_89hAoaOldiWiZvb-177">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="350.93" y="955.72" />
+              <mxPoint x="39.93000000000001" y="955.72" />
+              <mxPoint x="39.93000000000001" y="1028.7200000000003" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-135" value="SUBMIT_SUCCESS(3, &quot;提交成功&quot;)" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=6;fontStyle=1;fillColor=#e51400;fontColor=#ffffff;strokeColor=#B20000;" vertex="1" parent="1">
+          <mxGeometry x="325.9400000000001" y="863.47" width="49.99" height="49.99" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-138" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.675;entryY=-0.032;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-102" target="OAFQ_89hAoaOldiWiZvb-106">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="644.9300000000001" y="635.72" />
+              <mxPoint x="644.9300000000001" y="635.72" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-140" value="提交任务入队" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=7;" vertex="1" connectable="0" parent="OAFQ_89hAoaOldiWiZvb-138">
+          <mxGeometry x="-0.047" y="5" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-174" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-141" target="OAFQ_89hAoaOldiWiZvb-173">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-141" value="handleNoResource" style="rounded=1;whiteSpace=wrap;html=1;fontSize=6;" vertex="1" parent="1">
+          <mxGeometry x="120.51000000000016" y="770.72" width="60" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-146" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-173">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-390" y="430" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="121" y="870" />
+              <mxPoint x="-390" y="870" />
+              <mxPoint x="-390" y="431" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-151" value="&lt;span style=&quot;font-size: 6px; text-wrap: wrap; background-color: rgb(251, 251, 251);&quot;&gt;变更状态&lt;/span&gt;&lt;b style=&quot;font-size: 6px; text-wrap: wrap; background-color: rgb(251, 251, 251);&quot;&gt;stage=NORESOURCE&lt;/b&gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="OAFQ_89hAoaOldiWiZvb-146">
+          <mxGeometry x="-0.0546" y="-1" relative="1" as="geometry">
+            <mxPoint x="-17" y="-20" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-187" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-153" target="OAFQ_89hAoaOldiWiZvb-134">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="235.93" y="805.72" />
+              <mxPoint x="235.93" y="805.72" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-153" value="deleteJobCache&lt;div&gt;【删除jobcache】&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=6;" vertex="1" parent="1">
+          <mxGeometry x="210.93000000000012" y="770.72" width="60" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-159" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-154" target="OAFQ_89hAoaOldiWiZvb-135">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-189" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-154">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-390" y="816" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-154" value="markSubmittied" style="rounded=1;whiteSpace=wrap;html=1;fontSize=6;fillColor=#f0a30a;fontColor=#000000;strokeColor=#BD7000;" vertex="1" parent="1">
+          <mxGeometry x="320.9300000000001" y="805.72" width="60" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-162" value="&lt;span style=&quot;text-wrap: wrap; font-size: 6px;&quot;&gt;变更状态&lt;/span&gt;&lt;b style=&quot;text-wrap: wrap; font-size: 6px;&quot;&gt;stage=SUBMITTED&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="-400" y="775.72" width="100" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-166" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-163">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-390" y="540" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="560" y="360" />
+              <mxPoint x="560" y="540" />
+              <mxPoint x="-90" y="540" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-163" value="markInQueue" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;fillColor=#f0a30a;fontColor=#000000;strokeColor=#BD7000;" vertex="1" parent="1">
+          <mxGeometry x="385" y="350" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-164" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-13" target="OAFQ_89hAoaOldiWiZvb-163">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="420" y="330" />
+              <mxPoint x="420" y="330" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-165" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.498;entryY=-0.198;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-163" target="OAFQ_89hAoaOldiWiZvb-90">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-167" value="&lt;span style=&quot;text-wrap: wrap; font-size: 6px;&quot;&gt;变更状态&lt;/span&gt;&lt;b style=&quot;text-wrap: wrap; font-size: 6px;&quot;&gt;stage=INQUEUE&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="-84.99999999999994" y="510" width="90" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-168" value="markInDB" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;fillColor=#f0a30a;fontColor=#000000;strokeColor=#BD7000;" vertex="1" parent="1">
+          <mxGeometry x="152.91" y="380" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-173" value="markNoResource" style="rounded=1;whiteSpace=wrap;html=1;fontSize=6;fillColor=#f0a30a;fontColor=#000000;strokeColor=#BD7000;" vertex="1" parent="1">
+          <mxGeometry x="120.93000000000012" y="858.4700000000001" width="60" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-205" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-177" target="OAFQ_89hAoaOldiWiZvb-204">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="150" y="1050" />
+              <mxPoint x="268" y="1050" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-177" value="&lt;span style=&quot;text-wrap: nowrap;&quot;&gt;&lt;span&gt;JobStatusDealer#&lt;/span&gt;&lt;/span&gt;&lt;span style=&quot;background-color: initial;&quot;&gt;registerSubmittedJob&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="75.09000000000009" y="1015.7200000000001" width="150.84" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-179" value="" style="group" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="86.02000000000024" y="1120.0000000000002" width="90" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-180" value="监控实例状态，每1s来进行轮询获取状态" style="shadow=0;dashed=0;html=1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.3d.resource_pool;fontSize=7;" vertex="1" parent="OAFQ_89hAoaOldiWiZvb-179">
+          <mxGeometry x="-10" width="83" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-181" value="&lt;article class=&quot;4ever-article&quot;&gt;&lt;br/&gt;&lt;span data-type=&quot;text&quot;&gt;monitorTrackedJobs&lt;/span&gt;&lt;/article&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="OAFQ_89hAoaOldiWiZvb-179">
+          <mxGeometry x="-18.5" y="-10" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-193" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-182" target="OAFQ_89hAoaOldiWiZvb-190">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="223.09" y="1184.28" />
+              <mxPoint x="162.09" y="1184.28" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-194" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-182" target="OAFQ_89hAoaOldiWiZvb-191">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-195" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-182" target="OAFQ_89hAoaOldiWiZvb-192">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="223.09" y="1184.28" />
+              <mxPoint x="290.09" y="1184.28" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-182" value="处理运行状态" style="rhombus;whiteSpace=wrap;html=1;fontSize=6;" vertex="1" parent="1">
+          <mxGeometry x="193.78" y="1133.75" width="58.76" height="16.25" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-190" value="RUNNING&lt;div&gt;(4, &quot;运行中&quot;)&lt;/div&gt;" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=6;fontStyle=1;fillColor=#e51400;fontColor=#ffffff;strokeColor=#B20000;" vertex="1" parent="1">
+          <mxGeometry x="137.1600000000001" y="1214.28" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-200" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-191" target="OAFQ_89hAoaOldiWiZvb-199">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-191" value="RUN_SUCCESS&lt;div&gt;(5, &quot;运行完成&quot;)&lt;br&gt;&lt;/div&gt;" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=6;fontStyle=1;fillColor=#e51400;fontColor=#ffffff;strokeColor=#B20000;" vertex="1" parent="1">
+          <mxGeometry x="199.1600000000001" y="1214.28" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-201" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-192" target="OAFQ_89hAoaOldiWiZvb-199">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="260" y="1300" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-192" value="RUN_FAILED&lt;div&gt;(7, &quot;运行失败&quot;)&lt;br&gt;&lt;/div&gt;" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=6;fontStyle=1;fillColor=#e51400;fontColor=#ffffff;strokeColor=#B20000;" vertex="1" parent="1">
+          <mxGeometry x="265.0900000000001" y="1214.28" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-196" value="&lt;article class=&quot;4ever-article&quot; data-clipboard-cangjie=&quot;[&amp;quot;root&amp;quot;,{&amp;quot;copyFrom&amp;quot;:&amp;quot;im-native&amp;quot;},[&amp;quot;p&amp;quot;,{},[&amp;quot;span&amp;quot;,{&amp;quot;data-type&amp;quot;:&amp;quot;text&amp;quot;},[&amp;quot;span&amp;quot;,{&amp;quot;data-type&amp;quot;:&amp;quot;leaf&amp;quot;},&amp;quot;WAIT_SUBMIT(0, \&amp;quot;等待提交\&amp;quot;),&amp;quot;]]]]&quot; style=&quot;&quot;&gt;&lt;p style=&quot;&quot;&gt;FROZEN&lt;/p&gt;&lt;p style=&quot;&quot;&gt;&lt;span style=&quot;background-color: initial;&quot;&gt;(8, &quot;已冻结&quot;)&lt;/span&gt;&lt;/p&gt;&lt;/article&gt;" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=6;fontStyle=1;fillColor=#e51400;fontColor=#ffffff;strokeColor=#B20000;" vertex="1" parent="1">
+          <mxGeometry x="630.9300000000001" y="-50.000000000000114" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-203" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-199" target="OAFQ_89hAoaOldiWiZvb-202">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-199" value="deleteJobCache&lt;div&gt;【删除jobcache】&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=6;" vertex="1" parent="1">
+          <mxGeometry x="225.93000000000012" y="1300" width="60" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-209" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;dashed=1;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-202" target="OAFQ_89hAoaOldiWiZvb-204">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="360" y="1351" />
+              <mxPoint x="360" y="1082" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-210" value="删除监控实例" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=7;" vertex="1" connectable="0" parent="OAFQ_89hAoaOldiWiZvb-209">
+          <mxGeometry x="0.3424" y="2" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-202" value="removeTracked" style="rounded=1;whiteSpace=wrap;html=1;fontSize=6;" vertex="1" parent="1">
+          <mxGeometry x="225.93000000000012" y="1340" width="60" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-204" value="Map&amp;lt;String, TrackedJobExecution&amp;gt; trackedJobMap = new ConcurrentHashMap&amp;lt;&amp;gt;()" style="rounded=1;whiteSpace=wrap;html=1;fontSize=6;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="194.99999999999997" y="1070" width="145" height="23.12" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-206" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1.009;entryY=0.362;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-204" target="OAFQ_89hAoaOldiWiZvb-181">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-207" value="1、拉取所有监控实例" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=5;" vertex="1" connectable="0" parent="OAFQ_89hAoaOldiWiZvb-206">
+          <mxGeometry x="-0.0743" y="1" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-208" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-181" target="OAFQ_89hAoaOldiWiZvb-182">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-212" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-211" target="OAFQ_89hAoaOldiWiZvb-80">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-211" value="队列执行器，单线程拉取下次&lt;br&gt;执行任务实例恢复入队" style="shadow=0;dashed=0;html=1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.3d.resource_pool;fontSize=7;" vertex="1" parent="1">
+          <mxGeometry x="-306" y="157.5" width="66" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-216" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-214" target="OAFQ_89hAoaOldiWiZvb-215">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-214" value="无资源恢复器，单线程拉取&lt;div&gt;noresource实例&lt;/div&gt;" style="shadow=0;dashed=0;html=1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.3d.resource_pool;fontSize=7;" vertex="1" parent="1">
+          <mxGeometry x="-306" y="260" width="66" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-222" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-215" target="OAFQ_89hAoaOldiWiZvb-220">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-223" value="2、恢复任务提交" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=8;" vertex="1" connectable="0" parent="OAFQ_89hAoaOldiWiZvb-222">
+          <mxGeometry x="-0.9009" y="1" relative="1" as="geometry">
+            <mxPoint x="20" y="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-215" value="&lt;span style=&quot;font-size: 8px; font-weight: 700; text-wrap: nowrap;&quot;&gt;JobManager#&lt;/span&gt;&lt;span style=&quot;text-wrap: nowrap;&quot;&gt;&lt;b&gt;rescanNoResourceQueue&lt;/b&gt;&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="-200" y="270" width="160" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-217" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.365;entryY=0.886;entryDx=0;entryDy=0;entryPerimeter=0;dashed=1;" edge="1" parent="1" target="OAFQ_89hAoaOldiWiZvb-215">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-386" y="390" as="sourcePoint" />
+            <Array as="points">
+              <mxPoint x="-386" y="340" />
+              <mxPoint x="-142" y="340" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-218" value="1、捞取stage=&lt;b style=&quot;font-size: 8px;&quot;&gt;&amp;nbsp;noresource&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="-280" y="343" width="120" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-221" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="OAFQ_89hAoaOldiWiZvb-220" target="OAFQ_89hAoaOldiWiZvb-98">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="OAFQ_89hAoaOldiWiZvb-220" value="&lt;span style=&quot;text-wrap: nowrap;&quot;&gt;&lt;b&gt;JobSubmitDealer#submitJob&lt;/b&gt;&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="74.16000000000008" y="658.4699999999999" width="125" height="26" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

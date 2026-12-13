@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cloud.changlu.agentforge.service.schedule.dao.ScheduleJobExpandMapper">
+
+    <resultMap id="BaseResultMap" type="cloud.changlu.agentforge.service.schedule.domain.pojo.ScheduleJobExpandPojo">
+        <id column="id" property="id"/>
+        <result column="job_id" property="jobId"/>
+        <result column="user_id" property="userId"/>
+        <result column="log_info" property="logInfo"/>
+        <result column="exec_start_time" property="execStartTime"/>
+        <result column="exec_end_time" property="execEndTime"/>
+        <result column="status" property="status"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="create_time" property="createTime"/>
+        <result column="modify_time" property="modifyTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, job_id, user_id, log_info, exec_start_time, exec_end_time, status, is_deleted, create_time, modify_time
+    </sql>
+
+    <insert id="insert" parameterType="cloud.changlu.agentforge.service.schedule.domain.pojo.ScheduleJobExpandPojo" useGeneratedKeys="true" keyProperty="id">
+        insert into schedule_job_expand (
+            job_id, user_id, log_info, exec_start_time, exec_end_time, status, is_deleted
+        ) values (
+            #{jobId}, #{userId}, #{logInfo}, #{execStartTime}, #{execEndTime}, #{status}, #{isDeleted}
+        )
+    </insert>
+
+    <insert id="insertBatch">
+        insert into schedule_job_expand (
+            job_id, user_id, log_info, exec_start_time, exec_end_time, status, is_deleted
+        ) values
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.jobId}, #{item.userId}, #{item.logInfo}, #{item.execStartTime}, #{item.execEndTime}, #{item.status}, #{item.isDeleted}
+            )
+        </foreach>
+    </insert>
+
+    <update id="updateById" parameterType="cloud.changlu.agentforge.service.schedule.domain.pojo.ScheduleJobExpandPojo">
+        update schedule_job_expand
+        <set>
+            <if test="jobId != null and jobId != ''">job_id = #{jobId},</if>
+            <if test="userId != null and userId != ''">user_id = #{userId},</if>
+            <if test="logInfo != null">log_info = #{logInfo},</if>
+            <if test="execStartTime != null">exec_start_time = #{execStartTime},</if>
+            <if test="execEndTime != null">exec_end_time = #{execEndTime},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </set>
+        where id = #{id} and is_deleted = 0
+    </update>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from schedule_job_expand
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectList" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from schedule_job_expand
+        where is_deleted = 0
+        <if test="id != null">and id = #{id}</if>
+        <if test="jobId != null and jobId != ''">and job_id = #{jobId}</if>
+        <if test="userId != null and userId != '' and userId != 1">and user_id = #{userId}</if>
+        <if test="status != null">and status = #{status}</if>
+        order by id desc
+    </select>
+
+    <select id="selectLatestByJobId" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from schedule_job_expand
+        where job_id = #{jobId}
+          and is_deleted = 0
+        order by id desc
+        limit 1
+    </select>
+
+    <update id="deleteById">
+        update schedule_job_expand
+        set is_deleted = 1
+        where id = #{id} and is_deleted = 0
+    </update>
+</mapper>

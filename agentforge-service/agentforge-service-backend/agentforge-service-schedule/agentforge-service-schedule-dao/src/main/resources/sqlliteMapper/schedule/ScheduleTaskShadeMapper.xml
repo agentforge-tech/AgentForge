@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cloud.changlu.agentforge.service.schedule.dao.ScheduleTaskShadeMapper">
+
+    <resultMap id="BaseResultMap" type="cloud.changlu.agentforge.service.schedule.domain.pojo.ScheduleTaskShadePojo">
+        <id column="id" property="id"/>
+        <result column="task_id" property="taskId"/>
+        <result column="task_type" property="taskType"/>
+        <result column="task_conf" property="taskConf"/>
+        <result column="aid" property="aid"/>
+        <result column="task_name" property="taskName"/>
+        <result column="user_id" property="userId"/>
+        <result column="schedule_conf" property="scheduleConf"/>
+        <result column="schedule_type" property="scheduleType"/>
+        <result column="commit_time" property="commitTime"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="create_time" property="createTime"/>
+        <result column="modify_time" property="modifyTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, task_id, task_type, task_conf, aid, task_name, user_id, schedule_conf, schedule_type, commit_time, is_deleted, create_time, modify_time
+    </sql>
+
+    <insert id="insert" parameterType="cloud.changlu.agentforge.service.schedule.domain.pojo.ScheduleTaskShadePojo" useGeneratedKeys="true" keyProperty="id">
+        insert into schedule_task_shade
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            task_id, task_type, task_conf, aid, task_name, user_id, schedule_conf, schedule_type, commit_time, is_deleted
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            #{taskId}, #{taskType}, #{taskConf}, #{aid}, #{taskName}, #{userId}, #{scheduleConf}, #{scheduleType}, #{commitTime}, #{isDeleted}
+        </trim>
+    </insert>
+
+    <insert id="insertBatch">
+        insert into schedule_task_shade (
+            task_id, task_type, task_conf, aid, task_name, user_id, schedule_conf, schedule_type, commit_time, is_deleted
+        ) values
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.taskId}, #{item.taskType}, #{item.taskConf}, #{item.aid}, #{item.taskName}, #{item.userId}, #{item.scheduleConf}, #{item.scheduleType}, #{item.commitTime}, #{item.isDeleted}
+            )
+        </foreach>
+    </insert>
+
+    <update id="updateById" parameterType="cloud.changlu.agentforge.service.schedule.domain.pojo.ScheduleTaskShadePojo">
+        update schedule_task_shade
+        <set>
+            <if test="taskId != null">task_id = #{taskId},</if>
+            <if test="taskType != null">task_type = #{taskType},</if>
+            <if test="taskConf != null and taskConf != ''">task_conf = #{taskConf},</if>
+            <if test="aid != null and aid != ''">aid = #{aid},</if>
+            <if test="taskName != null and taskName != ''">task_name = #{taskName},</if>
+            <if test="userId != null and userId != ''">user_id = #{userId},</if>
+            <if test="scheduleConf != null and scheduleConf != ''">schedule_conf = #{scheduleConf},</if>
+            <if test="scheduleType != null">schedule_type = #{scheduleType},</if>
+            <if test="commitTime != null">commit_time = #{commitTime},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </set>
+        where id = #{id} and is_deleted = 0
+    </update>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from schedule_task_shade
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectByTaskId" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from schedule_task_shade
+        where task_id = #{taskId} and is_deleted = 0
+        limit 1
+    </select>
+
+    <select id="selectList" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from schedule_task_shade
+        where is_deleted = 0
+        <if test="id != null">and id = #{id}</if>
+        <if test="taskId != null">and task_id = #{taskId}</if>
+        <if test="aid != null and aid != ''">and aid = #{aid}</if>
+        <if test="userId != null and userId != '' and userId != 1">and user_id = #{userId}</if>
+        <if test="taskName != null and taskName != ''">and task_name like '%' || #{taskName} || '%'</if>
+        order by id desc
+    </select>
+
+    <select id="getPageCount" resultType="java.lang.Integer">
+        select count(1)
+        from schedule_task_shade
+        where is_deleted = 0
+        <if test="model != null">
+            <if test="model.id != null">and id = #{model.id}</if>
+            <if test="model.taskId != null">and task_id = #{model.taskId}</if>
+            <if test="model.aid != null and model.aid != ''">and aid = #{model.aid}</if>
+            <if test="model.userId != null and model.userId != '' and model.userId != 1">and user_id = #{model.userId}</if>
+            <if test="model.aids != null and model.aids.size() > 0">
+                and aid in
+                <foreach collection="model.aids" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="model.taskName != null and model.taskName != ''">
+                and task_name like '%' || #{model.taskName} || '%'
+            </if>
+            <if test="model.startCommitTime != null and model.startCommitTime != ''">
+                and commit_time <![CDATA[ >= ]]> #{model.startCommitTime}
+            </if>
+            <if test="model.endCommitTime != null and model.endCommitTime != ''">
+                and commit_time <![CDATA[ < ]]> #{model.endCommitTime}
+            </if>
+        </if>
+    </select>
+
+    <select id="selectPageList" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from schedule_task_shade
+        where is_deleted = 0
+        <if test="model != null">
+            <if test="model.id != null">and id = #{model.id}</if>
+            <if test="model.taskId != null">and task_id = #{model.taskId}</if>
+            <if test="model.aid != null and model.aid != ''">and aid = #{model.aid}</if>
+            <if test="model.userId != null and model.userId != '' and model.userId != 1">and user_id = #{model.userId}</if>
+            <if test="model.aids != null and model.aids.size() > 0">
+                and aid in
+                <foreach collection="model.aids" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="model.taskName != null and model.taskName != ''">
+                and task_name like '%' || #{model.taskName} || '%'
+            </if>
+            <if test="model.startCommitTime != null and model.startCommitTime != ''">
+                and commit_time <![CDATA[ >= ]]> #{model.startCommitTime}
+            </if>
+            <if test="model.endCommitTime != null and model.endCommitTime != ''">
+                and commit_time <![CDATA[ < ]]> #{model.endCommitTime}
+            </if>
+        </if>
+        order by id desc
+        limit #{start}, #{pageSize}
+    </select>
+
+    <update id="deleteById">
+        update schedule_task_shade
+        set is_deleted = 1
+        where id = #{id} and is_deleted = 0
+    </update>
+
+    <update id="deleteByAid">
+        update schedule_task_shade
+        set is_deleted = 1
+        where aid = #{aid} and is_deleted = 0
+    </update>
+</mapper>

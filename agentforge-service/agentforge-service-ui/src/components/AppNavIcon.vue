@@ -41,6 +41,10 @@
       <path d="M4 18h16M6 15V9M10 15V5M14 15v-3M18 15V7" />
       <path d="m5 8 4-4 5 7 5-5" />
     </template>
+    <template v-else-if="name === 'schedule'">
+      <rect x="4" y="5" width="16" height="15" rx="2" />
+      <path d="M8 3v4M16 3v4M4 10h16M8 14h3M13 14h3M8 17h3" />
+    </template>
     </svg>
   </span>
 </template>

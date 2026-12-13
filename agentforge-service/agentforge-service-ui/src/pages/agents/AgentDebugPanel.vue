@@ -44,6 +44,12 @@
             <path d="M18.5 16.5A8 8 0 1 1 20 12" />
           </svg>
         </button>
+        <button v-if="closable" class="agent-debug-clear-btn agent-debug-close-btn" type="button" title="关闭" aria-label="关闭" @click="$emit('close')">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12" />
+            <path d="M18 6L6 18" />
+          </svg>
+        </button>
       </div>
     </div>
     <div ref="feed" class="agent-debug-feed" :class="{ 'has-interrupt': !!activeInterrupt }" @scroll.passive="onFeedScroll">
@@ -245,9 +251,11 @@ export default {
   props: {
     aid: { type: String, required: true },
     agentName: { type: String, default: '' },
-    agentAvatar: { type: String, default: '/logo.png' }
+    agentAvatar: { type: String, default: '/logo.png' },
+    initialInput: { type: String, default: '' },
+    closable: { type: Boolean, default: false }
   },
-  data() { const saved = localStorage.getItem(MODE_KEY); return { mode: RENDER_MODES.some((m) => m.key === saved) ? saved : DEFAULT_RENDER_MODE, transportMode: chatTransportMode(), draft: '', composing: false, running: false, stopping: false, currentMessageId: null, controller: null, requestVersion: 0, sessionLoadVersion: 0, sessionId: this.createSessionId(), messages: [], pendingAppends: [], deferredAppends: [], remotePollTimer: null, historyOpen: false, historyLoading: false, historySessions: [], attachments: [], uploading: false, attachmentMenuVisible: false, inputExpanded: false, focused: false } },
+  data() { const saved = localStorage.getItem(MODE_KEY); return { mode: RENDER_MODES.some((m) => m.key === saved) ? saved : DEFAULT_RENDER_MODE, transportMode: chatTransportMode(), draft: this.initialInput || '', composing: false, running: false, stopping: false, currentMessageId: null, controller: null, requestVersion: 0, sessionLoadVersion: 0, sessionId: this.createSessionId(), messages: [], pendingAppends: [], deferredAppends: [], remotePollTimer: null, historyOpen: false, historyLoading: false, historySessions: [], attachments: [], uploading: false, attachmentMenuVisible: false, inputExpanded: false, focused: false } },
   computed: {
     renderModes() { return RENDER_MODES },
     displayAgentName() { return this.agentName || 'AgentForge' },

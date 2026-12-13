@@ -105,7 +105,7 @@ import { formatCompactDuration, formatCompactNumber, formatDurationTitle, format
 export default {
   name: 'AgentTracePage',
   components: { AppSidebar, AgentTraceFlameView, AgentTraceFlowView },
-  data: () => ({ navOpen: false, agents: [], selectedAid: '', sessionInput: '', sessionSource: 'all', sessions: [], sessionsLoading: false, selectedSessionId: '', trace: {}, traceLoading: false, selectedRound: null, viewMode: 'flow', realtime: false, timer: null }),
+  data: () => ({ navOpen: false, agents: [], selectedAid: '', sessionInput: '', sessionSource: 'all', sessions: [], sessionsLoading: false, selectedSessionId: '', traceFallbackIds: [], trace: {}, traceLoading: false, selectedRound: null, viewMode: 'flow', realtime: false, timer: null }),
   computed: {
     rounds() { return this.trace.rounds || [] },
     loading() { return this.sessionsLoading || this.traceLoading },
@@ -127,16 +127,44 @@ export default {
     realtime(value) { this.configurePolling(value) }
   },
   created() {
-    const query = this.$route.query; this.selectedSessionId = query.sessionId || ''; this.sessionInput = this.selectedSessionId; this.selectedAid = query.aid || ''; this.realtime = query.realtime === '1'; this.loadAgents().then(() => { if (this.selectedAid) return this.loadSessions(); return null }).then(() => { if (this.selectedSessionId) this.loadTrace() })
+    const query = this.$route.query
+    this.selectedSessionId = query.sessionId || ''
+    this.sessionInput = this.selectedSessionId
+    this.selectedAid = query.aid || ''
+    this.realtime = query.realtime === '1'
+    this.traceFallbackIds = this.buildFallbackIds(this.selectedSessionId, query.executionId)
+    this.loadAgents().then(() => { if (this.selectedAid) return this.loadSessions(); return null }).then(() => { if (this.selectedSessionId) return this.loadTraceWithFallback(); return null })
   },
   beforeDestroy() { clearInterval(this.timer) },
   methods: {
     async loadAgents() { try { const result = await fetchAgents({ page: 1, pageSize: 100 }); this.agents = result.data || [] } catch (e) { this.$message.error('加载 Agent 列表失败：' + e.message) } },
     async loadSessions() { if (!this.selectedAid) { this.sessions = []; return } this.sessionsLoading = true; const debug = this.sessionSource === 'all' ? null : this.sessionSource === 'debug'; try { this.sessions = await fetchTraceSessions(this.selectedAid, debug) } catch (e) { this.$message.error(e.message) } finally { this.sessionsLoading = false } },
-    onAgentChange() { this.selectedSessionId = ''; this.sessionInput = ''; this.trace = {}; this.selectedRound = null; this.loadSessions() },
+    onAgentChange() { this.selectedSessionId = ''; this.sessionInput = ''; this.traceFallbackIds = []; this.trace = {}; this.selectedRound = null; this.loadSessions() },
     openSession() { if (!this.selectedAid || !this.sessionInput) return; this.selectSession(this.sessionInput) },
-    async selectSession(sessionId) { this.sessionInput = sessionId; this.selectedSessionId = sessionId; await this.loadTrace() },
-    async loadTrace(silent = false) { if (!this.selectedSessionId) return; if (!silent) this.traceLoading = true; try { const selected = this.selectedRound && this.selectedRound.questionRound; const trace = await fetchSessionTrace(this.selectedSessionId); if (this.selectedAid && trace.aid !== this.selectedAid) throw new Error('sessionId 不属于当前选择的 Agent'); this.trace = trace; if (!this.selectedAid) this.selectedAid = trace.aid || ''; this.selectedRound = this.rounds.find((r) => r.questionRound === selected) || this.rounds[this.rounds.length - 1] || null } catch (e) { if (!silent) this.$message.error(e.message) } finally { this.traceLoading = false } },
+    async selectSession(sessionId) { this.sessionInput = sessionId; this.selectedSessionId = sessionId; this.traceFallbackIds = []; await this.loadTrace() },
+    async loadTrace(silent = false) { if (!this.selectedSessionId) return false; if (!silent) this.traceLoading = true; try { const selected = this.selectedRound && this.selectedRound.questionRound; const trace = await fetchSessionTrace(this.selectedSessionId); if (this.selectedAid && trace.aid !== this.selectedAid) throw new Error('sessionId 不属于当前选择的 Agent'); this.trace = trace; if (!this.selectedAid) this.selectedAid = trace.aid || ''; this.selectedRound = this.rounds.find((r) => r.questionRound === selected) || this.rounds[this.rounds.length - 1] || null; return true } catch (e) { if (!silent) this.$message.error(e.message); return false } finally { this.traceLoading = false } },
+    // 查询回退：新口径按 memoryId（schedule_{jobId}）落库；修复前旧数据按整串 applicationId 落库。
+    // 优先按 URL 的 sessionId 精确查询，未命中则依次尝试候选（整串 applicationId / 去掉末段 executionId 的截断值）。
+    buildFallbackIds(sessionId, executionId) {
+      const candidates = []
+      const id = String(sessionId || '')
+      if (id && executionId) candidates.push(`${id}_${executionId}`)
+      const separatorIndex = id.lastIndexOf('_')
+      if (separatorIndex > 0) candidates.push(id.slice(0, separatorIndex))
+      return candidates.filter((item) => item && item !== sessionId)
+    },
+    async loadTraceWithFallback() {
+      const primary = this.selectedSessionId
+      let ok = await this.loadTrace(this.traceFallbackIds.length > 0)
+      for (const candidate of this.traceFallbackIds) {
+        if (ok) break
+        this.selectedSessionId = candidate
+        this.sessionInput = candidate
+        ok = await this.loadTrace(false)
+      }
+      if (!ok && this.selectedSessionId !== primary) { this.selectedSessionId = primary; this.sessionInput = primary }
+      return ok
+    },
     refresh() { return Promise.all([this.loadSessions(), this.loadTrace()]) },
     configurePolling(enabled) { clearInterval(this.timer); this.timer = enabled ? setInterval(() => this.loadTrace(true), 1500) : null },
     statusText(status) { return ({ NORMAL: '成功', CONTINUE: '运行中', ERROR: '异常', CANCEL: '已取消', MAX_STEPS: '达到上限' })[status] || status || '未知' },

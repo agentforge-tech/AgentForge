@@ -41,6 +41,35 @@ const routes = [
     meta: { title: 'Agent Trace 监控' }
   },
   {
+    path: '/agent-trace/schedule',
+    name: 'agent-trace-schedule',
+    redirect: '/schedule/agent-task'
+  },
+  {
+    path: '/schedule/agent-task',
+    name: 'schedule-agent-task',
+    component: () => import('../pages/schedule/AgentTaskPage.vue'),
+    meta: { title: 'Agent任务' }
+  },
+  {
+    path: '/schedule/cycle-task',
+    name: 'schedule-cycle-task',
+    component: () => import('../pages/schedule/CycleTaskPage.vue'),
+    meta: { title: 'Agent周期任务' }
+  },
+  {
+    path: '/schedule/cycle-instance',
+    name: 'schedule-cycle-instance',
+    component: () => import('../pages/schedule/CycleInstancePage.vue'),
+    meta: { title: 'Agent周期实例' }
+  },
+  {
+    path: '/schedule/job-queue',
+    name: 'schedule-job-queue',
+    component: () => import('../pages/schedule/JobQueuePage.vue'),
+    meta: { title: '调度看板' }
+  },
+  {
     path: '/chat',
     name: 'chat',
     component: () => import('../pages/published/PublishedAgentChatPage.vue'),

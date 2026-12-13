@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cloud.changlu.agentforge.service.schedule.dao.ScheduleJobBuildTriggerMapper">
+
+    <resultMap id="BaseResultMap" type="cloud.changlu.agentforge.service.schedule.domain.pojo.ScheduleJobBuildTriggerPojo">
+        <id column="id" property="id"/>
+        <result column="trigger_time" property="triggerTime"/>
+        <result column="build_status" property="buildStatus"/>
+        <result column="error_msg" property="errorMsg"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="create_time" property="createTime"/>
+        <result column="modify_time" property="modifyTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, trigger_time, build_status, error_msg, is_deleted, create_time, modify_time
+    </sql>
+
+    <insert id="insert" parameterType="cloud.changlu.agentforge.service.schedule.domain.pojo.ScheduleJobBuildTriggerPojo" useGeneratedKeys="true" keyProperty="id">
+        insert into schedule_job_build_trigger (
+            trigger_time, build_status, error_msg, is_deleted
+        ) values (
+            #{triggerTime}, #{buildStatus}, #{errorMsg}, #{isDeleted}
+        )
+    </insert>
+
+    <insert id="insertBatch">
+        insert into schedule_job_build_trigger (
+            trigger_time, build_status, error_msg, is_deleted
+        ) values
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.triggerTime}, #{item.buildStatus}, #{item.errorMsg}, #{item.isDeleted}
+            )
+        </foreach>
+    </insert>
+
+    <update id="updateById" parameterType="cloud.changlu.agentforge.service.schedule.domain.pojo.ScheduleJobBuildTriggerPojo">
+        update schedule_job_build_trigger
+        <set>
+            <if test="triggerTime != null">trigger_time = #{triggerTime},</if>
+            <if test="buildStatus != null">build_status = #{buildStatus},</if>
+            <if test="errorMsg != null">error_msg = #{errorMsg},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </set>
+        where id = #{id} and is_deleted = 0
+    </update>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from schedule_job_build_trigger
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectList" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from schedule_job_build_trigger
+        where is_deleted = 0
+        <if test="id != null">and id = #{id}</if>
+        <if test="buildStatus != null">and build_status = #{buildStatus}</if>
+        order by id desc
+    </select>
+
+    <select id="selectLatestByTimeRangeAndStatus" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from schedule_job_build_trigger
+        where is_deleted = 0
+          and trigger_time <![CDATA[ >= ]]> #{startTime}
+          and trigger_time <![CDATA[ < ]]> #{endTime}
+          and build_status = #{buildStatus}
+        order by id desc
+        limit 1
+    </select>
+
+    <update id="deleteById">
+        update schedule_job_build_trigger
+        set is_deleted = 1
+        where id = #{id} and is_deleted = 0
+    </update>
+</mapper>

@@ -84,8 +84,11 @@ public abstract class AbstractAgentManager<T, F> implements IAgentManager<T, F> 
     protected abstract T createAgent(AgentInitContext context);
 
     protected String buildAgentKey(AgentInitContext context) {
-        return buildAidPrefix(context.getAid(), context.isDebug())
-                + context.getNormalizedChannelId();
+        String key =
+                buildAidPrefix(context.getAid(), context.isDebug())
+                        + context.getNormalizedChannelId();
+        // 无人值守实例的权限模式不同，必须与交互式实例分开缓存，避免复用错误的 Agent。
+        return context.resolveScene().isUnattended() ? key + "::unattended" : key;
     }
 
     private AgentInitContext defaultContext(String aid, String config, boolean debug) {
