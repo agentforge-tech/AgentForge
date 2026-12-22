@@ -52,10 +52,22 @@ public class TokenProbe {
      * @return 包含每种形态结果、推荐模板与原始 tokenizer 提示的 Map
      */
     public Map<String, Object> probe(String baseUrl, String modelName) {
+        return probe(baseUrl, modelName, null);
+    }
+
+    /**
+     * 探测各形态的实际 token 数。
+     *
+     * <p>必须带上与真实调用一致的 {@code apiKey}：探测请求同样走 {@code /completions}， 需要鉴权的部署缺了它会被 401 挡掉， 之前会静默变成
+     * {@code promptTokens=null} 并推荐错模板。
+     */
+    public Map<String, Object> probe(String baseUrl, String modelName, String apiKey) {
         Map<String, Object> result = new LinkedHashMap<String, Object>();
         List<Map<String, Object>> candidates = new ArrayList<Map<String, Object>>();
         String recommended = null;
         int bestCount = Integer.MAX_VALUE;
+        String firstError = null;
+        boolean allFailed = true;
 
         for (String[] entry : PROBES) {
             String name = entry[0];
@@ -65,8 +77,20 @@ public class TokenProbe {
             item.put("template", name);
             item.put("prompt", prompt);
 
-            Integer promptTokens = countPromptTokens(baseUrl, modelName, prompt);
+            Map<String, Object> count = countPromptTokens(baseUrl, modelName, prompt, apiKey);
+            Integer promptTokens = (Integer) count.get("promptTokens");
             item.put("promptTokens", promptTokens);
+            if (count.get("httpStatus") != null) {
+                item.put("httpStatus", count.get("httpStatus"));
+            }
+            if (count.get("error") != null) {
+                item.put("error", count.get("error"));
+                if (firstError == null) {
+                    firstError = String.valueOf(count.get("error"));
+                }
+            } else {
+                allFailed = false;
+            }
             // 3 个标记若都是特殊 Token，合计恰为 3
             item.put("isSpecialToken", Boolean.valueOf(promptTokens != null && promptTokens == 3));
             candidates.add(item);
@@ -85,15 +109,22 @@ public class TokenProbe {
         result.put("recommendedTemplate", recommended == null ? "native-suffix" : recommended);
         result.put(
                 "hint",
-                recommended == null
-                        ? "未发现标准 FIM 特殊 Token：该部署可能未注册，建议先用 native-suffix 观察实际行为，"
-                                + "或向运维索取 tokenizer_config.json 的 additional_special_tokens。"
-                        : "推荐模板 " + recommended + "，把 fim.template 配成该值即可。");
+                recommended != null
+                        ? "推荐模板 " + recommended + "，把 fim.template 配成该值即可。"
+                        : allFailed
+                                ? "所有探测请求均未成功（"
+                                        + firstError
+                                        + "）：请先检查 baseUrl、网络与 apiKey，"
+                                        + "此时不能据此判断特殊 Token 形态。"
+                                : "未发现标准 FIM 特殊 Token：该部署可能未注册，建议先用 native-suffix 观察实际行为，"
+                                        + "或向运维索取 tokenizer_config.json 的 additional_special_tokens。");
         return result;
     }
 
-    /** 发一次 max_tokens=1 的极小的请求，只为拿 prompt_tokens。 */
-    private Integer countPromptTokens(String baseUrl, String modelName, String prompt) {
+    /** 发一次 max_tokens=1 的极小请求，只为拿 prompt_tokens 与 HTTP 状态。 */
+    private Map<String, Object> countPromptTokens(
+            String baseUrl, String modelName, String prompt, String apiKey) {
+        Map<String, Object> result = new LinkedHashMap<String, Object>();
         Map<String, Object> payload = new LinkedHashMap<String, Object>();
         payload.put("model", modelName);
         payload.put("prompt", prompt);
@@ -101,32 +132,41 @@ public class TokenProbe {
         payload.put("temperature", Double.valueOf(0.0d));
         payload.put("stream", Boolean.FALSE);
 
-        HttpRequest request =
+        HttpRequest.Builder builder =
                 HttpRequest.builder()
                         .url(trimTrailingSlash(baseUrl) + "/completions")
                         .header("Content-Type", "application/json")
                         .header("Accept", "application/json")
                         .body(Json.stringify(payload))
                         .connectTimeoutMillis(10_000)
-                        .readTimeoutMillis(30_000)
-                        .build();
+                        .readTimeoutMillis(30_000);
+        if (apiKey != null && !apiKey.trim().isEmpty()) {
+            builder.header("Authorization", "Bearer " + apiKey.trim());
+        }
 
         try {
-            HttpResponse response = httpTransport.execute(request);
+            HttpResponse response = httpTransport.execute(builder.build());
+            result.put("httpStatus", Integer.valueOf(response.statusCode()));
             if (!response.isSuccessful()) {
-                return null;
+                result.put("error", "HTTP " + response.statusCode());
+                return result;
             }
             Map<String, Object> root = Json.parseObject(response.body());
             Map<String, Object> usage = Json.object(root.get("usage"));
             if (usage == null) {
-                return null;
+                return result;
             }
             long value = Json.longValue(usage.get("prompt_tokens"), -1L);
-            return value < 0L ? null : Integer.valueOf((int) value);
+            if (value >= 0L) {
+                result.put("promptTokens", Integer.valueOf((int) value));
+            }
+            return result;
         } catch (IOException e) {
-            return null;
+            result.put("error", "IOException: " + e.getMessage());
+            return result;
         } catch (RuntimeException e) {
-            return null;
+            result.put("error", "Response parse failed: " + e.getMessage());
+            return result;
         }
     }
 

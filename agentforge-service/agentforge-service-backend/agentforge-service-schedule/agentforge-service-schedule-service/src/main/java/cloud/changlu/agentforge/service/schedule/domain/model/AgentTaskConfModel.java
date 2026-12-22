@@ -16,4 +16,10 @@ public class AgentTaskConfModel {
 
     /** 触发时交给 Agent 执行的任务 Prompt。 */
     private String pointDesc;
+
+    /** 可选：指定执行模型 ID；为空时使用 Agent 默认模型。 */
+    private Long modelId;
+
+    /** 可选：指定执行工作空间 ID；为空时使用默认工作空间。 */
+    private Long workspaceId;
 }

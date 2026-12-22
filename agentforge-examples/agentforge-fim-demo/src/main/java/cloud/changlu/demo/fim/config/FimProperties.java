@@ -70,6 +70,15 @@ public class FimProperties {
         return channel.getProviderCode();
     }
 
+    /**
+     * 供 Spring Boot 绑定 {@code fim.provider-code} 使用。
+     *
+     * <p>委托属性必须成对提供 setter，否则绑定时报 {@code No setter found for property}。
+     */
+    public void setProviderCode(int providerCode) {
+        channel.setProviderCode(providerCode);
+    }
+
     public boolean isEnabled() {
         return enabled;
     }
@@ -82,6 +91,11 @@ public class FimProperties {
         return channel.getBaseUrl();
     }
 
+    /** 供 Spring Boot 绑定 {@code fim.base-url} 使用。 */
+    public void setBaseUrl(String baseUrl) {
+        channel.setBaseUrl(baseUrl);
+    }
+
     public String getModelName() {
         return modelName;
     }
@@ -92,6 +106,11 @@ public class FimProperties {
 
     public String getApiKey() {
         return channel.getApiKey();
+    }
+
+    /** 供 Spring Boot 绑定 {@code fim.api-key} 使用。 */
+    public void setApiKey(String apiKey) {
+        channel.setApiKey(apiKey);
     }
 
     public String getTemplate() {

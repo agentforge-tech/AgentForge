@@ -7,7 +7,7 @@
         <result column="aid" property="aid"/>
         <result column="task_name" property="taskName"/>
         <result column="user_id" property="userId"/>
-        <result column="point_desc" property="pointDesc"/>
+        <result column="task_conf" property="taskConf"/>
         <result column="schedule_conf" property="scheduleConf"/>
         <result column="schedule_type" property="scheduleType"/>
         <result column="is_commit" property="isCommit"/>
@@ -17,24 +17,24 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        id, aid, task_name, user_id, point_desc, schedule_conf, schedule_type, is_commit, is_deleted, create_time, modify_time
+        id, aid, task_name, user_id, task_conf, schedule_conf, schedule_type, is_commit, is_deleted, create_time, modify_time
     </sql>
 
     <insert id="insert" parameterType="cloud.changlu.agentforge.service.schedule.domain.pojo.AiAgentTaskShadePojo" useGeneratedKeys="true" keyProperty="id">
         insert into ai_agent_task_shade (
-            aid, task_name, user_id, point_desc, schedule_conf, schedule_type, is_commit, is_deleted
+            aid, task_name, user_id, task_conf, schedule_conf, schedule_type, is_commit, is_deleted
         ) values (
-            #{aid}, #{taskName}, #{userId}, #{pointDesc}, #{scheduleConf}, #{scheduleType}, #{isCommit}, #{isDeleted}
+            #{aid}, #{taskName}, #{userId}, #{taskConf}, #{scheduleConf}, #{scheduleType}, #{isCommit}, #{isDeleted}
         )
     </insert>
 
     <insert id="insertBatch">
         insert into ai_agent_task_shade (
-            aid, task_name, user_id, point_desc, schedule_conf, schedule_type, is_commit, is_deleted
+            aid, task_name, user_id, task_conf, schedule_conf, schedule_type, is_commit, is_deleted
         ) values
         <foreach collection="list" item="item" separator=",">
             (
-                #{item.aid}, #{item.taskName}, #{item.userId}, #{item.pointDesc}, #{item.scheduleConf}, #{item.scheduleType}, #{item.isCommit}, #{item.isDeleted}
+                #{item.aid}, #{item.taskName}, #{item.userId}, #{item.taskConf}, #{item.scheduleConf}, #{item.scheduleType}, #{item.isCommit}, #{item.isDeleted}
             )
         </foreach>
     </insert>
@@ -45,7 +45,7 @@
             <if test="aid != null and aid != ''">aid = #{aid},</if>
             <if test="taskName != null and taskName != ''">task_name = #{taskName},</if>
             <if test="userId != null and userId != ''">user_id = #{userId},</if>
-            <if test="pointDesc != null">point_desc = #{pointDesc},</if>
+            <if test="taskConf != null">task_conf = #{taskConf},</if>
             <if test="scheduleConf != null and scheduleConf != ''">schedule_conf = #{scheduleConf},</if>
             <if test="scheduleType != null">schedule_type = #{scheduleType},</if>
             <if test="isCommit != null">is_commit = #{isCommit},</if>

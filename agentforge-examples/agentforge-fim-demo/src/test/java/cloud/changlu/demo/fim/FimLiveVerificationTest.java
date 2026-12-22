@@ -72,6 +72,9 @@ class FimLiveVerificationTest {
     private static final String FIM_MODEL_NAME =
             System.getProperty("fim.modelName", "CodeQwen1.5-7B");
 
+    /** 需要鉴权的部署传入 {@code -Dfim.apiKey=xxx}；不校验时留空即可。 */
+    private static final String FIM_API_KEY = System.getProperty("fim.apiKey", "");
+
     /**
      * 特殊 Token 模板。
      *
@@ -301,7 +304,8 @@ class FimLiveVerificationTest {
         System.out.println("model   = " + FIM_MODEL_NAME);
         System.out.println();
 
-        java.util.Map<String, Object> result = probe.probe(FIM_BASE_URL, FIM_MODEL_NAME);
+        java.util.Map<String, Object> result =
+                probe.probe(FIM_BASE_URL, FIM_MODEL_NAME, FIM_API_KEY);
 
         @SuppressWarnings("unchecked")
         List<java.util.Map<String, Object>> candidates =
@@ -335,6 +339,7 @@ class FimLiveVerificationTest {
                         .provider(LlmEnum.OPENAI.getCode())
                         .url(FIM_BASE_URL)
                         .modelName(FIM_MODEL_NAME)
+                        .apiKey(FIM_API_KEY)
                         .prop(LlmConstant.FIM_TEMPLATE, FIM_TEMPLATE)
                         .prop(LlmConstant.TEMPERATURE, "0")
                         .prop(LlmConstant.MAX_TOKENS, String.valueOf(MAX_TOKENS))

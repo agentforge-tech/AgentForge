@@ -56,17 +56,22 @@ agentforge-service-schedule                         聚合父模块
 
 ### 1.3 公共数据表
 
-调度模块使用五张表：
+调度模块使用六张表：
 
 | 表名 | 作用 |
 | --- | --- |
-| `ai_agent_task_shade` | 用户编辑中的 Agent 调度任务 |
-| `schedule_task_shade` | 已提交并参与实例生成的周期任务 |
+| `ai_agent_task_shade` | 用户编辑中的 Agent 调度任务（`task_conf` 保存任务执行配置 JSON） |
+| `schedule_task_shade` | 已提交并参与实例生成的周期任务（`task_conf` 保存任务执行配置 JSON） |
 | `schedule_job` | 每一次实际执行的调度实例 |
 | `schedule_job_expand` | 实例运行日志与执行结果 |
 | `schedule_job_build_trigger` | 批量生成实例的触发记录和幂等控制 |
+| `schedule_job_queue` | 实例内存队列的落库影子（提交/重试/溢出） |
 
-MySQL 增量建表脚本位于 `agentforge-service/sql/increment/1.0.x/20261205000000_v1.0.x.sql`；SQLite 对应脚本位于 `agentforge-service/sql/sqllite/1.0.x/20261205000000_v1.0.x.sql`。
+相关增量脚本（`agentforge-service/sql/`）：
+
+- 建表：MySQL `increment/1.0.x/20261205000000_v1.0.x.sql`；SQLite `sqllite/1.0.x/20261205000000_v1.0.x.sql`。
+- 队列表：`20261209000000` 起包含 `schedule_job_queue`（见建表脚本末尾）。
+- 表结构变更（`ai_agent_task_shade` 移除 `point_desc`、新增 `task_conf`）：MySQL `increment/1.0.x/20261215000000_v1.0.x.sql`；SQLite `sqllite/1.0.x/20261215000000_v1.0.x.sql`（`local/` 与 `local/sqlite/` 下为对应镜像）。
 
 ### 1.4 宿主扩展点
 
@@ -90,6 +95,37 @@ public interface ScheduleJobRunner {
 宿主提供同类型 Spring Bean 后，默认实现会通过 `@ConditionalOnMissingBean` 自动让位。
 
 Agent Tool 子模块通过 `-Dagentforge.schedule.agent-tool=true` 加入当前 Maven reactor；默认后端构建不启用该 profile，避免未接入 Tool API 时影响主后端编译启动。
+
+### 1.5 自定义运行参数（ScheduleRuntimeProperties）
+
+宿主可以**继承 `DefaultScheduleRuntime`，只覆盖需要调整的参数**，再以同类型 Bean 提供；调度模块自动配置中的默认实现会通过 `@ConditionalOnMissingBean` 自动让位。例如桌面端（`AgentForge-Desktop` 的 `agentforge-desktop-server/.../config/DesktopScheduleRuntimeProperties.java`）仅把「立即生成实例的清理提前量」改为 0，其余参数沿用默认值：
+
+```java
+public class DesktopScheduleRuntimeProperties extends DefaultScheduleRuntime {
+
+    @Override
+    public int getCleanupLeadMinutes() {
+        return 0;
+    }
+}
+```
+
+```java
+@Configuration
+public class DesktopScheduleRuntimeConfiguration {
+
+    @Bean
+    @ConditionalOnMissingBean(ScheduleRuntimeProperties.class)
+    public ScheduleRuntimeProperties scheduleRuntimeProperties() {
+        return new DesktopScheduleRuntimeProperties();
+    }
+}
+```
+
+- 继承关系：`DesktopScheduleRuntimeProperties extends DefaultScheduleRuntime implements ScheduleRuntimeProperties`。
+- 只改个别参数时直接继承 `DefaultScheduleRuntime` 覆盖对应 getter，不要复制整套实现。
+- 常用可覆盖参数：`getCleanupLeadMinutes()`（立即实例生成/下线清理提前量，默认 5 分钟）、`getDispatchBatchSize()`、`getQueueCapacity()`、`getRunPoolCoreSize()`、`getRunPoolMaxSize()`、`getStatusPollIntervalMs()`、`isDispatchEnabled()` 等，完整列表见 `ScheduleRuntimeProperties` 接口。
+- 到期实例扫描间隔由配置项 `agent.schedule.dispatch-fixed-delay-ms`（默认 1000ms）控制，不属于 `ScheduleRuntimeProperties`。
 
 ## 2. 使用方式与运行约定
 
@@ -162,7 +198,35 @@ Runner 抛出异常或返回非 `SUCCESS` 状态时，核心模块统一将实�
 - `cronType=1`：Quartz Cron。
 - `scheduleType` 字段之外，任务本身的 `scheduleType=0/1` 表示正常或冻结状态，二者语义不要混淆。
 
-### 2.4 公共接口
+### 2.4 任务执行配置格式（taskConf）
+
+创建/修改任务时，`taskConf` 是 JSON 字符串，与已提交周期任务的 `schedule_task_shade.task_conf` 保持同一结构。当前 Agent 类型（`task_type=1`）为 `{aid, pointDesc}`：
+
+```json
+{
+  "aid": "agt_default",
+  "pointDesc": "每天 9 点汇总昨日代码提交并发送到邮箱"
+}
+```
+
+- `ai_agent_task_shade` 不再保留 `point_desc` 列，统一存 `task_conf`；`/api/schedule/agent-task/upsert` 请求传 `taskConf`（`aid` 仍作为索引/权限过滤列保留）。
+- 服务端校验 `taskConf` 可解析且 `aid`、`pointDesc` 非空；列表/编辑回显仍返回平铺的 `pointDesc`（由 `taskConf` 派生）以及原始 `taskConf`。
+- 提交调度时，`taskConf` 同步写入 `schedule_task_shade.task_conf`，执行侧 `Runner` 通过 `ScheduleTaskSupport.parseTaskConf` 解析。
+- 可选字段 `modelId`、`workspaceId`：任务级指定模型与工作空间（不传则使用 Agent 默认模型/默认工作空间）。它们随 `taskConf` 存储，`ScheduleTaskVo` 回显 `modelId/workspaceId`；桌面端 Runner 会将其透传给 `ChatStreamRequest.modelId/workspaceId`。
+
+创建任务请求示例：
+
+```json
+{
+  "aid": "agt_default",
+  "taskName": "每日汇总",
+  "taskConf": "{\"aid\":\"agt_default\",\"pointDesc\":\"每天 9 点汇总昨日代码提交\"}",
+  "scheduleType": 0,
+  "scheduleConf": "{\"scheduleType\":1,\"cronType\":1,\"displayType\":\"day\",\"conf\":\"0 0 9 * * ?\"}"
+}
+```
+
+### 2.5 公共接口
 
 自动配置会注册以下 Controller：
 
@@ -314,10 +378,12 @@ public class DesktopScheduleJobRunner implements ScheduleJobRunner {
 
 因此单用户桌面场景无需复制平台权限和线程池代码。如果以后桌面端支持多用户，只需覆盖对应接口，不修改调度核心。
 
+如需定制运行参数（例如把清理提前量设为 0），参考 §1.5 继承 `DefaultScheduleRuntime` 并在桌面后端声明 `ScheduleRuntimeProperties` Bean。
+
 ### 4.4 最小验收流程
 
-1. 启动桌面后端，确认五张调度表存在。
-2. 调用 `/api/schedule/agent-task/upsert` 创建任务。
+1. 启动桌面后端，确认六张调度表存在。
+2. 调用 `/api/schedule/agent-task/upsert` 创建任务（请求携带 `taskConf`，如 `{"aid":"agt_default","pointDesc":"..."}`）。
 3. 调用 `/api/schedule/task/submit/{taskId}` 提交任务。
 4. 在 `/api/schedule/job/page` 中确认实例生成。
 5. 等待实例到期，确认 `DesktopScheduleJobRunner` 被调用。

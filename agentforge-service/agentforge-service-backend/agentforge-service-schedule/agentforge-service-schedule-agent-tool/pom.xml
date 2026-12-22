@@ -12,9 +12,9 @@
     <description>Host-neutral schedule tools, prompts and approval descriptions shared by platform and desktop agents</description>
 
     <properties>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
-        <langchain4j.version>1.5.0</langchain4j.version>
+        <!-- 与桌面内嵌 JRE8 对齐：本模块不再使用 Java 9+ 语法和 LangChain4j。 -->
+        <maven.compiler.source>8</maven.compiler.source>
+        <maven.compiler.target>8</maven.compiler.target>
     </properties>
 
     <dependencies>
@@ -23,10 +23,11 @@
             <artifactId>agentforge-service-schedule-service</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- 使用 AgentForge 原生 @Tool/@P 注解，供 LocalToolFactory 反射注册；不再依赖 LangChain4j。 -->
         <dependency>
-            <groupId>dev.langchain4j</groupId>
-            <artifactId>langchain4j-core</artifactId>
-            <version>${langchain4j.version}</version>
+            <groupId>cloud.changlu.agentforge</groupId>
+            <artifactId>agentforge-model-api</artifactId>
+            <version>${revision}</version>
         </dependency>
 
         <dependency>
@@ -43,7 +44,6 @@
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
         </dependency>
-
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

@@ -43,9 +43,10 @@ public class ScheduleTaskSupport {
         if (!StringUtils.hasText(req.getTaskName())) {
             throw new ScheduleValidationException("任务名称不能为空");
         }
-        if (!StringUtils.hasText(req.getPointDesc())) {
-            throw new ScheduleValidationException("目标描述不能为空");
+        if (!StringUtils.hasText(req.getTaskConf())) {
+            throw new ScheduleValidationException("任务执行配置不能为空");
         }
+        parseTaskConf(req.getTaskConf());
         if (req.getScheduleType() != null
                 && ScheduleTaskStatusEnum.getByCode(req.getScheduleType()) == null) {
             throw new ScheduleValidationException("任务调度状态非法");
@@ -141,13 +142,18 @@ public class ScheduleTaskSupport {
         if (agentTask == null || agentTask.getId() == null) {
             throw new ScheduleValidationException("调度任务不存在");
         }
+        String taskConf = agentTask.getTaskConf();
+        AgentTaskConfModel taskConfModel = parseTaskConf(taskConf);
         ScheduleTaskSubmitReq req = new ScheduleTaskSubmitReq();
         req.setTaskId(agentTask.getId());
-        req.setTaskConf(buildTaskConf(agentTask.getAid(), agentTask.getPointDesc()));
-        req.setAid(agentTask.getAid());
+        req.setTaskConf(taskConf);
+        req.setAid(
+                StringUtils.hasText(agentTask.getAid())
+                        ? agentTask.getAid()
+                        : taskConfModel.getAid());
         req.setTaskName(agentTask.getTaskName());
         req.setUserId(agentTask.getUserId());
-        req.setPointDesc(agentTask.getPointDesc());
+        req.setPointDesc(taskConfModel.getPointDesc());
         req.setScheduleConf(agentTask.getScheduleConf());
         req.setScheduleType(agentTask.getScheduleType());
         return req;
@@ -167,9 +173,10 @@ public class ScheduleTaskSupport {
         if (!StringUtils.hasText(req.getTaskName())) {
             throw new ScheduleValidationException("任务名称不能为空");
         }
-        if (!StringUtils.hasText(req.getPointDesc())) {
-            throw new ScheduleValidationException("目标描述不能为空");
+        if (!StringUtils.hasText(req.getTaskConf())) {
+            throw new ScheduleValidationException("任务执行配置不能为空");
         }
+        parseTaskConf(req.getTaskConf());
         if (req.getScheduleType() != null
                 && ScheduleTaskStatusEnum.getByCode(req.getScheduleType()) == null) {
             throw new ScheduleValidationException("任务调度状态非法");
@@ -207,29 +214,23 @@ public class ScheduleTaskSupport {
      * 直接落库。
      */
     private String resolveTaskConf(ScheduleTaskSubmitReq req) {
-        if (StringUtils.hasText(req.getTaskConf())) {
-            try {
-                AgentTaskConfModel conf =
-                        objectMapper.readValue(req.getTaskConf(), AgentTaskConfModel.class);
-                if (conf != null
-                        && StringUtils.hasText(conf.getAid())
-                        && StringUtils.hasText(conf.getPointDesc())) {
-                    return req.getTaskConf();
-                }
-                throw new ScheduleValidationException("taskConf结构非法，aid与pointDesc均不能为空");
-            } catch (ScheduleValidationException e) {
-                throw e;
-            } catch (Exception e) {
-                throw new ScheduleValidationException("taskConf JSON解析失败", e);
-            }
-        }
-        return buildTaskConf(req.getAid(), req.getPointDesc());
+        parseTaskConf(req.getTaskConf());
+        return req.getTaskConf();
     }
 
     public ScheduleTaskVo toTaskVo(AiAgentTaskShadePojo pojo) {
         ScheduleTaskVo vo = new ScheduleTaskVo();
         BeanUtils.copyProperties(pojo, vo);
         fillScheduleInfo(vo, pojo.getScheduleConf());
+        // 草稿的 Prompt 已收拢到 task_conf；列表/编辑回显保持平铺 pointDesc 字段供前端使用。
+        try {
+            AgentTaskConfModel conf = parseTaskConf(pojo.getTaskConf());
+            vo.setPointDesc(conf.getPointDesc());
+            vo.setModelId(conf.getModelId());
+            vo.setWorkspaceId(conf.getWorkspaceId());
+        } catch (ScheduleValidationException ignored) {
+            // 不因个别脏数据阻断查询。
+        }
         return vo;
     }
 
@@ -241,6 +242,8 @@ public class ScheduleTaskSupport {
         try {
             AgentTaskConfModel conf = parseTaskConf(pojo);
             vo.setPointDesc(conf.getPointDesc());
+            vo.setModelId(conf.getModelId());
+            vo.setWorkspaceId(conf.getWorkspaceId());
         } catch (ScheduleValidationException ignored) {
             // 周期任务列表页不因个别脏数据阻断查询，pointDesc 留空。
         }

@@ -17,6 +17,9 @@ public class ScheduleTaskVo {
     private String userId;
     private String username;
     private String pointDesc;
+    private String taskConf;
+    private Long modelId;
+    private Long workspaceId;
     private String scheduleConf;
     private Integer scheduleType;
     private Integer isCommit;

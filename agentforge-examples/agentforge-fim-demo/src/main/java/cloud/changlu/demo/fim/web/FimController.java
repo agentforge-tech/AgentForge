@@ -8,6 +8,7 @@ import cloud.changlu.agentforge.model.fim.response.FimResponse;
 import cloud.changlu.agentforge.model.fim.response.StreamingFimResponseHandler;
 import cloud.changlu.demo.fim.config.FimProperties;
 import cloud.changlu.demo.fim.dto.CompleteRequest;
+import cloud.changlu.demo.fim.service.FimOutputSanitizer;
 import cloud.changlu.demo.fim.service.FimRequestAssembler;
 import cloud.changlu.demo.fim.service.TokenProbe;
 
@@ -19,6 +20,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+import javax.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -81,9 +84,10 @@ public class FimController {
     @PostMapping("/complete")
     public Map<String, Object> complete(@RequestBody CompleteRequest request) {
         FimResponse response = fimModel.complete(assembler.assemble(request));
+        String completion = FimOutputSanitizer.sanitize(response.completion());
 
         Map<String, Object> result = new LinkedHashMap<String, Object>();
-        result.put("completion", response.completion());
+        result.put("completion", completion);
         result.put("empty", Boolean.valueOf(response.isEmpty()));
         result.put("finishReason", String.valueOf(response.finishReason()));
         result.put("model", response.model());
@@ -96,12 +100,21 @@ public class FimController {
      * 流式补全（SSE）。
      *
      * <p>事件类型：{@code chunk}（增量）、{@code done}（汇总）、{@code error}。
+     *
+     * <p><b>必须显式声明 charset=UTF-8</b>：{@code text/event-stream} 本身不带字符集， 浏览器会按 Latin-1 解码，把模型输出的
+     * {@code \u2581}（UTF-8 {@code E2 96 81}）显示成 {@code â–\u0081}。 字节其实是对的，缺的只是响应头声明。
      */
-    @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE + ";charset=UTF-8")
     public SseEmitter stream(
             @RequestParam String prefix,
             @RequestParam(required = false, defaultValue = "") String suffix,
-            @RequestParam(required = false) String language) {
+            @RequestParam(required = false) String language,
+            HttpServletResponse response) {
+
+        // SseEmitter 会自行写 Content-Type 并丢掉 produces 里的 charset，
+        // 必须在这里显式声明，否则浏览器按 Latin-1 解码，中文与 ▁ 都会变成乱码。
+        response.setCharacterEncoding("UTF-8");
+        response.setContentType("text/event-stream;charset=UTF-8");
 
         SseEmitter emitter = new SseEmitter(Long.valueOf(properties.getTimeoutSeconds()) * 1000L);
         AtomicBoolean closed = new AtomicBoolean(false);
@@ -146,7 +159,8 @@ public class FimController {
      */
     @GetMapping("/probe")
     public Map<String, Object> probe() {
-        return tokenProbe.probe(properties.getBaseUrl(), properties.getModelName());
+        return tokenProbe.probe(
+                properties.getBaseUrl(), properties.getModelName(), properties.getApiKey());
     }
 
     // ==================== 内部实现 ====================
@@ -157,6 +171,8 @@ public class FimController {
             FimRequest fimRequest,
             long start,
             AtomicLong firstChunkAt) {
+        // 每个请求独立的解码状态：<0x0A> 可能被切到两个 chunk，必须按请求累积。
+        final FimOutputSanitizer sanitizer = new FimOutputSanitizer(true);
         try {
             streamingFimModel.complete(
                     fimRequest,
@@ -168,16 +184,28 @@ public class FimController {
 
                         @Override
                         public void onPartialCompletion(FimChunk chunk) {
+                            String delta = sanitizer.feed(chunk.delta());
+                            if (delta.isEmpty()) {
+                                // 尾部可能是未收全的标记，先压住不发，避免前端闪出半个 "<0x0"。
+                                return;
+                            }
                             Map<String, Object> data = new LinkedHashMap<String, Object>();
-                            data.put("delta", chunk.delta());
+                            data.put("delta", delta);
                             send(emitter, closed, "chunk", data);
                         }
 
                         @Override
                         public void onComplete(FimResponse response) {
                             long first = firstChunkAt.get();
+                            // 流结束时吐出被压住的尾巴，保证 done 里的 completion 完整。
+                            String tail = sanitizer.flush();
+                            if (!tail.isEmpty()) {
+                                Map<String, Object> tailData = new LinkedHashMap<String, Object>();
+                                tailData.put("delta", tail);
+                                send(emitter, closed, "chunk", tailData);
+                            }
                             Map<String, Object> data = new LinkedHashMap<String, Object>();
-                            data.put("completion", response.completion());
+                            data.put("completion", sanitizer.completion());
                             data.put("finishReason", String.valueOf(response.finishReason()));
                             data.put("latencyMs", Long.valueOf(response.latencyMs()));
                             data.put("ttftMs", Long.valueOf(first == 0L ? -1L : first - start));

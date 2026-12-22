@@ -22,7 +22,7 @@ public class AiAgentTaskShadePojo extends BaseEntity {
     private String aid;
     private String taskName;
     private String userId;
-    private String pointDesc;
+    private String taskConf;
     private String scheduleConf;
     private Integer scheduleType;
     private Integer isCommit;
