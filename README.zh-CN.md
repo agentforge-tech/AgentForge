@@ -166,7 +166,7 @@ AgentForge 有两种使用方式：作为框架嵌入自己的 Java 应用，或
 <dependency>
     <groupId>cloud.changlu.agentforge</groupId>
     <artifactId>agentforge-agent-core</artifactId>
-    <version>1.0.2-SNAPSHOT</version>
+    <version>1.0.4</version>
 </dependency>
 ```
 
@@ -225,7 +225,7 @@ cd AgentForge
 mvn clean install -DskipTests
 ```
 
-构建会将 `1.0.2-SNAPSHOT` 产物安装到本地 Maven 仓库。
+构建会将 `1.0.4` 产物安装到本地 Maven 仓库。
 
 ### 第二部分：AgentForge Service 快捷本地一键启动
 

@@ -166,7 +166,7 @@ Add the current AgentForge development dependency:
 <dependency>
     <groupId>cloud.changlu.agentforge</groupId>
     <artifactId>agentforge-agent-core</artifactId>
-    <version>1.0.2-SNAPSHOT</version>
+    <version>1.0.4</version>
 </dependency>
 ```
 
@@ -223,7 +223,7 @@ cd AgentForge
 mvn clean install -DskipTests
 ```
 
-This installs the `1.0.2-SNAPSHOT` artifacts into your local Maven repository.
+This installs the `1.0.4` artifacts into your local Maven repository.
 
 ### Part 2: One-Click Local Startup of AgentForge Service
 
