@@ -122,6 +122,55 @@ const sidebars = {
       ],
     },
   ],
+  desktopSidebar: [
+    {
+      type: 'category',
+      label: 'AgentForge Desktop',
+      collapsed: false,
+      items: [
+        {type: 'doc', id: 'desktop/introduction', label: 'Desktop 介绍'},
+        {type: 'doc', id: 'desktop/quick-start', label: '安装与首次使用'},
+      ],
+    },
+    {
+      type: 'category',
+      label: '本地工作台',
+      collapsed: false,
+      items: [
+        {type: 'doc', id: 'desktop/workbench/chat', label: '与 Agent 对话'},
+        {type: 'doc', id: 'desktop/workbench/skills', label: '技能与安全'},
+        {type: 'doc', id: 'desktop/workbench/model-agent', label: '模型与 Agent 配置'},
+      ],
+    },
+    {
+      type: 'category',
+      label: '空间与任务',
+      collapsed: false,
+      items: [
+        {type: 'doc', id: 'desktop/workspaces-tasks/workspace', label: '工作空间'},
+        {type: 'doc', id: 'desktop/workspaces-tasks/task-board', label: '任务看板与定时任务'},
+      ],
+    },
+    {
+      type: 'category',
+      label: '后台模型网关',
+      collapsed: false,
+      items: [
+        {type: 'doc', id: 'desktop/gateway/overview', label: '网关总览'},
+        {type: 'doc', id: 'desktop/gateway/user-guide', label: '使用平台模型'},
+        {type: 'doc', id: 'desktop/gateway/admin', label: '后台管理'},
+        {type: 'doc', id: 'desktop/gateway/gateway-features', label: '网关能力与安全'},
+      ],
+    },
+    {
+      type: 'category',
+      label: '附录',
+      collapsed: false,
+      items: [
+        {type: 'doc', id: 'desktop/faq', label: '常见问题与术语'},
+      ],
+    },
+  ],
   changelogSidebar: ['changelog'],
   roadmapSidebar: ['roadmap/roadmap'],
 };
