@@ -18,6 +18,23 @@ public interface LlmConstant {
     // 客户端标识，未设置时由 framework transport 兜底。部分网关会拒绝 JDK 默认的 Java/1.x 签名
     String USER_AGENT = "userAgent";
 
+    /**
+     * 是否在请求侧关闭模型思考模式（Xinference 等支持 {@code chat_template_kwargs} 的服务）。
+     *
+     * <p>不配置时不写入任何思考开关，保持服务端默认；配置 {@code true} 会同时下发 {@code
+     * chat_template_kwargs.enable_thinking=false} 与 {@code reasoning_effort=off}。
+     *
+     * <p>与 {@link #RETURN_THINKING} 的区别：该项控制「模型是否思考」，后者控制「思考内容是否回传」。
+     */
+    String DISABLE_THINKING = "disableThinking";
+
+    /**
+     * 推理强度，Xinference 支持 {@code off/none/low/medium/high/xhigh}。
+     *
+     * <p>显式配置时优先级高于 {@link #DISABLE_THINKING} 的兜底值。
+     */
+    String REASONING_EFFORT = "reasoningEffort";
+
     // FIM 补全相关参数
     /** 停止符，多个值用 {@code |} 分隔。行内补全必须设置，否则模型可能一次吐出整个类。 */
     String STOP = "stop";

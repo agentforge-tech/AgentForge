@@ -5,6 +5,7 @@ import cloud.changlu.agentforge.model.registry.models.DashScopeModel;
 import cloud.changlu.agentforge.model.registry.models.DeepSeekModel;
 import cloud.changlu.agentforge.model.registry.models.IModel;
 import cloud.changlu.agentforge.model.registry.models.OpenAiModel;
+import cloud.changlu.agentforge.model.registry.models.XinferenceModel;
 
 /**
  * 大模型厂商枚举
@@ -21,7 +22,9 @@ public enum LlmEnum {
     // DeepSeek：Chat 走 OpenAI 兼容协议，FIM 走 Beta 的 /completions（自动补齐 /beta）
     DEEPSEEK(3, "DeepSeek", DeepSeekModel.class),
     // 阿里云百炼：Chat 走 OpenAI 兼容协议，FIM 走 Partial Mode（仅前缀续写）
-    DASHSCOPE(4, "DashScope", DashScopeModel.class);
+    DASHSCOPE(4, "DashScope", DashScopeModel.class),
+    // Xinference：Chat 走 OpenAI 兼容协议，额外支持 reasoning_effort 与 chat_template_kwargs 思考开关
+    XINFERENCE(5, "Xinference", XinferenceModel.class);
 
     private final int code;
     private final String desc;

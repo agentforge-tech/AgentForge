@@ -8,12 +8,14 @@ public final class ChatModelProperties {
     private final Integer timeout;
     private final Integer maxTokens;
     private final Boolean returnThinking;
+    private final Boolean disableThinking;
     private final String userAgent;
 
     private ChatModelProperties(Builder builder) {
         this.timeout = builder.timeout;
         this.maxTokens = builder.maxTokens;
         this.returnThinking = builder.returnThinking;
+        this.disableThinking = builder.disableThinking;
         this.userAgent = builder.userAgent;
     }
 
@@ -32,6 +34,9 @@ public final class ChatModelProperties {
         if (returnThinking != null) {
             properties.setProperty(LlmConstant.RETURN_THINKING, String.valueOf(returnThinking));
         }
+        if (disableThinking != null) {
+            properties.setProperty(LlmConstant.DISABLE_THINKING, String.valueOf(disableThinking));
+        }
         if (userAgent != null && !userAgent.trim().isEmpty()) {
             properties.setProperty(LlmConstant.USER_AGENT, userAgent.trim());
         }
@@ -42,6 +47,7 @@ public final class ChatModelProperties {
         private Integer timeout = 60;
         private Integer maxTokens;
         private Boolean returnThinking = false;
+        private Boolean disableThinking;
         private String userAgent;
 
         private Builder() {}
@@ -61,6 +67,21 @@ public final class ChatModelProperties {
         public Builder returnThinking(Boolean returnThinking) {
             if (returnThinking != null) {
                 this.returnThinking = returnThinking;
+            }
+            return this;
+        }
+
+        /**
+         * 请求侧关闭模型思考模式（仅对支持该语义的 provider 生效，如 Xinference）。
+         *
+         * <p>不设置时不下发任何思考开关，保持服务端默认行为。
+         *
+         * @param disableThinking {@code true} 表示请求侧关闭思考
+         * @return this
+         */
+        public Builder disableThinking(Boolean disableThinking) {
+            if (disableThinking != null) {
+                this.disableThinking = disableThinking;
             }
             return this;
         }

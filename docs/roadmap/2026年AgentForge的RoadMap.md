@@ -44,6 +44,7 @@ AgentForge
 
 - [x] OpenAI协议：[OpenAI协议02、AgentForge 适配OpenAI接入核心实践](../dev/backend/AgentForge核心模块设计原理文章系列/01、model模型协议层/chatmodel/openai/OpenAI协议02、AgentForge%20适配OpenAI接入核心实践.md)
 - [x] Anthropic协议：[Anthropic协议02、AgentForge 适配Anthropic接入核心实践](../dev/backend/AgentForge核心模块设计原理文章系列/01、model模型协议层/chatmodel/anthropic/Anthropic协议02、AgentForge%20适配Anthropic接入核心实践.md)
+- [x] Xinference协议：[Xinference协议02、AgentForge 适配Xinference接入核心实践](../dev/backend/AgentForge核心模块设计原理文章系列/01、model模型协议层/chatmodel/xinference/Xinference协议02、AgentForge%20适配Xinference接入核心实践.md)
 - [ ] ...其他待续
 
 

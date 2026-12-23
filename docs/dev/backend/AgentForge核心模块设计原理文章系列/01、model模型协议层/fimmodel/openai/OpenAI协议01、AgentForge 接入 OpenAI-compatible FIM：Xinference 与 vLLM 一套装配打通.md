@@ -54,7 +54,7 @@
 运维给的信息是「HAMi 容器化部署」，接口能通，curl 也能出结果：
 
 ```bash
-curl http://172.16.122.66:9997/v1/completions \
+curl http://172.16.x.x:9997/v1/completions \
   -H 'Content-Type: application/json' \
   -d '{
     "model": "CodeQwen1.5-7B",
@@ -154,7 +154,7 @@ curl http://172.16.122.66:9997/v1/completions \
 ```bash
 for P in '<fim_prefix><fim_suffix><fim_middle>' '<|fim_prefix|><|fim_suffix|><|fim_middle|>'; do
   printf '%-45s -> ' "$P"
-  curl -sS http://172.16.122.66:9997/v1/completions -H 'Content-Type: application/json' \
+  curl -sS http://172.16.x.x:9997/v1/completions -H 'Content-Type: application/json' \
     -d "$(python3 -c "import json,sys;print(json.dumps({'model':'CodeQwen1.5-7B','prompt':sys.argv[1],'max_tokens':1,'temperature':0,'stream':False}))" "$P")" \
   | python3 -c "import sys,json;print(json.load(sys.stdin)['usage']['prompt_tokens'],'tokens')"
 done
@@ -181,7 +181,7 @@ done
 带竖线的请求（结构完整、字段正确）：
 
 ```bash
-curl -sS http://172.16.122.66:9997/v1/completions -H 'Content-Type: application/json' -d '{
+curl -sS http://172.16.x.x:9997/v1/completions -H 'Content-Type: application/json' -d '{
   "model":"CodeQwen1.5-7B",
   "prompt":"<|fim_prefix|>def add(a, b):\n    <|fim_suffix|>\n\nassert add(2, 3) == 5\n<|fim_middle|>",
   "max_tokens":16,"temperature":0,"stream":false
@@ -430,7 +430,7 @@ throw new IllegalArgumentException(
 ```java
 LlmBasicConfig config = LlmBasicConfig.builder()
         .provider(LlmEnum.OPENAI.getCode())       // 关键：复用 OPENAI provider
-        .url("http://172.16.122.66:9997/v1")      // 注意：类内部自动拼 /completions
+        .url("http://172.16.x.x:9997/v1")      // 注意：类内部自动拼 /completions
         .modelName("CodeQwen1.5-7B")
         .apiKey("EMPTY")                          // Xinference 默认不校验
         .build();
@@ -453,7 +453,7 @@ System.out.println(resp.completion());
 ```java
 LlmBasicConfig config = LlmBasicConfig.builder()
         .provider(LlmEnum.OPENAI.getCode())
-        .url("http://172.16.122.66:9997/v1")
+        .url("http://172.16.x.x:9997/v1")
         .modelName("CodeQwen1.5-7B")
         .apiKey("EMPTY")
         // 关键：显式指定 Token 形态，覆盖模型名推断
@@ -521,7 +521,7 @@ data: {"id":"...","choices":[{"text":"","finish_reason":"length"}]}
 **这是接入前的第一步，不能跳过。**
 
 ```bash
-BASE=http://172.16.122.66:9997/v1
+BASE=http://172.16.x.x:9997/v1
 MODEL=CodeQwen1.5-7B
 
 for P in '<fim_prefix><fim_suffix><fim_middle>' '<|fim_prefix|><|fim_suffix|><|fim_middle|>'; do
@@ -565,7 +565,7 @@ mvn -pl agentforge-model/agentforge-model-core,agentforge-model/agentforge-model
 ### 6.3、真实端点验证
 
 ```bash
-curl -sS http://172.16.122.66:9997/v1/completions -H 'Content-Type: application/json' -d '{
+curl -sS http://172.16.x.x:9997/v1/completions -H 'Content-Type: application/json' -d '{
   "model":"CodeQwen1.5-7B",
   "prompt":"<fim_prefix>def add(a, b):\n    <fim_suffix>\n\nassert add(2, 3) == 5\n<fim_middle>",
   "max_tokens":40,"temperature":0,"stream":false,
@@ -607,7 +607,7 @@ curl -sS http://172.16.122.66:9997/v1/completions -H 'Content-Type: application/
 
 ## 八、实测数据：CodeQwen1.5-7B on Xinference + HAMi
 
-以下均为 2026-11-26 对 `172.16.122.66:9997` 的真实调用结果。
+以下均为 2026-11-26 对 `172.16.x.x:9997` 的真实调用结果。
 
 ### 8.1、部署与协议
 
@@ -646,7 +646,7 @@ curl -sS http://172.16.122.66:9997/v1/completions -H 'Content-Type: application/
 ### 8.4、复现脚本
 
 ```bash
-BASE=http://172.16.122.66:9997/v1
+BASE=http://172.16.x.x:9997/v1
 MODEL=CodeQwen1.5-7B
 
 # 1) 协议与模型清单
@@ -676,7 +676,7 @@ curl -sS -N $BASE/completions -H 'Content-Type: application/json' -d "{
 
 | 编号 | 来源 | 用途 |
 |---|---|---|
-| [1] | 本文实测：`http://172.16.122.66:9997`（2026-11-26） | 协议判定、Token 计数、上限、能力抽样 |
+| [1] | 本文实测：`http://172.16.x.x:9997`（2026-11-26） | 协议判定、Token 计数、上限、能力抽样 |
 | [2] | `agentforge-model-core`：`FimTemplates.java`、`TokenFimTemplate.java`、`TemplateFimModel.java` | 模板层实现 |
 | [3] | `agentforge-model-registry`：`OpenAiModel.java`、`IModel.java`、`LlmConstant.java` | 装配层实现 |
 | [4] | `agentforge-model-dashscope`：`DashScopePartialWire.java` | 对照反例：为何线缆不同才需独立协议 |

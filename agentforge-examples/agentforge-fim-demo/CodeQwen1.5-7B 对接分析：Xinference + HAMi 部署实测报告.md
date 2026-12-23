@@ -1,6 +1,6 @@
 # CodeQwen1.5-7B 对接分析：Xinference + HAMi 部署实测报告
 
-> 目标端点：`http://172.16.122.66:9997`
+> 目标端点：`http://172.16.x.x:9997`
 > 测试时间：2026-11-26
 > 测试方式：全部为真实 HTTP 调用（非 mock），逐项取证
 > 结论一句话：**协议走 OpenAI Completions（`/v1/completions`），FIM 特殊 Token 必须用"无竖线"形态 `<fim_prefix>`，而不是 Qwen 官方标准的 `<|fim_prefix|>`。**
@@ -30,7 +30,7 @@
 ### 2.1 探测命令
 
 ```bash
-curl -sS -i http://172.16.122.66:9997/v1/models
+curl -sS -i http://172.16.x.x:9997/v1/models
 ```
 
 ### 2.2 返回（节选）
@@ -75,7 +75,7 @@ content-type: application/json
 ### 3.1 Chat 协议实测不可用
 
 ```bash
-curl -sS http://172.16.122.66:9997/v1/chat/completions \
+curl -sS http://172.16.x.x:9997/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -d '{"model":"CodeQwen1.5-7B","messages":[{"role":"user","content":"hi"}],"max_tokens":8}'
 ```
@@ -139,7 +139,7 @@ data: {"id":"d3f95fb4-...","choices":[{"text":"","index":0,"finish_reason":"leng
 **① 无竖线 → FIM 正常工作**
 
 ```bash
-curl -sS http://172.16.122.66:9997/v1/completions -H 'Content-Type: application/json' -d '{
+curl -sS http://172.16.x.x:9997/v1/completions -H 'Content-Type: application/json' -d '{
   "model":"CodeQwen1.5-7B",
   "prompt":"<fim_prefix>def add(a, b):\n    <fim_suffix>\n\nassert add(2, 3) == 5\n<fim_middle>",
   "max_tokens":40,"temperature":0,"stream":false,"stop":["<fim_pad>","<|endoftext|>"]
@@ -318,7 +318,7 @@ import cloud.changlu.agentforge.model.openai.fim.OpenAiFimModel;
 
 // 1) 底层：只负责把 prompt 发到 /completions
 FimModel raw = OpenAiFimModel.builder()
-        .baseUrl("http://172.16.122.66:9997/v1")  // 类内部会自动拼 /completions
+        .baseUrl("http://172.16.x.x:9997/v1")  // 类内部会自动拼 /completions
         .apiKey("EMPTY")                          // Xinference 默认不校验，传占位符即可
         .modelName("CodeQwen1.5-7B")
         .disableThinking(false)   // 关键：框架默认 true 会塞 thinking 字段（本服务虽忽略，但没必要发）
@@ -517,7 +517,7 @@ WHERE u.name = 'J
 ## 十、附：一键复现脚本
 
 ```bash
-BASE=http://172.16.122.66:9997/v1
+BASE=http://172.16.x.x:9997/v1
 MODEL=CodeQwen1.5-7B
 
 # 1) 协议与模型清单
@@ -550,5 +550,5 @@ curl -sS -N $BASE/completions -H 'Content-Type: application/json' -d "{
 
 ---
 
-**文档状态**：所有结论均基于 2026-11-26 对 `172.16.122.66:9997` 的真实调用取证。
+**文档状态**：所有结论均基于 2026-11-26 对 `172.16.x.x:9997` 的真实调用取证。
 `65536` 上限来自运维口头确认，未做满额压力测试（单次 8192 已耗时 142.9s，满额预计约 19 分钟，不适合在线验证）。
