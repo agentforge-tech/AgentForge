@@ -50,6 +50,7 @@ Token Getter 的单位已在方法名中明确表达：
 | DeepSeek `https://api.deepseek.com` | `deepseek-flash` | 1024 | 384 | 是 | 是 |
 | DeepSeek | `deepseek-v4.1-flash` | 1024 | 384 | 是 | 是 |
 | DeepSeek | `deepseek-v4.1-flash-1017` | 1024 | 384 | 是 | 是 |
+| DeepSeek | `deepseek-v4.1-flash-1214` | 1024 | 384 | 是 | 是 |
 | DeepSeek | `deepseek-v4-flash` | 1024 | 384 | 是 | 是 |
 | DeepSeek | `deepseek-v4-pro` | 1024 | 384 | 是 | 否 |
 | TokenRhythm `https://tokenrhythm.studio/v1` | `deepseek-v4-flash` | 1024 | 384 | 是 | 否 |
@@ -100,7 +101,7 @@ Token Getter 的单位已在方法名中明确表达：
 - 官方模型规格与定价：<https://api-docs.deepseek.com/quick_start/pricing/>
 - V4.1 Flash 发布和兼容别名：<https://api-docs.deepseek.com/updates/>
 
-DeepSeek 官方 API 当前推荐使用 `deepseek-flash`，实际版本为 DeepSeek-V4.1-Flash-1017。`deepseek-v4.1-flash` 和 `deepseek-v4.1-flash-1017` 是 AgentForge 为自定义网关和版本化模型名增加的能力匹配别名，不代表 DeepSeek 官方 API 一定接受该请求参数。
+DeepSeek 官方 API 当前推荐使用 `deepseek-flash`，实际版本为 DeepSeek-V4.1-Flash-1214。`deepseek-v4.1-flash`、`deepseek-v4.1-flash-1017` 与 `deepseek-v4.1-flash-1214` 是 AgentForge 为自定义网关和版本化模型名增加的能力匹配别名，不代表 DeepSeek 官方 API 一定接受该请求参数。
 
 ## 4. 核心接口设计
 

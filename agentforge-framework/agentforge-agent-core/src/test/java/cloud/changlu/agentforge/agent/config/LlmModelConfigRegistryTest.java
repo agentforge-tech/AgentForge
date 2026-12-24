@@ -71,10 +71,20 @@ public class LlmModelConfigRegistryTest {
                 LlmModelConfigRegistry.getConfig("https://api.deepseek.com", "deepseek-flash");
         LlmModelConfig versionAlias =
                 LlmModelConfigRegistry.getConfig("https://api.deepseek.com", "deepseek-v4.1-flash");
+        LlmModelConfig alias1017 =
+                LlmModelConfigRegistry.getConfig(
+                        "https://api.deepseek.com", "deepseek-v4.1-flash-1017");
+        LlmModelConfig alias1214 =
+                LlmModelConfigRegistry.getConfig(
+                        "https://api.deepseek.com", "deepseek-v4.1-flash-1214");
 
         assertEquals(1024, official.getMaxInputKTokens());
         assertEquals(384, official.getMaxOutputKTokens());
         assertTrue(official.isSupportsImage());
         assertTrue(versionAlias.isSupportsImage());
+        assertTrue(alias1017.isSupportsImage());
+        assertTrue(alias1214.isSupportsImage());
+        assertEquals(1024, alias1214.getMaxInputKTokens());
+        assertEquals(384, alias1214.getMaxOutputKTokens());
     }
 }
