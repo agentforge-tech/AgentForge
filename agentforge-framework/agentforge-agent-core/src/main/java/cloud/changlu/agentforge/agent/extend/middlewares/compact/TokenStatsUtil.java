@@ -7,10 +7,14 @@ import cloud.changlu.agentforge.model.chat.message.Content;
 import cloud.changlu.agentforge.model.chat.message.ImageContent;
 import cloud.changlu.agentforge.model.chat.message.SystemMessage;
 import cloud.changlu.agentforge.model.chat.message.TextContent;
+import cloud.changlu.agentforge.model.chat.message.ToolExecutionRequest;
 import cloud.changlu.agentforge.model.chat.message.ToolExecutionResultMessage;
 import cloud.changlu.agentforge.model.chat.message.UserMessage;
+import cloud.changlu.agentforge.model.tool.spec.ToolParameters;
+import cloud.changlu.agentforge.model.tool.spec.ToolSpecification;
 
 import java.util.List;
+import java.util.Map;
 
 public final class TokenStatsUtil {
 
@@ -58,10 +62,35 @@ public final class TokenStatsUtil {
             tokens += AI_OVERHEAD;
             AiMessage aiMessage = (AiMessage) message;
             tokens += aiMessage.toolExecutionRequests().size() * TOOL_CALL_EXTRA;
+            // tool call 的实际参数（arguments JSON）也是发给模型的输入 token：
+            // 一次大参数工具调用（如写文件的脚本）可达数 K token，
+            // 原实现只按「个数 × 20」固定加成、不计参数内容，会系统性低估。
+            tokens += toolCallArgumentsTokens(aiMessage);
         } else if (message.type() == ChatMessageType.TOOL_EXECUTION_RESULT) {
             tokens += TOOL_OVERHEAD;
         }
         return Math.max(tokens, 1);
+    }
+
+    /**
+     * 估算一条 AI 消息内全部 tool call 的参数文本 token（arguments JSON 原样折算）。
+     *
+     * <p>这些参数会随请求发给模型（作为助手消息的 tool_calls 字段）， 属于真实输入 token；只按调用个数加固定开销会漏掉大参数工具调用（如内联脚本）。
+     */
+    private static int toolCallArgumentsTokens(AiMessage aiMessage) {
+        if (aiMessage.toolExecutionRequests() == null
+                || aiMessage.toolExecutionRequests().isEmpty()) {
+            return 0;
+        }
+        int total = 0;
+        for (ToolExecutionRequest request : aiMessage.toolExecutionRequests()) {
+            if (request == null) {
+                continue;
+            }
+            total += estimateTextTokens(request.name());
+            total += estimateTextTokens(request.arguments());
+        }
+        return total;
     }
 
     public static int estimateTotalTokens(List<ChatMessage> messages) {
@@ -71,6 +100,61 @@ public final class TokenStatsUtil {
         int total = 0;
         for (ChatMessage message : messages) {
             total += estimateMessageTokens(message);
+        }
+        return total;
+    }
+
+    /**
+     * 连同工具 schema 一起估算请求 token（推荐的完整口径）。
+     *
+     * <p><b>为什么必须计入 tools</b>：发给模型的 prompt 除了 messages 还包含 tools 定义 （每个工具的 name + description +
+     * parameters JSON Schema），这是实打实的输入 token。 实测 21 个工具约 11.5K token，占 32K 上下文的约三分之一——只算 messages
+     * 会系统性低估， 导致压缩阈值（80%）永远到不了，会话最终撞上游上下文上限而持续失败。
+     *
+     * <p><b>与校准的关系</b>：此方法解决「结构缺块」（口径少算 tools）， {@code CompactSummarizationMiddleware}
+     * 的校准比值解决「密度差异」（分词器差异）。 判定与采样必须使用同一口径，否则比值会虚高。
+     *
+     * @param messages 消息列表
+     * @param tools 工具声明列表，可为 null / 空
+     * @return messages 估算 + tools schema 估算
+     */
+    public static int estimateTotalTokens(
+            List<ChatMessage> messages, List<ToolSpecification> tools) {
+        return estimateTotalTokens(messages) + estimateToolsTokens(tools);
+    }
+
+    /**
+     * 估算工具 schema 的 token 开销。
+     *
+     * <p>做法：把每个工具的 name、description、parameters schema（{@code toMap()} 的 {@code
+     * toString()}）拼接成一段文本，按 {@link #estimateTextTokens} 的字符折算规则折算。 与网关侧「(messages + tools) 字符数 ÷
+     * 4」口径一致，便于两端数字对齐。
+     *
+     * <p>无副作用、不依赖 JSON 库（不引入 dependency-free 之外的依赖）。
+     *
+     * @param tools 工具声明列表，null / 空返回 0
+     */
+    public static int estimateToolsTokens(List<ToolSpecification> tools) {
+        if (tools == null || tools.isEmpty()) {
+            return 0;
+        }
+        int total = 0;
+        for (ToolSpecification tool : tools) {
+            if (tool == null) {
+                continue;
+            }
+            StringBuilder builder = new StringBuilder();
+            builder.append(tool.name() == null ? "" : tool.name());
+            builder.append(' ');
+            builder.append(tool.description() == null ? "" : tool.description());
+            ToolParameters parameters = tool.parameters();
+            if (parameters != null) {
+                Map<String, Object> schema = parameters.toMap();
+                if (schema != null && !schema.isEmpty()) {
+                    builder.append(' ').append(schema.toString());
+                }
+            }
+            total += estimateTextTokens(builder.toString());
         }
         return total;
     }
@@ -270,6 +354,19 @@ public final class TokenStatsUtil {
         }
         double percentage = (double) estimateTotalTokens(messages) / maxContextTokens * 100;
         return percentage >= thresholdPercent;
+    }
+
+    /**
+     * 按给定 token 数（通常是校准后的判定值 = 原始估算 × 校准比值）判定是否达到压缩阈值。
+     *
+     * <p>包内方法：供 {@code CompactSummarizationMiddleware} 内部使用， 外部调用方仍走 {@link #needCompress(List,
+     * int, int)} 原签名（兼容不受影响）。
+     */
+    static boolean needCompress(int tokens, int maxContextTokens, int thresholdPercent) {
+        if (maxContextTokens <= 0 || tokens <= 0) {
+            return false;
+        }
+        return (double) tokens / maxContextTokens * 100 >= thresholdPercent;
     }
 
     private static int imageContentTokens(UserMessage message) {

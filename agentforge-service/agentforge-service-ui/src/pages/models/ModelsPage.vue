@@ -69,6 +69,8 @@
               <div class="af-model-card__tags">
                 <span class="af-tag af-tag--brand">{{ m.modelTypeName || modelTypeLabel(m.modelType) }}</span>
                 <span class="af-tag">{{ createTypeLabel(m.createType) }}</span>
+                <span class="af-tag">{{ cardImageLabel(m) }}</span>
+                <span class="af-tag">{{ cardContextLabel(m) }}</span>
               </div>
 
               <div class="af-model-card__footer">
@@ -182,6 +184,75 @@
             {{ form.hasApiKey ? '密钥已加密保存且不会回显；留空保留原密钥，输入新值则替换。' : '选填，密钥仅用于后端调用模型。' }}
           </div>
         </el-form-item>
+
+        <!-- 高级参数：容量与模态能力，默认折叠，留空全部按注册表自动推断 -->
+        <div class="af-advanced">
+          <div class="af-advanced__bar">
+            <button type="button" class="af-advanced__toggle" @click="advancedOpen = !advancedOpen">
+              <span>高级参数</span>
+              <span class="af-advanced__summary">{{ advancedSummary }}</span>
+              <svg
+                class="af-advanced__arrow"
+                :class="{ 'is-open': advancedOpen }"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <!-- 快速匹配系统默认：按当前表单的 url+模型名 查注册表映射值一键回填 -->
+            <button
+              type="button"
+              class="af-advanced__match"
+              :disabled="matching || !form.modelname"
+              :title="form.modelname ? '按注册表映射值一键回填容量与图片能力' : '请先填写模型名称'"
+              @click="matchSystemDefault"
+            >
+              {{ matching ? '匹配中...' : '匹配系统默认' }}
+            </button>
+          </div>
+          <el-collapse-transition>
+            <div v-show="advancedOpen" class="af-advanced__body">
+              <el-row :gutter="16">
+                <el-col :span="12">
+                  <el-form-item label="最大上下文（K）" label-width="124px">
+                    <el-input
+                      v-model="form.modelParam.maxInputKTokens"
+                      type="number"
+                      min="1"
+                      placeholder="留空自动，如 128"
+                    />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item label="最大输出（K）" label-width="124px">
+                    <el-input
+                      v-model="form.modelParam.maxOutputKTokens"
+                      type="number"
+                      min="1"
+                      placeholder="留空自动，如 64"
+                    />
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <div class="af-form-tip af-param-tip">
+                留空自动使用模型内置规格；上下文用于预算与用量占比，输出作为单次响应的输出上限（单位 K tokens）。
+              </div>
+              <el-form-item label="图片输入能力">
+                <el-radio-group v-model="form.supportsImageMode">
+                  <el-radio-button label="auto">自动</el-radio-button>
+                  <el-radio-button label="yes">支持图片</el-radio-button>
+                  <el-radio-button label="no">仅文本</el-radio-button>
+                </el-radio-group>
+                <div class="af-form-tip">自动模式按框架模型注册表判断；自定义模型可在这里显式声明。</div>
+              </el-form-item>
+            </div>
+          </el-collapse-transition>
+        </div>
       </el-form>
 
       <span slot="footer" class="af-dialog-footer">
@@ -209,11 +280,20 @@ import {
   fetchOptions,
   fetchModels,
   getModel,
+  lookupCapability,
   upsertModel,
   deleteModel,
   testConnectivity,
   testFunctionCall
 } from '../../api/model'
+import {
+  emptyModelParam,
+  formatImageSupport,
+  formatKTokens,
+  normalizeModelParam,
+  parseModelParam,
+  resolveModelParam
+} from '../../utils/modelParam'
 
 const PROVIDER_COLORS = {
   1: '#10a37f',
@@ -243,7 +323,9 @@ export default {
       totalCount: 0,
       totalPage: 0,
       dialogVisible: false,
-      form: { id: null, name: '', provider: 1, modelType: 0, modelname: '', url: '', apiKey: '', hasApiKey: false }
+      advancedOpen: false,
+      matching: false,
+      form: this.buildForm()
     }
   },
   computed: {
@@ -261,6 +343,19 @@ export default {
       if (this.form.id) return '编辑模型'
       if (this.copyFromName) return '复制模型 · ' + this.form.name
       return '新建模型'
+    },
+    /** 折叠标题右侧摘要：全部留空显示「自动」，有配置显示概要（如 200K/8K·图片）。 */
+    advancedSummary() {
+      const parts = []
+      if (this.form.modelParam.maxInputKTokens || this.form.modelParam.maxOutputKTokens) {
+        const inK = this.form.modelParam.maxInputKTokens || ''
+        const outK = this.form.modelParam.maxOutputKTokens || ''
+        parts.push(`${inK}K/${outK}K`)
+      }
+      if (this.form.supportsImageMode !== 'auto') {
+        parts.push(this.form.supportsImageMode === 'yes' ? '图片' : '仅文本')
+      }
+      return parts.length ? parts.join('·') : '自动'
     }
   },
   watch: {
@@ -280,8 +375,23 @@ export default {
     if (this.searchTimer) clearTimeout(this.searchTimer)
   },
   methods: {
+    /** 表单统一构造：modelParam 结构化对象 + 图片能力三态开关。 */
+    buildForm() {
+      return {
+        id: null,
+        name: '',
+        provider: 1,
+        modelType: 0,
+        modelname: '',
+        url: '',
+        apiKey: '',
+        hasApiKey: false,
+        modelParam: emptyModelParam(),
+        supportsImageMode: 'auto'
+      }
+    },
     emptyForm() {
-      return { id: null, name: '', provider: 1, modelType: 0, modelname: '', url: '', apiKey: '', hasApiKey: false }
+      return this.buildForm()
     },
     async loadOptions() {
       try {
@@ -318,6 +428,7 @@ export default {
     openCreate() {
       this.copyFromName = ''
       this.form = this.emptyForm()
+      this.advancedOpen = false
       if (this.options.providers.length) this.form.provider = this.options.providers[0].value
       if (this.options.modelTypes.length) this.form.modelType = this.options.modelTypes[0].value
       this.dialogVisible = true
@@ -328,6 +439,7 @@ export default {
       try {
         // 列表接口出于安全不返回密钥，复制时取详情以完整复制配置。
         const detail = await getModel(model.id)
+        const resolved = resolveModelParam(detail.modelParam)
         this.form = {
           id: null,
           name: this.nextCopyName(detail.name || model.name),
@@ -336,8 +448,12 @@ export default {
           modelname: detail.modelname || model.modelname,
           url: detail.url || '',
           apiKey: detail.apiKey || '',
-          hasApiKey: Boolean(detail.hasApiKey)
+          hasApiKey: Boolean(detail.hasApiKey),
+          modelParam: resolved.param,
+          supportsImageMode: resolved.supportsImageMode
         }
+        // 复制时一律默认收拢高级参数（摘要会提示是否已配置），由用户手动展开
+        this.advancedOpen = false
         this.copyFromName = detail.name || model.name || '未命名模型'
         this.dialogVisible = true
       } catch (e) {
@@ -365,6 +481,7 @@ export default {
       this.editingId = model.id
       try {
         const detail = await getModel(model.id)
+        const resolved = resolveModelParam(detail.modelParam)
         this.form = {
           id: detail.id,
           name: detail.name,
@@ -373,8 +490,12 @@ export default {
           modelname: detail.modelname,
           url: detail.url || '',
           apiKey: detail.apiKey || '',
-          hasApiKey: Boolean(detail.hasApiKey)
+          hasApiKey: Boolean(detail.hasApiKey),
+          modelParam: resolved.param,
+          supportsImageMode: resolved.supportsImageMode
         }
+        // 编辑时一律默认收拢高级参数（摘要会提示是否已配置），由用户手动展开
+        this.advancedOpen = false
         this.dialogVisible = true
       } catch (e) {
         this.toast('加载模型详情失败：' + e.message, true)
@@ -385,6 +506,42 @@ export default {
     closeDialog() {
       if (this.saving) return
       this.dialogVisible = false
+    },
+    /** 匹配系统默认：按当前表单的 url+模型名+协议查注册表，把映射值一键回填到高级参数。 */
+    async matchSystemDefault() {
+      if (!this.form.modelname) {
+        this.toast('请先填写模型名称，再匹配系统默认', true)
+        return
+      }
+      this.matching = true
+      try {
+        const capability = await lookupCapability({
+          url: this.form.url || null,
+          modelname: this.form.modelname,
+          provider: this.form.provider
+        })
+        this.form.modelParam.maxInputKTokens = capability.maxInputKTokens || null
+        this.form.modelParam.maxOutputKTokens = capability.maxOutputKTokens || null
+        this.form.supportsImageMode = capability.supportsImage ? 'yes' : 'no'
+        // 回填后展开折叠区，让用户立即看到填充结果
+        this.advancedOpen = true
+        const matched = Boolean(capability.matched)
+        const source =
+          capability.matchType === 'exact'
+            ? '精确匹配注册表'
+            : capability.matchType === 'name'
+              ? '按模型名匹配注册表'
+              : '未命中注册表，按默认规格'
+        this.toast(
+          matched
+            ? `已回填：${source}（${capability.maxInputKTokens}K/${capability.maxOutputKTokens}K·${capability.supportsImage ? '图片' : '仅文本'}）`
+            : `已回填：${source}（128K/64K），可自行调整`
+        )
+      } catch (e) {
+        this.toast('匹配系统默认失败：' + e.message, true)
+      } finally {
+        this.matching = false
+      }
     },
     async submitForm() {
       if (!this.form.name || !this.form.url || !this.form.modelname) {
@@ -402,6 +559,15 @@ export default {
           url: this.form.url || null
         }
         if (this.form.apiKey) payload.apiKey = this.form.apiKey
+        // 模型参数：归一后全空提交 null（后端按注册表推断），否则提交规范 JSON 字符串
+        const supportsImage =
+          this.form.supportsImageMode === 'yes'
+            ? true
+            : this.form.supportsImageMode === 'no'
+              ? false
+              : undefined
+        const modelParam = normalizeModelParam(this.form.modelParam, supportsImage)
+        payload.modelParam = modelParam ? JSON.stringify(modelParam) : null
         await upsertModel(payload)
         const wasCopy = Boolean(this.copyFromName)
         this.dialogVisible = false
@@ -547,6 +713,17 @@ export default {
     createTypeLabel(createType) {
       return createType === 0 ? '系统内置' : '用户创建'
     },
+    /** 卡片图片能力标签：从 modelParam 解析三态（脏数据按自动处理）。 */
+    cardImageLabel(model) {
+      const parsed = parseModelParam(model && model.modelParam)
+      return '图片·' + formatImageSupport(parsed.supportsImage)
+    },
+    /** 卡片容量标签：显式配置显示具体值，未配置显示自动。 */
+    cardContextLabel(model) {
+      const parsed = parseModelParam(model && model.modelParam)
+      const label = formatKTokens(parsed.maxInputKTokens)
+      return label === '自动' ? '上下文·自动' : '上下文·' + label
+    },
     formatTime(value) {
       if (!value) return '—'
       const date = new Date(value)
@@ -568,6 +745,92 @@ export default {
   background: #f2f7ff;
   border: 1px solid #e2ecfd;
   color: #3b6fb6;
+}
+
+/* 高级参数折叠区：标题行左侧说明、右侧参数摘要，风格对齐 af-form-tip 的浅色系 */
+.af-advanced {
+  margin: 4px 0 8px;
+
+  &__toggle {
+    /* 紧凑胶囊：宽度只包住内容，不占满整行 */
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px dashed #c9d8ec;
+    border-radius: 16px;
+    background: #fafcff;
+    color: #3b6fb6;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+    outline: none;
+
+    &:hover {
+      background: #f2f7ff;
+    }
+  }
+
+  &__summary {
+    color: #8ba3c2;
+    font-size: 12px;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__arrow {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+    transition: transform 0.2s;
+
+    &.is-open {
+      transform: rotate(180deg);
+    }
+  }
+
+  /* 展开后内容与标题行保持间距，贴齐其他表单项节奏 */
+  &__body {
+    margin-top: 12px;
+  }
+
+  /* 标题行容器：折叠胶囊在左、匹配按钮在右 */
+  &__bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* 匹配系统默认：实底小按钮，与折叠胶囊形成主次 */
+  &__match {
+    margin-left: auto;
+    padding: 5px 12px;
+    border: none;
+    border-radius: 16px;
+    background: #3b6fb6;
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s;
+    outline: none;
+
+    &:hover:not(:disabled) {
+      background: #2f5a99;
+    }
+
+    &:disabled {
+      background: #b9cbde;
+      cursor: not-allowed;
+    }
+  }
+}
+
+/* 双列容量参数下方的合并提示：负 margin 收进表单行距，避免多占一行视觉空隙 */
+.af-param-tip {
+  margin: -8px 0 16px;
 }
 
 .af-dialog-footer {

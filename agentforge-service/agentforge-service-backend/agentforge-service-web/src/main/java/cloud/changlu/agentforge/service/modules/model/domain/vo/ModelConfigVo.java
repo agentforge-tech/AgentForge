@@ -19,6 +19,13 @@ public class ModelConfigVo {
     private String modelname;
     private String url;
     private Boolean hasApiKey;
+
+    /**
+     * 模型参数 JSON
+     * 字符串（原样透传）：{"maxInputKTokens":200,"maxOutputKTokens":8,"supportsImage":true}，为空表示按注册表推断。
+     */
+    private String modelParam;
+
     private Integer createType;
     private Long createUserId;
     private Date createTime;
@@ -94,6 +101,14 @@ public class ModelConfigVo {
 
     public void setHasApiKey(Boolean hasApiKey) {
         this.hasApiKey = hasApiKey;
+    }
+
+    public String getModelParam() {
+        return modelParam;
+    }
+
+    public void setModelParam(String modelParam) {
+        this.modelParam = modelParam;
     }
 
     public Integer getCreateType() {

@@ -15,10 +15,14 @@ import cloud.changlu.agentforge.model.tool.spec.ToolSpecification;
 import cloud.changlu.agentforge.service.common.pager.PageResult;
 import cloud.changlu.agentforge.service.modules.model.dao.ModelConfigMapper;
 import cloud.changlu.agentforge.service.modules.model.domain.ModelConfigPojo;
+import cloud.changlu.agentforge.service.modules.model.domain.ModelParam;
+import cloud.changlu.agentforge.service.modules.model.domain.ModelParamSupport;
+import cloud.changlu.agentforge.service.modules.model.domain.req.ModelCapabilityLookupReq;
 import cloud.changlu.agentforge.service.modules.model.domain.req.ModelConfigQueryReq;
 import cloud.changlu.agentforge.service.modules.model.domain.req.ModelConfigTestReq;
 import cloud.changlu.agentforge.service.modules.model.domain.req.ModelConfigUpsertReq;
 import cloud.changlu.agentforge.service.modules.model.domain.transfer.ModelConfigTransfer;
+import cloud.changlu.agentforge.service.modules.model.domain.vo.ModelCapabilityLookupVo;
 import cloud.changlu.agentforge.service.modules.model.domain.vo.ModelCapabilityOptionVo;
 import cloud.changlu.agentforge.service.modules.model.domain.vo.ModelConfigDetailVo;
 import cloud.changlu.agentforge.service.modules.model.domain.vo.ModelConfigOptionVo;
@@ -69,6 +73,8 @@ public class ModelConfigServiceImpl implements IModelConfigService {
         }
         ModelConfigPojo pojo = ModelConfigTransfer.toPojo(req);
         validateEnums(pojo);
+        // 入口归一 model_param：非对象 JSON 抛错，脏值洗掉，空对象落 null
+        pojo.setModelParam(ModelParamSupport.normalize(pojo.getModelParam()));
         Date now = new Date();
         if (pojo.getId() == null) {
             if (pojo.getCreateType() == null) {
@@ -154,18 +160,73 @@ public class ModelConfigServiceImpl implements IModelConfigService {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public ModelCapabilityLookupVo capabilityLookup(ModelCapabilityLookupReq req) {
+        if (req == null || req.getModelname() == null || req.getModelname().trim().isEmpty()) {
+            throw new IllegalArgumentException("请先填写模型名称，再匹配系统默认能力");
+        }
+        String url = req.getUrl();
+        String modelName = req.getModelname().trim();
+        // 匹配级别：exact（url+模型名）> name（仅模型名）> default（兜底 128/64）
+        boolean exact = MODEL_CONFIG_REGISTRY.hasExactConfig(url, modelName);
+        boolean byName = !exact && MODEL_CONFIG_REGISTRY.hasModelNameConfig(modelName);
+        LlmModelConfig config = MODEL_CONFIG_REGISTRY.getConfig(url, modelName);
+        // 注册表未命中时图片能力按协议兜底：Anthropic 视为视觉模型，其余文本（与桌面端语义一致）
+        Boolean supportsImage =
+                exact || byName
+                        ? Boolean.valueOf(config.isSupportsImage())
+                        : Boolean.valueOf(providerCode(req) == LlmProviderEnum.ANTHROPIC.getCode());
+        String matchType = exact ? "exact" : byName ? "name" : "default";
+        return new ModelCapabilityLookupVo(
+                Boolean.valueOf(exact || byName),
+                matchType,
+                Integer.valueOf(config.getMaxInputKTokens()),
+                Integer.valueOf(config.getMaxOutputKTokens()),
+                supportsImage);
+    }
+
+    /** provider 空值容错：未选协议时按 0 处理（非 Anthropic，文本兜底）。 */
+    private static int providerCode(ModelCapabilityLookupReq req) {
+        Integer provider = req.getProvider();
+        return provider == null ? 0 : provider.intValue();
+    }
+
     private ModelSelectionOptionVo toSelectionOption(ModelConfigPojo pojo) {
+        // 优先级：模型配置页显式声明的 model_param > 框架注册表映射 > 兜底
+        // 用户在模型配置里保存过基础参数，Agent 选模型时就应默认带这套值
+        ModelParam userParam = ModelParamSupport.parse(pojo.getModelParam());
         LlmModelConfig capability =
                 MODEL_CONFIG_REGISTRY.getConfig(pojo.getUrl(), pojo.getModelname());
+        Integer maxInputKTokens =
+                userParam != null && userParam.getMaxInputKTokens() != null
+                        ? userParam.getMaxInputKTokens()
+                        : Integer.valueOf(capability.getMaxInputKTokens());
+        Integer maxOutputKTokens =
+                userParam != null && userParam.getMaxOutputKTokens() != null
+                        ? userParam.getMaxOutputKTokens()
+                        : Integer.valueOf(capability.getMaxOutputKTokens());
+        Boolean supportsImage =
+                userParam != null && userParam.getSupportsImage() != null
+                        ? userParam.getSupportsImage()
+                        : imageFallback(pojo, capability);
         ModelSelectionOptionVo option = new ModelSelectionOptionVo();
         option.setId(pojo.getId());
         option.setName(pojo.getName());
         option.setModelName(pojo.getModelname());
         option.setModelType(pojo.getModelType());
         option.setModelConfig(
-                new ModelCapabilityOptionVo(
-                        capability.getMaxInputKTokens(), capability.getMaxOutputKTokens()));
+                new ModelCapabilityOptionVo(maxInputKTokens, maxOutputKTokens, supportsImage));
         return option;
+    }
+
+    /** 图片能力回退：注册表命中取注册表值，未命中按协议兜底（Anthropic 视为视觉模型）。 */
+    private static Boolean imageFallback(ModelConfigPojo pojo, LlmModelConfig capability) {
+        if (MODEL_CONFIG_REGISTRY.hasExactConfig(pojo.getUrl(), pojo.getModelname())
+                || MODEL_CONFIG_REGISTRY.hasModelNameConfig(pojo.getModelname())) {
+            return Boolean.valueOf(capability.isSupportsImage());
+        }
+        Integer provider = pojo.getProvider();
+        return Boolean.valueOf(provider != null && provider == LlmProviderEnum.ANTHROPIC.getCode());
     }
 
     @Override
@@ -177,7 +238,7 @@ public class ModelConfigServiceImpl implements IModelConfigService {
         vo.setTestType(testType);
         try {
             if (LlmModelTypeEnum.CHAT.getCode() != testType) {
-                return failure(vo, "暂不支持的测试类型: " + testType + "，当前仅支持 llm");
+                return failure(vo, "暂不支持的测试类型: " + testType + "，当前仅支持 chat");
             }
             ChatModel chatModel =
                     LlmFactory.buildChatModel(ModelConfigTransfer.toBasicConfig(pojo));

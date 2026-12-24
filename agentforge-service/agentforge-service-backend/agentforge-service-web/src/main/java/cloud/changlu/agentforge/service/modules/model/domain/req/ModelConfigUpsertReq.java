@@ -15,6 +15,12 @@ public class ModelConfigUpsertReq {
     private String modelname;
     private String url;
     private String apiKey;
+
+    /**
+     * 模型参数 JSON 字符串：{"maxInputKTokens":200,"maxOutputKTokens":8,"supportsImage":true}，为空表示按注册表推断。
+     */
+    private String modelParam;
+
     private Integer createType;
     private Long createUserId;
 
@@ -72,6 +78,14 @@ public class ModelConfigUpsertReq {
 
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
+    }
+
+    public String getModelParam() {
+        return modelParam;
+    }
+
+    public void setModelParam(String modelParam) {
+        this.modelParam = modelParam;
     }
 
     public Integer getCreateType() {

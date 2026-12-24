@@ -759,6 +759,7 @@ export default {
     applySelectedModelDefaults(overwrite = true) {
       const model = this.models.find((item) => Number(item.id) === Number(this.form.modelId))
       if (!model || !model.modelConfig) return
+      // 优先取模型配置页保存的 model_param（后端 modelConfig 已按 model_param > 注册表 > 兜底 求值）
       if (overwrite || this.form.maxInputToken == null) this.form.maxInputToken = model.modelConfig.maxInputKTokens
       if (overwrite || this.form.maxOutputToken == null) this.form.maxOutputToken = model.modelConfig.maxOutputKTokens
     },

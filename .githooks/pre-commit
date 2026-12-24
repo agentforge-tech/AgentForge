@@ -1,11 +1,37 @@
 #!/bin/sh
 
+# Spotless 提交前格式检查。
+#
+# mvn 探测顺序：PATH → 本机独立安装（/Users/edy/softwares/maven3）→ IDEA 内置 Maven。
+# IDE 提交（图形界面）不继承 shell 的 PATH，裸写 mvn 会 command not found，
+# 因此这里显式补 PATH 与 JAVA_HOME，保证任意入口提交都能跑格式检查。
+for MVN_HOME in "/Users/edy/softwares/maven3" "/Applications/IntelliJ IDEA.app/Contents/plugins/maven/lib/maven3"; do
+    if [ -x "$MVN_HOME/bin/mvn" ]; then
+        PATH="$MVN_HOME/bin:$PATH"
+        break
+    fi
+done
+
+# JDK：Spotless 3.x / google-java-format 1.35 要求 JVM 21+（根 pom 的 format-check profile 按 [21,) 激活），
+# 用 JDK 17 会因插件不加载报 "No plugin found for prefix 'spotless'"，故优先 JDK 21。
+if [ -x "/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home/bin/java" ]; then
+    JAVA_HOME="/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home"
+elif [ -x "/Library/Java/JavaVirtualMachines/jdk-17.jdk/Contents/Home/bin/java" ]; then
+    JAVA_HOME="/Library/Java/JavaVirtualMachines/jdk-17.jdk/Contents/Home"
+fi
+export JAVA_HOME
+
+command -v mvn >/dev/null 2>&1 || {
+    echo >&2 "skip: mvn not found (Spotless check unavailable)"
+    exit 0
+}
+
 echo "Running Spotless formatting check..."
 
-if ! mvn spotless:check; then
+if ! mvn -q spotless:check; then
     echo >&2
     echo "Code formatting check failed; applying Spotless formatting..." >&2
-    if ! mvn spotless:apply; then
+    if ! mvn -q spotless:apply; then
         echo "Automatic formatting failed. Run 'mvn spotless:apply' for details." >&2
         exit 1
     fi

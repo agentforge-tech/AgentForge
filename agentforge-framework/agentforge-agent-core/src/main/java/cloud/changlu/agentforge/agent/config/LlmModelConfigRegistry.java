@@ -48,6 +48,7 @@ public final class LlmModelConfigRegistry {
                 image("deepseek-flash", 1024, 384),
                 image("deepseek-v4.1-flash", 1024, 384),
                 image("deepseek-v4.1-flash-1017", 1024, 384),
+                image("deepseek-v4.1-flash-1214", 1024, 384),
                 image("deepseek-v4-flash", 1024, 384),
                 text("deepseek-v4-pro", 1024, 384));
         registerProvider(

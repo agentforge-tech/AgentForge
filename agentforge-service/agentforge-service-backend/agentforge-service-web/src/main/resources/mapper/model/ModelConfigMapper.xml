@@ -12,6 +12,7 @@
         <result property="modelname" column="modelname"/>
         <result property="url" column="url"/>
         <result property="apiKey" column="api_key"/>
+        <result property="modelParam" column="model_param"/>
         <result property="createType" column="create_type"/>
         <result property="createUserId" column="create_user_id"/>
         <result property="isDeleted" column="is_deleted"/>
@@ -20,7 +21,7 @@
     </resultMap>
 
     <sql id="selectModelConfigVo">
-        select id, name, provider, model_type, modelname, url, api_key,
+        select id, name, provider, model_type, modelname, url, api_key, model_param,
                create_type, create_user_id, is_deleted, create_time, modify_time
         from ai_model_config
     </sql>
@@ -91,6 +92,7 @@
             <if test="modelname != null and modelname != ''">modelname,</if>
             <if test="url != null">url,</if>
             <if test="apiKey != null">api_key,</if>
+            <if test="modelParam != null">model_param,</if>
             <if test="createType != null">create_type,</if>
             <if test="createUserId != null">create_user_id,</if>
             <if test="isDeleted != null">is_deleted,</if>
@@ -104,6 +106,7 @@
             <if test="modelname != null and modelname != ''">#{modelname},</if>
             <if test="url != null">#{url},</if>
             <if test="apiKey != null">#{apiKey},</if>
+            <if test="modelParam != null">#{modelParam},</if>
             <if test="createType != null">#{createType},</if>
             <if test="createUserId != null">#{createUserId},</if>
             <if test="isDeleted != null">#{isDeleted},</if>
@@ -122,6 +125,8 @@
             <if test="modelname != null and modelname != ''">modelname = #{modelname},</if>
             <if test="url != null">url = #{url},</if>
             <if test="apiKey != null">api_key = #{apiKey},</if>
+            <!-- model_param 允许被清空（用户删除全部自定义参数），故不套 if 判空 -->
+            model_param = #{modelParam},
             <if test="createType != null">create_type = #{createType},</if>
             <if test="createUserId != null">create_user_id = #{createUserId},</if>
             <if test="isDeleted != null">is_deleted = #{isDeleted},</if>

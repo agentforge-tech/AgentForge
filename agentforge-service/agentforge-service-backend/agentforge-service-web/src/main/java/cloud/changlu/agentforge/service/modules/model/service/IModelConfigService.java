@@ -1,9 +1,11 @@
 package cloud.changlu.agentforge.service.modules.model.service;
 
 import cloud.changlu.agentforge.service.common.pager.PageResult;
+import cloud.changlu.agentforge.service.modules.model.domain.req.ModelCapabilityLookupReq;
 import cloud.changlu.agentforge.service.modules.model.domain.req.ModelConfigQueryReq;
 import cloud.changlu.agentforge.service.modules.model.domain.req.ModelConfigTestReq;
 import cloud.changlu.agentforge.service.modules.model.domain.req.ModelConfigUpsertReq;
+import cloud.changlu.agentforge.service.modules.model.domain.vo.ModelCapabilityLookupVo;
 import cloud.changlu.agentforge.service.modules.model.domain.vo.ModelConfigDetailVo;
 import cloud.changlu.agentforge.service.modules.model.domain.vo.ModelConfigOptionsVo;
 import cloud.changlu.agentforge.service.modules.model.domain.vo.ModelConfigTestVo;
@@ -46,4 +48,7 @@ public interface IModelConfigService {
 
     /** 获取业务表单使用的模型下拉选项及模型能力默认值。 */
     List<ModelSelectionOptionVo> modelOptions(Integer modelType);
+
+    /** 按连接信息（url + 模型名 + 协议）查询框架注册表推断的默认能力。 */
+    ModelCapabilityLookupVo capabilityLookup(ModelCapabilityLookupReq req);
 }

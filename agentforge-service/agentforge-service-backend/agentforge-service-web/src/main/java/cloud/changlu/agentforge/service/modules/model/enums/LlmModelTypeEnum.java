@@ -7,7 +7,7 @@ package cloud.changlu.agentforge.service.modules.model.enums;
  * @since 2026-10-14
  */
 public enum LlmModelTypeEnum {
-    CHAT(0, "chat", "llm"),
+    CHAT(0, "chat", "chat"),
     EMBEDDING(1, "embedding", "embedding");
 
     private final int code;

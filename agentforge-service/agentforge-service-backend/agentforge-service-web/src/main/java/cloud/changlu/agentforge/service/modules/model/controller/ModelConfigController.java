@@ -1,9 +1,11 @@
 package cloud.changlu.agentforge.service.modules.model.controller;
 
 import cloud.changlu.agentforge.service.common.pager.PageResult;
+import cloud.changlu.agentforge.service.modules.model.domain.req.ModelCapabilityLookupReq;
 import cloud.changlu.agentforge.service.modules.model.domain.req.ModelConfigQueryReq;
 import cloud.changlu.agentforge.service.modules.model.domain.req.ModelConfigTestReq;
 import cloud.changlu.agentforge.service.modules.model.domain.req.ModelConfigUpsertReq;
+import cloud.changlu.agentforge.service.modules.model.domain.vo.ModelCapabilityLookupVo;
 import cloud.changlu.agentforge.service.modules.model.domain.vo.ModelConfigDetailVo;
 import cloud.changlu.agentforge.service.modules.model.domain.vo.ModelConfigOptionsVo;
 import cloud.changlu.agentforge.service.modules.model.domain.vo.ModelConfigTestVo;
@@ -54,6 +56,12 @@ public class ModelConfigController {
     public List<ModelSelectionOptionVo> modelOptions(
             @RequestParam(value = "modelType", required = false) Integer modelType) {
         return modelConfigService.modelOptions(modelType);
+    }
+
+    /** 按表单当前连接信息（url + 模型名 + 协议）查询注册表推断的默认能力。 */
+    @PostMapping("/options/capability")
+    public ModelCapabilityLookupVo capabilityLookup(@RequestBody ModelCapabilityLookupReq req) {
+        return modelConfigService.capabilityLookup(req);
     }
 
     @GetMapping("/list")

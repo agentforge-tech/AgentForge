@@ -30,3 +30,8 @@ export function testConnectivity(payload) {
 export function testFunctionCall(payload) {
   return request(BASE + '/testFunctionCall', { method: 'POST', body: JSON.stringify(payload) })
 }
+
+// 按表单当前连接信息（url + 模型名 + 协议）查询注册表推断的默认能力
+export function lookupCapability(payload) {
+  return request(BASE + '/options/capability', { method: 'POST', body: JSON.stringify(payload) })
+}

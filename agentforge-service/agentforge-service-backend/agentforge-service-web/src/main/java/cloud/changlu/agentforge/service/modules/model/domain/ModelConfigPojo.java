@@ -17,6 +17,15 @@ public class ModelConfigPojo {
     private String modelname;
     private String url;
     private String apiKey;
+
+    /**
+     * 模型参数 JSON 字符串，与 {@link ModelParam} 类结构对齐。
+     *
+     * <p>形如 {"maxInputKTokens":200,"maxOutputKTokens":8,"supportsImage":true}；
+     * 为空表示按框架模型注册表推断。接口层原样透传，由消费端解析。
+     */
+    private String modelParam;
+
     private Integer createType;
     private Long createUserId;
     private Integer isDeleted;
@@ -77,6 +86,14 @@ public class ModelConfigPojo {
 
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
+    }
+
+    public String getModelParam() {
+        return modelParam;
+    }
+
+    public void setModelParam(String modelParam) {
+        this.modelParam = modelParam;
     }
 
     public Integer getCreateType() {
