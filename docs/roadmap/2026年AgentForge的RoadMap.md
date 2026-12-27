@@ -191,6 +191,13 @@ AgentForge
 
 
 
+### 本地插件工具（内置插件工具 & 插件市场）
+
+- [x] 核心Agent插件之本地插件（内置插件工具）& 插件市场设计：[AgentForge Service 本地插件（内置插件工具）设计方案](../dev/backend/AgentForge核心模块设计原理文章系列/agentforge-service核心业务模块/后端/我的资源/本地插件/AgentForge%20Service%20本地插件（内置插件工具）设计方案.md)
+  - 实现：`ai_plugin_local_category`（分类）/ `ai_plugin_local`（内置 SQL 种子预置的插件定义 + 工具组）/ `ai_plugin_local_install`（用户安装实例，`plugin_config` 统一管理输入参数）三张表，定义与安装分离、同一定义支持多实例；`modules/plugins/local` 的 `LocalPluginController` / `LocalPluginServiceImpl` 提供插件市场列表、安装 / 卸载 / 配置 / 启停接口；`LocalPluginProvider` SPI + `LocalPluginInstanceFactory` 按 `impl` 实例化并注入配置（含实例缓存与白名单校验）；`LocalAgentToolLoader` + `PluginConfig.localPlugins` 接入 `ReActAgentFactory`，经 `LocalToolFactory.buildLocalToolsWithThought` 汇入 `ToolService`（与 HTTP / MCP 插件同链路），工具管控收敛到 Agent 绑定层 `toolNames`（为空 = 全集） → `...modules.plugins.local`、`...service.plugins.openreach` / `...service.plugins.localtime`
+
+
+
 ## Agent核心设计实现
 
 ### Agent构建

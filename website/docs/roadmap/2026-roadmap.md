@@ -143,6 +143,11 @@ AgentForge
 
 - [x] 核心 Agent 插件之 MCP 插件设计：<a href="https://github.com/agentforge-tech/AgentForge/blob/master/docs/dev/backend/AgentForge%E6%A0%B8%E5%BF%83%E6%A8%A1%E5%9D%97%E8%AE%BE%E8%AE%A1%E5%8E%9F%E7%90%86%E6%96%87%E7%AB%A0%E7%B3%BB%E5%88%97/agentforge-service%E6%A0%B8%E5%BF%83%E4%B8%9A%E5%8A%A1%E6%A8%A1%E5%9D%97/%E5%90%8E%E7%AB%AF/%E6%88%91%E7%9A%84%E8%B5%84%E6%BA%90/MCP%E6%8F%92%E4%BB%B6/AgentForge%20MCP%20%E6%96%B9%E6%A1%88%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md" target="_blank" rel="noopener noreferrer">AgentForge MCP 方案设计与实现说明</a>
 
+#### 本地插件工具（内置插件工具 & 插件市场）
+
+- [x] 核心 Agent 插件之本地插件（内置插件工具）& 插件市场设计：<a href="https://github.com/agentforge-tech/AgentForge/blob/master/docs/dev/backend/AgentForge%E6%A0%B8%E5%BF%83%E6%A8%A1%E5%9D%97%E8%AE%BE%E8%AE%A1%E5%8E%9F%E7%90%86%E6%96%87%E7%AB%A0%E7%B3%BB%E5%88%97/agentforge-service%E6%A0%B8%E5%BF%83%E4%B8%9A%E5%8A%A1%E6%A8%A1%E5%9D%97/%E5%90%8E%E7%AB%AF/%E6%88%91%E7%9A%84%E8%B5%84%E6%BA%90/%E6%9C%AC%E5%9C%B0%E6%8F%92%E4%BB%B6/AgentForge%20Service%20%E6%9C%AC%E5%9C%B0%E6%8F%92%E4%BB%B6%EF%BC%88%E5%86%85%E7%BD%AE%E6%8F%92%E4%BB%B6%E5%B7%A5%E5%85%B7%EF%BC%89%E8%AE%BE%E8%AE%A1%E6%96%B9%E6%A1%88.md" target="_blank" rel="noopener noreferrer">AgentForge Service 本地插件（内置插件工具）设计方案</a>
+  - 实现：`ai_plugin_local_category` / `ai_plugin_local`（内置 SQL 种子预置的插件定义 + 工具组）/ `ai_plugin_local_install`（用户安装实例，`plugin_config` 统一管理输入参数）三张表，定义与安装分离、同一定义支持多实例；`modules/plugins/local` 提供插件市场列表、安装 / 卸载 / 配置 / 启停接口；`LocalPluginProvider` SPI + `LocalPluginInstanceFactory` 按 `impl` 实例化并注入配置；`LocalAgentToolLoader` + `PluginConfig.localPlugins` 接入 `ReActAgentFactory`，经 `LocalToolFactory` 汇入 `ToolService`（与 HTTP / MCP 插件同链路），工具管控收敛到 Agent 绑定层 `toolNames`
+
 ### Agent 核心设计实现
 
 #### Agent 构建
