@@ -27,6 +27,12 @@
       <path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.1 1.1" />
       <path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.1-1.1" />
     </template>
+    <template v-else-if="name === 'local'">
+      <rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.5" />
+      <rect x="13" y="3.5" width="7.5" height="7.5" rx="1.5" />
+      <rect x="3.5" y="13" width="7.5" height="7.5" rx="1.5" />
+      <path d="M16.75 13.5v6.5M13.5 16.75h6.5" />
+    </template>
     <template v-else-if="name === 'cockpit'">
       <circle cx="12" cy="12" r="8.5" />
       <circle cx="12" cy="12" r="4.5" stroke-dasharray="2 2" />

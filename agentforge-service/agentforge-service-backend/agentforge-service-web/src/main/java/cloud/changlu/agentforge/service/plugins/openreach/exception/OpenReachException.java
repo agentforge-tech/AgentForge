@@ -1,4 +1,4 @@
-package cloud.changlu.agentforge.service.plugins.openreach;
+package cloud.changlu.agentforge.service.plugins.openreach.exception;
 
 /**
  * @description OpenReach 调用失败异常

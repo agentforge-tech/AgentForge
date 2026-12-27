@@ -131,7 +131,7 @@
             <el-option
               v-for="model in models"
               :key="model.id"
-              :label="model.name + '（' + model.modelname + '）'"
+              :label="model.name + '（' + (model.modelName || model.modelname || '') + '）'"
               :value="model.id"
             />
           </el-select>
@@ -217,8 +217,9 @@ export default {
     },
     async loadModels() {
       try {
+        // /options/models 返回裸数组（无 PageResult 包装），不能用 result.data 解包
         const result = await fetchChatModels()
-        this.models = result.data || []
+        this.models = Array.isArray(result) ? result : result.data || []
       } catch (e) {
         this.toast('加载模型列表失败：' + e.message, true)
       }

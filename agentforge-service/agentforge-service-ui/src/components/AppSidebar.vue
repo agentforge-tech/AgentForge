@@ -39,6 +39,10 @@
               <AppNavIcon name="http" />
               <span slot="title">HTTP 插件</span>
             </el-menu-item>
+            <el-menu-item index="/local-plugins">
+              <AppNavIcon name="local" />
+              <span slot="title">本地插件</span>
+            </el-menu-item>
           </el-submenu>
         </el-submenu>
 
@@ -88,6 +92,7 @@ export default {
       if (path.startsWith('/agents')) return '/agents'
       if (path === '/mcp') return '/mcp'
       if (path === '/http-plugins') return '/http-plugins'
+      if (path === '/local-plugins') return '/local-plugins'
       if (path === '/agent-trace' || path.startsWith('/agent-trace/')) return path
       if (path.startsWith('/schedule/')) return path
       return '/'

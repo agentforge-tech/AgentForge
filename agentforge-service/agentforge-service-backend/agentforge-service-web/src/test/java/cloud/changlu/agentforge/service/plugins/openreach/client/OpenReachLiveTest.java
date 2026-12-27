@@ -1,4 +1,4 @@
-package cloud.changlu.agentforge.service.plugins.openreach;
+package cloud.changlu.agentforge.service.plugins.openreach.client;
 
 import cloud.changlu.agentforge.model.internal.json.Json;
 

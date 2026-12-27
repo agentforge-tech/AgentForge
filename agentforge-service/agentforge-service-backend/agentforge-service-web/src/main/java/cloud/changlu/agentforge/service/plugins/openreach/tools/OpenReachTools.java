@@ -1,7 +1,8 @@
-package cloud.changlu.agentforge.service.plugins.openreach;
+package cloud.changlu.agentforge.service.plugins.openreach.tools;
 
 import cloud.changlu.agentforge.model.tool.P;
 import cloud.changlu.agentforge.model.tool.Tool;
+import cloud.changlu.agentforge.service.plugins.openreach.client.OpenReachClient;
 
 import java.util.Map;
 

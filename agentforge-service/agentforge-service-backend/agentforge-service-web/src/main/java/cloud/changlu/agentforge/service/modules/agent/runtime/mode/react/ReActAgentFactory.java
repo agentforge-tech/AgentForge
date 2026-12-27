@@ -36,9 +36,9 @@ import cloud.changlu.agentforge.service.modules.model.domain.ModelConfigPojo;
 import cloud.changlu.agentforge.service.modules.model.domain.transfer.ModelConfigTransfer;
 import cloud.changlu.agentforge.service.modules.model.enums.LlmProviderEnum;
 import cloud.changlu.agentforge.service.modules.plugins.http.component.agent.HttpAgentToolLoader;
+import cloud.changlu.agentforge.service.modules.plugins.local.component.agent.LocalAgentToolLoader;
 import cloud.changlu.agentforge.service.modules.plugins.mcp.component.agent.McpAgentToolLoader;
 import cloud.changlu.agentforge.service.modules.trace.middleware.AgentForgeTraceMiddleware;
-import cloud.changlu.agentforge.service.plugins.openreach.OpenReachTools;
 
 import org.springframework.stereotype.Component;
 
@@ -55,7 +55,6 @@ public class ReActAgentFactory {
             LlmModelConfigRegistry.registry();
 
     private final ModelConfigMapper modelConfigMapper;
-    private final OpenReachTools openReachTools;
     private final UserMessageAppendMiddleware userMessageAppendMiddleware;
     private final SessionLifecycleMiddleware sessionLifecycleMiddleware;
     private final ServiceStreamingMiddleware streamingMiddleware;
@@ -63,13 +62,13 @@ public class ReActAgentFactory {
     private final ChatMemoryProviderFactory chatMemoryProviderFactory;
     private final McpAgentToolLoader mcpAgentToolLoader;
     private final HttpAgentToolLoader httpAgentToolLoader;
+    private final LocalAgentToolLoader localAgentToolLoader;
     private final TodoPlanTool todoPlanTool;
     private final ServiceTodoPlanMiddleware todoPlanMiddleware;
     private final AgentInterruptStore agentInterruptStore;
 
     public ReActAgentFactory(
             ModelConfigMapper modelConfigMapper,
-            OpenReachTools openReachTools,
             UserMessageAppendMiddleware userMessageAppendMiddleware,
             SessionLifecycleMiddleware sessionLifecycleMiddleware,
             ServiceStreamingMiddleware streamingMiddleware,
@@ -77,11 +76,11 @@ public class ReActAgentFactory {
             ChatMemoryProviderFactory chatMemoryProviderFactory,
             McpAgentToolLoader mcpAgentToolLoader,
             HttpAgentToolLoader httpAgentToolLoader,
+            LocalAgentToolLoader localAgentToolLoader,
             TodoPlanTool todoPlanTool,
             ServiceTodoPlanMiddleware todoPlanMiddleware,
             AgentInterruptStore agentInterruptStore) {
         this.modelConfigMapper = modelConfigMapper;
-        this.openReachTools = openReachTools;
         this.userMessageAppendMiddleware = userMessageAppendMiddleware;
         this.sessionLifecycleMiddleware = sessionLifecycleMiddleware;
         this.streamingMiddleware = streamingMiddleware;
@@ -89,6 +88,7 @@ public class ReActAgentFactory {
         this.chatMemoryProviderFactory = chatMemoryProviderFactory;
         this.mcpAgentToolLoader = mcpAgentToolLoader;
         this.httpAgentToolLoader = httpAgentToolLoader;
+        this.localAgentToolLoader = localAgentToolLoader;
         this.todoPlanTool = todoPlanTool;
         this.todoPlanMiddleware = todoPlanMiddleware;
         this.agentInterruptStore = agentInterruptStore;
@@ -221,16 +221,19 @@ public class ReActAgentFactory {
                 LocalToolFactory.buildLocalToolsWithThought(
                         Collections.<Object>singletonList(ReadResourceTool.builder().build()),
                         true));
-        // 本地内置插件工具
-        //        toolService.tools(
-        //                LocalToolFactory.buildLocalToolsWithThought(
-        //                        Collections.<Object>singletonList(openReachTools), true));
         if (todoEnabled) {
             toolService.tools(
                     LocalToolFactory.buildLocalToolsWithThought(
                             Collections.<Object>singletonList(todoPlanTool), true));
         }
         PluginConfig pluginConfig = standardAgentConfig.getPluginConfig();
+        // 本地内置插件工具（插件化，替代原 openReachTools 硬编码）
+        Map<ToolSpecification, ToolExecutor> localTools =
+                localAgentToolLoader.loadWithThought(
+                        pluginConfig == null ? null : pluginConfig.getLocalPlugins(), true);
+        if (!localTools.isEmpty()) {
+            toolService.tools(localTools);
+        }
         // HTTP 插件工具加载
         Map<ToolSpecification, ToolExecutor> httpTools =
                 httpAgentToolLoader.loadWithThought(

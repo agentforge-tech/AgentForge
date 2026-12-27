@@ -86,16 +86,17 @@ public class McpAgentToolLoader {
                 continue;
             }
             Set<Long> serverIds = normalizeServerIds(config.getServerIds());
-            if (serverIds.isEmpty()) {
-                continue;
-            }
             McpPluginPojo plugin = pluginMapper.selectById(config.getPluginId());
             if (!isPluginAvailable(plugin)) {
                 LOGGER.warn(
                         "[MCP-Agent] skip unavailable plugin | pluginId={}", config.getPluginId());
                 continue;
             }
-            List<McpPluginServerPojo> servers = loadServers(config.getPluginId(), serverIds);
+            // serverIds 为空 = 该插件下全部启用 Server（与本地插件 toolNames 为空 = 全集语义一致）
+            List<McpPluginServerPojo> servers =
+                    serverIds.isEmpty()
+                            ? loadAllServers(config.getPluginId())
+                            : loadServers(config.getPluginId(), serverIds);
             for (McpPluginServerPojo server : servers) {
                 loadServer(tools, plugin, server, withThought);
             }
@@ -147,6 +148,25 @@ public class McpAgentToolLoader {
                 client.close();
             }
         }
+    }
+
+    /** 加载该插件下全部启用的 Server（serverIds 为空 = 全集）。 */
+    private List<McpPluginServerPojo> loadAllServers(Long pluginId) {
+        List<McpPluginServerPojo> servers = serverMapper.selectByPluginId(pluginId, true);
+        if (servers == null || servers.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<McpPluginServerPojo> result = new ArrayList<McpPluginServerPojo>(servers.size());
+        for (McpPluginServerPojo server : servers) {
+            if (server.getStatus() == null || server.getStatus() != STATUS_ENABLED) {
+                continue;
+            }
+            if (server.getIsDeleted() != null && server.getIsDeleted() != NOT_DELETED) {
+                continue;
+            }
+            result.add(server);
+        }
+        return result;
     }
 
     private List<McpPluginServerPojo> loadServers(Long pluginId, Set<Long> serverIds) {

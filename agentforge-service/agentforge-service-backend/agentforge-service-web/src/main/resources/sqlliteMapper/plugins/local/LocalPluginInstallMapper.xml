@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cloud.changlu.agentforge.service.modules.plugins.local.dao.LocalPluginInstallMapper">
+
+    <resultMap id="LocalPluginInstallResult"
+               type="cloud.changlu.agentforge.service.modules.plugins.local.domain.pojo.LocalPluginInstallPojo">
+        <id property="id" column="id"/>
+        <result property="pluginId" column="plugin_id"/>
+        <result property="instanceName" column="instance_name"/>
+        <result property="createUserId" column="create_user_id"/>
+        <result property="pluginConfig" column="plugin_config"/>
+        <result property="status" column="status"/>
+        <result property="isDeleted" column="is_deleted"/>
+        <result property="createTime" column="create_time"/>
+        <result property="modifyTime" column="modify_time"/>
+    </resultMap>
+
+    <sql id="selectLocalPluginInstallVo">
+        select id, plugin_id, instance_name, create_user_id, plugin_config, status,
+               is_deleted, create_time, modify_time
+        from ai_plugin_local_install
+    </sql>
+
+    <select id="selectById" resultMap="LocalPluginInstallResult">
+        <include refid="selectLocalPluginInstallVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectByUser" resultMap="LocalPluginInstallResult">
+        <include refid="selectLocalPluginInstallVo"/>
+        where is_deleted = 0 and create_user_id = #{createUserId}
+        order by create_time desc, id desc
+    </select>
+
+    <select id="selectByPluginIdAndUser" resultMap="LocalPluginInstallResult">
+        <include refid="selectLocalPluginInstallVo"/>
+        where is_deleted = 0 and plugin_id = #{pluginId} and create_user_id = #{createUserId}
+        order by id asc
+    </select>
+
+    <select id="countByInstanceName" resultType="long">
+        select count(1)
+        from ai_plugin_local_install
+        where is_deleted = 0
+          and create_user_id = #{createUserId}
+          and instance_name = #{instanceName}
+        <if test="pluginId != null">and plugin_id = #{pluginId}</if>
+        <if test="excludeId != null">and id != #{excludeId}</if>
+    </select>
+
+    <insert id="insert"
+            parameterType="cloud.changlu.agentforge.service.modules.plugins.local.domain.pojo.LocalPluginInstallPojo"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        insert into ai_plugin_local_install
+        (plugin_id, instance_name, create_user_id, plugin_config, status,
+         is_deleted, create_time, modify_time)
+        values
+        (#{pluginId}, #{instanceName}, #{createUserId}, #{pluginConfig}, #{status},
+         #{isDeleted}, #{createTime}, #{modifyTime})
+    </insert>
+
+    <update id="update"
+            parameterType="cloud.changlu.agentforge.service.modules.plugins.local.domain.pojo.LocalPluginInstallPojo">
+        update ai_plugin_local_install
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="instanceName != null and instanceName != ''">instance_name = #{instanceName},</if>
+            <if test="pluginConfig != null">plugin_config = #{pluginConfig},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="modifyTime != null">modify_time = #{modifyTime},</if>
+        </trim>
+        where id = #{id} and is_deleted = 0
+    </update>
+
+    <update id="updateStatus">
+        update ai_plugin_local_install
+        set status = #{status}, modify_time = current_timestamp
+        where id = #{id} and is_deleted = 0
+    </update>
+
+    <update id="deleteById">
+        update ai_plugin_local_install
+        set is_deleted = 1, modify_time = current_timestamp
+        where id = #{id} and is_deleted = 0
+    </update>
+
+</mapper>

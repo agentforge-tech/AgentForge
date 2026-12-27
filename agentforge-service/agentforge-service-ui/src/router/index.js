@@ -35,6 +35,12 @@ const routes = [
     meta: { title: 'HTTP 插件' }
   },
   {
+    path: '/local-plugins',
+    name: 'local-plugins',
+    component: () => import('../pages/plugins/LocalPluginPage.vue'),
+    meta: { title: '本地插件' }
+  },
+  {
     path: '/agent-trace',
     name: 'agent-trace',
     component: () => import('../pages/trace/AgentTracePage.vue'),

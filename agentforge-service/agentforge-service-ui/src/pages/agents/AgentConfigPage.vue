@@ -59,10 +59,18 @@
           size="small"
           type="primary"
           icon="el-icon-check"
-          :loading="saving"
+          :loading="savingAction === 'save'"
           :disabled="saving || publishing || loading"
-          @click="openSaveConfirm"
+          @click="quickSave"
         >保存</el-button>
+        <el-button
+          size="small"
+          type="danger"
+          icon="el-icon-finished"
+          :loading="savingAction === 'version'"
+          :disabled="saving || publishing || loading"
+          @click="openVersionRemarkDialog"
+        >保存并提交版本</el-button>
 
         <el-tooltip content="版本历史" placement="bottom-end">
           <el-button
@@ -118,7 +126,7 @@
                 <el-option
                   v-for="model in models"
                   :key="model.id"
-                  :label="model.name + '（' + model.modelName + '）'"
+                  :label="model.name + '（' + (model.modelName || model.modelname || '') + '）'"
                   :value="model.id"
                 />
               </el-select>
@@ -157,6 +165,34 @@
               <div class="af-form-tip">配置 Chat 模型的最大上下文和最大输出参数，留空则按默认适配</div>
             </el-form-item>
 
+            <el-form-item label="本地插件">
+              <div class="agent-mcp-toolbar">
+                <el-button size="mini" icon="el-icon-folder-add" @click="openLocalPicker">选择本地插件</el-button>
+                <span class="af-form-tip">已绑定 {{ form.localPlugins.length }} 个插件实例</span>
+              </div>
+              <div v-if="!form.localPlugins.length" class="agent-mcp-empty">未绑定本地插件。</div>
+              <el-collapse v-else class="agent-mcp-collapse">
+                <el-collapse-item v-for="item in form.localPlugins" :key="item.pluginId" :name="'local-' + item.pluginId">
+                  <template slot="title">
+                    <div class="agent-mcp-item__title">
+                      <span class="agent-mcp-icon agent-mcp-icon--compact"><LocalPluginIcon :code="localInstanceCode(item.pluginId)" :size="26" /></span>
+                      <b>{{ localInstanceName(item.pluginId) }}</b>
+                      <el-tag size="mini" effect="plain">{{ (item.toolNames || []).length ? item.toolNames.length + ' 个工具' : '全部工具' }}</el-tag>
+                      <el-button type="text" class="af-text-danger agent-mcp-item__remove" @click.stop="removeLocalPlugin(item.pluginId)">移除</el-button>
+                    </div>
+                  </template>
+                  <ul class="agent-mcp-servers">
+                    <li v-for="tool in boundLocalTools(item)" :key="tool.name" :title="tool.name">
+                      <span class="agent-mcp-servers__name">{{ tool.name }}</span>
+                      <code class="agent-mcp-servers__code">{{ tool.description }}</code>
+                      <el-button type="text" class="af-text-danger agent-mcp-servers__remove" title="移除该工具" @click.stop="removeLocalTool(item.pluginId, tool.name)"><i class="el-icon-close"></i></el-button>
+                    </li>
+                    <li v-if="!boundLocalTools(item).length" class="agent-mcp-servers__empty">该插件实例下暂无已开启的工具。</li>
+                  </ul>
+                </el-collapse-item>
+              </el-collapse>
+            </el-form-item>
+
             <el-form-item label="MCP 插件">
               <div class="agent-mcp-toolbar">
                 <el-button size="mini" icon="el-icon-folder-add" @click="openMcpPicker">选择 MCP 插件</el-button>
@@ -180,7 +216,6 @@
                   </template>
                   <ul class="agent-mcp-servers">
                     <li v-for="server in boundMcpServers(item)" :key="server.id">
-                      <i class="el-icon-connection"></i>
                       <span>{{ server.serverName }}</span>
                       <el-tag v-if="server.status !== 1" size="mini" type="info">已禁用</el-tag>
                     </li>
@@ -209,7 +244,7 @@
                     </div>
                   </template>
                   <ul class="agent-mcp-servers">
-                    <li v-for="method in boundHttpMethods(item)" :key="method.id" :title="method.toolName"><i class="el-icon-link"></i><span class="agent-mcp-servers__name">{{ method.displayName || method.methodName }}</span><code class="agent-mcp-servers__code">{{ method.toolName }}</code><el-button type="text" class="af-text-danger agent-mcp-servers__remove" title="移除该工具" @click.stop="removeHttpMethod(item.pluginId, method.id)"><i class="el-icon-close"></i></el-button></li>
+                    <li v-for="method in boundHttpMethods(item)" :key="method.id" :title="method.toolName"><span class="agent-mcp-servers__name">{{ method.displayName || method.methodName }}</span><code class="agent-mcp-servers__code">{{ method.toolName }}</code><el-button type="text" class="af-text-danger agent-mcp-servers__remove" title="移除该工具" @click.stop="removeHttpMethod(item.pluginId, method.id)"><i class="el-icon-close"></i></el-button></li>
                   </ul>
                 </el-collapse-item>
               </el-collapse>
@@ -374,6 +409,44 @@
       </div>
     </el-dialog>
 
+    <!-- ------------------------------ 本地插件选择 ------------------------------ -->
+    <el-dialog class="agent-mcp-picker-dialog" :visible.sync="localPickerVisible" title="选择本地插件" width="820px" :close-on-click-modal="false">
+      <div class="af-list-toolbar">
+        <el-input v-model.trim="localKeyword" class="af-list-toolbar__search" clearable prefix-icon="el-icon-search" placeholder="搜索实例名称 / 插件名称" @input="localPage = 1" />
+        <span class="af-list-toolbar__spacer"></span>
+        <span class="af-form-tip">已选 {{ localDraft.length }} 个实例 · {{ localSelectedToolCount }} 个工具</span>
+      </div>
+      <div v-loading="localLoading" class="agent-mcp-picker__body">
+        <el-empty v-if="!localLoading && !localInstances.length" description="暂无可用本地插件实例，请先在「本地插件」页面创建" />
+        <el-empty v-else-if="!localLoading && !localPagedInstances.length" description="未找到匹配的本地插件实例" />
+        <div v-else class="agent-mcp-picker">
+          <div v-for="inst in localPagedInstances" :key="inst.id" class="agent-mcp-picker__plugin" :class="{ 'agent-mcp-picker__plugin--selected': localInstanceChecked(inst.id) }">
+            <div class="agent-mcp-picker__head">
+              <el-checkbox :value="localInstanceAllChecked(inst)" :indeterminate="localInstanceIndeterminate(inst)" @change="toggleLocalInstance(inst.id, $event)" />
+              <span class="agent-mcp-icon"><LocalPluginIcon :code="inst.code" :size="36" /></span>
+              <div class="agent-mcp-picker__identity"><b>{{ inst.instanceName }}</b><span>{{ inst.name }} · {{ (inst.tools || []).length }} 个工具</span></div>
+              <button v-if="(inst.tools || []).length" type="button" class="agent-mcp-picker__expand" :aria-expanded="localInstanceExpanded(inst.id) ? 'true' : 'false'" @click="toggleLocalInstanceExpanded(inst.id)">
+                {{ localInstanceExpanded(inst.id) ? '收起工具' : '展开工具' }}
+                <i class="el-icon-arrow-down" :class="{ 'is-expanded': localInstanceExpanded(inst.id) }"></i>
+              </button>
+            </div>
+            <p v-if="inst.description" class="agent-mcp-picker__desc">{{ inst.description }}</p>
+            <ul v-if="localInstanceExpanded(inst.id) && (inst.tools || []).length" class="agent-mcp-picker__servers">
+              <li v-for="tool in inst.tools || []" :key="tool.name">
+                <el-checkbox :value="localToolChecked(inst.id, tool.name)" @change="toggleLocalTool(inst.id, tool.name, $event)" />
+                <div class="agent-mcp-picker__server-info"><div class="agent-mcp-picker__server-head"><b>{{ tool.name }}</b></div><span>{{ tool.description }}</span></div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="af-pager">
+        <span>共 {{ localFilteredInstances.length }} 个实例 · 第 {{ localPage }} / {{ localTotalPages }} 页</span>
+        <el-pagination background layout="sizes, prev, pager, next" :page-sizes="[5, 8, 20]" :page-size="localPageSize" :current-page="localPage" :total="localFilteredInstances.length" @size-change="changeLocalPageSize" @current-change="gotoLocalPage" />
+      </div>
+      <span slot="footer"><el-button @click="localPickerVisible = false">取消</el-button><el-button type="primary" @click="confirmLocalPicker">确定</el-button></span>
+    </el-dialog>
+
     <!-- ------------------------------ HTTP 插件选择 ------------------------------ -->
     <el-dialog class="agent-mcp-picker-dialog" :visible.sync="httpPickerVisible" title="选择 HTTP 插件工具" width="860px" :close-on-click-modal="false">
       <div class="af-list-toolbar">
@@ -398,7 +471,6 @@
             <p v-if="plugin.description" class="agent-mcp-picker__desc">{{ plugin.description }}</p>
             <ul v-if="httpPluginExpanded(plugin.id) && (plugin.methods || []).length" class="agent-mcp-picker__servers">
               <li v-for="method in plugin.methods || []" :key="method.id">
-                <i class="el-icon-link"></i>
                 <el-checkbox :value="httpMethodChecked(plugin.id, method.id)" @change="toggleHttpMethod(plugin.id, method.id, $event)" />
                 <div class="agent-mcp-picker__server-info"><div class="agent-mcp-picker__server-head"><b>{{ method.displayName || method.methodName }}</b><el-tag size="mini" type="info" effect="plain">{{ method.methodName }}</el-tag></div><span>{{ method.methodDescription || method.toolName }}</span></div>
               </li>
@@ -438,7 +510,7 @@
             :class="{ 'agent-mcp-picker__plugin--selected': mcpPluginChecked(plugin.id) }"
           >
             <div class="agent-mcp-picker__head">
-              <el-checkbox :value="mcpPluginChecked(plugin.id)" @change="toggleMcpPlugin(plugin.id, $event)"></el-checkbox>
+              <el-checkbox :value="mcpPluginAllChecked(plugin)" :indeterminate="mcpPluginIndeterminate(plugin)" @change="toggleMcpPlugin(plugin.id, $event)"></el-checkbox>
               <span class="agent-mcp-icon">
                 <span>{{ pluginInitial(plugin) }}</span>
                 <img v-if="plugin.icon" :src="plugin.icon" alt="" />
@@ -461,10 +533,8 @@
             <p v-if="plugin.description" class="agent-mcp-picker__desc">{{ plugin.description }}</p>
             <ul v-if="mcpPluginExpanded(plugin.id) && (plugin.servers || []).length" class="agent-mcp-picker__servers">
               <li v-for="server in plugin.servers" :key="server.id">
-                <i class="el-icon-connection"></i>
                 <el-checkbox
                   :value="mcpServerChecked(plugin.id, server.id)"
-                  :disabled="!mcpPluginChecked(plugin.id)"
                   @change="toggleMcpServer(plugin.id, server.id, $event)"
                 />
                 <div class="agent-mcp-picker__server-info">
@@ -530,48 +600,17 @@
       </span>
     </el-dialog>
 
-    <!-- ------------------------------ 保存方式确认 ------------------------------ -->
-    <el-dialog
-      :visible.sync="saveConfirmVisible"
-      title="保存 Agent 配置"
-      width="520px"
-      :close-on-click-modal="false"
-      :close-on-press-escape="!saving"
-      :show-close="!saving"
-    >
-      <p class="agent-version-confirm-text">请选择本次保存方式：</p>
-      <ul class="agent-save-options">
-        <li>
-          <b>仅保存</b>
-          <span>只更新当前配置，不生成历史版本记录，适合保存编辑进度。</span>
-        </li>
-        <li>
-          <b>保存并记录版本</b>
-          <span>更新当前配置，并生成一条新的历史版本记录（版本号 +1），已生成的版本不会被覆盖。点击后会再弹出窗口填写版本备注。</span>
-        </li>
-      </ul>
-      <span slot="footer">
-        <el-button :disabled="saving" @click="saveConfirmVisible = false">取消</el-button>
-        <el-button :disabled="saving" :loading="savingAction === 'save'" @click="confirmSave(false)">仅保存</el-button>
-        <el-button
-          type="primary"
-          :disabled="saving"
-          @click="openVersionRemarkDialog"
-        >保存并记录版本</el-button>
-      </span>
-    </el-dialog>
-
     <!-- ------------------------------ 版本备注输入 ------------------------------ -->
     <el-dialog
       :visible.sync="versionRemarkDialogVisible"
-      title="填写版本备注"
+      title="保存并提交版本"
       width="520px"
       append-to-body
       :close-on-click-modal="false"
       :close-on-press-escape="!saving"
       :show-close="!saving"
     >
-      <p class="agent-version-confirm-text">将保存当前配置，并生成一条新的历史版本记录。</p>
+      <p class="agent-version-confirm-text">将保存当前配置，并记录一条新的历史版本（版本号 +1）。</p>
       <el-form label-width="88px" @submit.native.prevent>
         <el-form-item label="版本备注">
           <el-input
@@ -587,7 +626,7 @@
       </el-form>
       <span slot="footer">
         <el-button :disabled="saving" @click="cancelVersionRemark">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="confirmSave(true)">保存并记录版本</el-button>
+        <el-button type="danger" :loading="savingAction === 'version'" :disabled="saving" @click="submitVersionSave">保存并提交版本</el-button>
       </span>
     </el-dialog>
   </div>
@@ -597,12 +636,14 @@
 import { fetchAgentVersions, fetchChatModels, getAgent, getAgentVersion, switchAgentVersion, updateAgentPublish, updateAgentVersionRemark, upsertAgent } from '../../api/agent'
 import { fetchMcpPlugins } from '../../api/mcp'
 import { fetchHttpPluginOptions } from '../../api/httpPlugin'
+import { fetchLocalPluginInstanceOptions } from '../../api/localPlugin'
 import AgentDebugPanel from './AgentDebugPanel.vue'
 import ImageUploadField from '../../components/ImageUploadField.vue'
+import LocalPluginIcon from '../../components/LocalPluginIcon.vue'
 
 export default {
   name: 'AgentConfigPage',
-  components: { AgentDebugPanel, ImageUploadField },
+  components: { AgentDebugPanel, ImageUploadField, LocalPluginIcon },
   data() {
     return {
       loading: true,
@@ -615,7 +656,6 @@ export default {
       compareVisible: false,
       comparedVersionNo: null,
       comparisonRows: [],
-      saveConfirmVisible: false,
       versionRemarkDialogVisible: false,
       savingAction: '',
       versionRemarkDraft: '',
@@ -630,6 +670,14 @@ export default {
       models: [],
       mcpPlugins: [],
       httpPlugins: [],
+      localInstances: [],
+      localLoading: false,
+      localPickerVisible: false,
+      localDraft: [],
+      expandedLocalPickerInstances: [],
+      localKeyword: '',
+      localPage: 1,
+      localPageSize: 5,
       httpLoading: false,
       httpPickerVisible: false,
       httpDraft: [],
@@ -661,7 +709,8 @@ export default {
         planEnabled: true,
         askUserEnabled: false,
         mcpPlugins: [],
-        httpPlugins: []
+        httpPlugins: [],
+        localPlugins: []
       },
       baseline: ''
     }
@@ -687,6 +736,22 @@ export default {
         return total + ((item.pluginMethodIds || []).length || ((plugin && plugin.methods) || []).length)
       }, 0)
     },
+    localFilteredInstances() {
+      const kw = this.localKeyword.trim().toLowerCase()
+      if (!kw) return this.localInstances
+      return this.localInstances.filter((item) => [item.instanceName, item.name, item.description].some((value) => (value || '').toLowerCase().includes(kw)))
+    },
+    localTotalPages() { return Math.max(1, Math.ceil(this.localFilteredInstances.length / this.localPageSize)) },
+    localPagedInstances() {
+      const start = (this.localPage - 1) * this.localPageSize
+      return this.localFilteredInstances.slice(start, start + this.localPageSize)
+    },
+    localSelectedToolCount() {
+      return this.localDraft.reduce((total, item) => {
+        const inst = this.localInstances.find((entry) => Number(entry.id) === Number(item.pluginId))
+        return total + ((item.toolNames || []).length || ((inst && inst.tools) || []).length)
+      }, 0)
+    },
     mcpFilteredPlugins() {
       const kw = this.mcpKeyword.trim().toLowerCase()
       if (!kw) return this.mcpPlugins
@@ -706,6 +771,8 @@ export default {
     comparisonChangedCount() { return this.comparisonRows.filter((row) => row.changed).length }
   },
   watch: {
+    localKeyword() { this.localPage = 1 },
+    localPageSize() { this.localPage = 1 },
     mcpKeyword() { this.mcpPage = 1 },
     mcpPageSize() { this.mcpPage = 1 }
   },
@@ -717,16 +784,19 @@ export default {
     }
     try {
       // 三个接口并行请求，模型与插件列表失败不影响配置本体
-      const [detail, modelResult, pluginList, httpPluginList] = await Promise.all([
+      const [detail, modelResult, pluginList, httpPluginList, localInstanceList] = await Promise.all([
         getAgent(id),
         fetchChatModels().catch(() => null),
         fetchMcpPlugins('', true).catch(() => null),
-        fetchHttpPluginOptions().catch(() => null)
+        fetchHttpPluginOptions().catch(() => null),
+        fetchLocalPluginInstanceOptions().catch(() => null)
       ])
-      this.models = modelResult || []
+      // /options/models 返回裸数组；数组形态直接用，兼容分页包装形态
+      this.models = Array.isArray(modelResult) ? modelResult : modelResult.data || []
       this.applyDetail(detail)
       this.mcpPlugins = pluginList || []
       this.httpPlugins = httpPluginList || []
+      this.localInstances = localInstanceList || []
     } catch (e) {
       this.toast('加载 Agent 配置失败：' + e.message, true)
     } finally {
@@ -751,7 +821,8 @@ export default {
         planEnabled: !(detail.capabilityConfig && detail.capabilityConfig.planEnabled === false),
         askUserEnabled: !!(detail.capabilityConfig && detail.capabilityConfig.askUserEnabled === true),
         mcpPlugins: ((detail.pluginConfig && detail.pluginConfig.mcpPlugins) || []).map((item) => ({ pluginId: item.pluginId, serverIds: item.serverIds || [] })),
-        httpPlugins: ((detail.pluginConfig && detail.pluginConfig.httpPlugins) || []).map((item) => ({ pluginId: item.pluginId, pluginMethodIds: item.pluginMethodIds || [] }))
+        httpPlugins: ((detail.pluginConfig && detail.pluginConfig.httpPlugins) || []).map((item) => ({ pluginId: item.pluginId, pluginMethodIds: item.pluginMethodIds || [] })),
+        localPlugins: ((detail.pluginConfig && detail.pluginConfig.localPlugins) || []).map((item) => ({ pluginId: item.pluginId, toolNames: [...(item.toolNames || [])] }))
       }
       this.applySelectedModelDefaults(false)
       this.baseline = JSON.stringify(this.form)
@@ -798,6 +869,111 @@ export default {
       item.pluginMethodIds = item.pluginMethodIds.filter((id) => Number(id) !== Number(methodId))
       if (!item.pluginMethodIds.length) this.removeHttpPlugin(pluginId)
     },
+    // ---------- 本地插件选择 ----------
+    async openLocalPicker() {
+      this.localPickerVisible = true
+      this.localKeyword = ''
+      this.localPage = 1
+      this.expandedLocalPickerInstances = []
+      this.localLoading = true
+      try {
+        this.localInstances = (await fetchLocalPluginInstanceOptions()) || []
+      } catch (e) {
+        this.toast('加载本地插件实例失败：' + e.message, true)
+      } finally {
+        this.localLoading = false
+      }
+      // 旧配置里 toolNames 为空数组 = 全部工具：展开成显式清单，让工具复选框能逐个取消
+      this.localDraft = this.form.localPlugins.map((item) => {
+        const inst = this.localInstances.find((entry) => Number(entry.id) === Number(item.pluginId))
+        const allNames = ((inst && inst.tools) || []).map((tool) => tool.name)
+        const picked = (item.toolNames || []).filter((name) => !allNames.length || allNames.includes(name))
+        return { pluginId: item.pluginId, toolNames: picked.length ? picked : allNames }
+      })
+    },
+    localInstanceChecked(instanceId) {
+      return this.localDraft.some((item) => Number(item.pluginId) === Number(instanceId))
+    },
+    localInstanceAllChecked(inst) {
+      const item = this.localDraft.find((entry) => Number(entry.pluginId) === Number(inst.id))
+      if (!item) return false
+      const total = ((inst && inst.tools) || []).length
+      return Boolean(total) && (item.toolNames || []).length === total
+    },
+    localInstanceExpanded(instanceId) {
+      return this.expandedLocalPickerInstances.some((id) => Number(id) === Number(instanceId))
+    },
+    toggleLocalInstanceExpanded(instanceId) {
+      if (this.localInstanceExpanded(instanceId)) this.expandedLocalPickerInstances = this.expandedLocalPickerInstances.filter((id) => Number(id) !== Number(instanceId))
+      else this.expandedLocalPickerInstances.push(instanceId)
+    },
+    localInstanceIndeterminate(inst) {
+      const item = this.localDraft.find((entry) => Number(entry.pluginId) === Number(inst.id))
+      if (!item) return false
+      const count = (item.toolNames || []).length
+      const total = ((inst && inst.tools) || []).length
+      return Boolean(count && count < total)
+    },
+    localToolChecked(instanceId, toolName) {
+      const item = this.localDraft.find((entry) => Number(entry.pluginId) === Number(instanceId))
+      return Boolean(item && (item.toolNames || []).includes(toolName))
+    },
+    toggleLocalInstance(instanceId, checked) {
+      const inst = this.localInstances.find((entry) => Number(entry.id) === Number(instanceId))
+      this.localDraft = this.localDraft.filter((entry) => Number(entry.pluginId) !== Number(instanceId))
+      if (checked) this.localDraft.push({ pluginId: instanceId, toolNames: ((inst && inst.tools) || []).map((tool) => tool.name) })
+    },
+    toggleLocalTool(instanceId, toolName, checked) {
+      let item = this.localDraft.find((entry) => Number(entry.pluginId) === Number(instanceId))
+      if (!item) {
+        if (!checked) return
+        item = { pluginId: instanceId, toolNames: [] }
+        this.localDraft.push(item)
+      }
+      if (checked) {
+        if (!item.toolNames.includes(toolName)) item.toolNames.push(toolName)
+      } else {
+        item.toolNames = item.toolNames.filter((name) => name !== toolName)
+        // 该插件下已无勾选工具 → 移除绑定记录，避免「空数组 = 全部工具」的语义歧义
+        if (!item.toolNames.length) this.localDraft = this.localDraft.filter((entry) => Number(entry.pluginId) !== Number(instanceId))
+      }
+    },
+    confirmLocalPicker() {
+      this.form.localPlugins = this.localDraft.map((item) => ({ pluginId: item.pluginId, toolNames: [...item.toolNames] }))
+      this.localPickerVisible = false
+    },
+    gotoLocalPage(page) { if (page < 1 || page > this.localTotalPages) return; this.localPage = page },
+    changeLocalPageSize(size) { this.localPageSize = size; this.localPage = 1 },
+    localInstanceOf(instanceId) {
+      return this.localInstances.find((item) => Number(item.id) === Number(instanceId))
+    },
+    localInstanceName(instanceId) {
+      const inst = this.localInstanceOf(instanceId)
+      return inst ? inst.instanceName : '插件实例 #' + instanceId
+    },
+    localInstanceCode(instanceId) {
+      const inst = this.localInstanceOf(instanceId)
+      return (inst && inst.code) || ''
+    },
+    boundLocalTools(item) {
+      const inst = this.localInstanceOf(item.pluginId)
+      const tools = (inst && inst.tools) || []
+      const names = item.toolNames || []
+      return names.length ? tools.filter((tool) => names.includes(tool.name)) : tools
+    },
+    removeLocalPlugin(pluginId) {
+      this.form.localPlugins = this.form.localPlugins.filter((item) => Number(item.pluginId) !== Number(pluginId))
+    },
+    removeLocalTool(pluginId, toolName) {
+      const item = this.form.localPlugins.find((entry) => Number(entry.pluginId) === Number(pluginId))
+      if (!item) return
+      if (!(item.toolNames || []).length) {
+        const inst = this.localInstanceOf(pluginId)
+        item.toolNames = ((inst && inst.tools) || []).map((tool) => tool.name)
+      }
+      item.toolNames = item.toolNames.filter((name) => name !== toolName)
+      if (!item.toolNames.length) this.removeLocalPlugin(pluginId)
+    },
     // ---------- MCP 选择 ----------
     async openMcpPicker() {
       this.mcpPickerVisible = true
@@ -812,7 +988,13 @@ export default {
       } finally {
         this.mcpLoading = false
       }
-      this.mcpDraft = this.form.mcpPlugins.map((item) => ({ pluginId: item.pluginId, serverIds: [...(item.serverIds || [])] }))
+      // 旧配置里 serverIds 为空数组 = 全部 Server：展开成显式清单，让 Server 复选框能逐个取消
+      this.mcpDraft = this.form.mcpPlugins.map((item) => {
+        const servers = this.mcpPluginServers(item.pluginId)
+        const allIds = servers.map((server) => server.id)
+        const picked = (item.serverIds || []).map(Number).filter((id) => !allIds.length || allIds.includes(Number(id)))
+        return { pluginId: item.pluginId, serverIds: picked.length ? picked : allIds }
+      })
     },
     mcpPluginChecked(pluginId) { return this.mcpDraft.some((item) => Number(item.pluginId) === Number(pluginId)) },
     mcpPluginExpanded(pluginId) { return this.expandedMcpPickerPlugins.some((id) => Number(id) === Number(pluginId)) },
@@ -827,17 +1009,40 @@ export default {
       const item = this.mcpDraft.find((entry) => Number(entry.pluginId) === Number(pluginId))
       return Boolean(item && item.serverIds.some((id) => Number(id) === Number(serverId)))
     },
+    /** 全选：该插件下全部 Server 都已在显式清单中（无 Server 的插件：有绑定记录即视为全部）。 */
+    mcpPluginAllChecked(plugin) {
+      const item = this.mcpDraft.find((entry) => Number(entry.pluginId) === Number(plugin.id))
+      if (!item) return false
+      const total = ((plugin && plugin.servers) || []).length
+      return !total || (item.serverIds || []).length === total
+    },
+    /** 半选：部分 Server 被勾选。 */
+    mcpPluginIndeterminate(plugin) {
+      const item = this.mcpDraft.find((entry) => Number(entry.pluginId) === Number(plugin.id))
+      if (!item) return false
+      const count = (item.serverIds || []).length
+      const total = ((plugin && plugin.servers) || []).length
+      return Boolean(count && count < total)
+    },
     toggleMcpPlugin(pluginId, checked) {
-      if (checked) this.mcpDraft.push({ pluginId, serverIds: [] })
-      else this.mcpDraft = this.mcpDraft.filter((item) => Number(item.pluginId) !== Number(pluginId))
+      const plugin = this.mcpPlugins.find((entry) => Number(entry.id) === Number(pluginId))
+      const allIds = ((plugin && plugin.servers) || []).map((server) => server.id)
+      this.mcpDraft = this.mcpDraft.filter((item) => Number(item.pluginId) !== Number(pluginId))
+      if (checked) this.mcpDraft.push({ pluginId, serverIds: allIds })
     },
     toggleMcpServer(pluginId, serverId, checked) {
-      const item = this.mcpDraft.find((entry) => Number(entry.pluginId) === Number(pluginId))
-      if (!item) return
+      let item = this.mcpDraft.find((entry) => Number(entry.pluginId) === Number(pluginId))
+      if (!item) {
+        if (!checked) return
+        item = { pluginId, serverIds: [] }
+        this.mcpDraft.push(item)
+      }
       if (checked) {
         if (!item.serverIds.some((id) => Number(id) === Number(serverId))) item.serverIds.push(serverId)
       } else {
         item.serverIds = item.serverIds.filter((id) => Number(id) !== Number(serverId))
+        // 该插件下已无勾选 Server → 移除绑定记录，避免「空数组 = 全部 Server」的语义歧义
+        if (!item.serverIds.length) this.mcpDraft = this.mcpDraft.filter((entry) => Number(entry.pluginId) !== Number(pluginId))
       }
     },
     gotoMcpPage(page) { if (page < 1 || page > this.mcpTotalPages) return; this.mcpPage = page },
@@ -883,8 +1088,8 @@ export default {
       }
       this.saving = true
       try {
-        const { mcpPlugins, httpPlugins, planEnabled, askUserEnabled, ...basicForm } = this.form
-        const detail = await upsertAgent({ ...basicForm, capabilityConfig: { planEnabled, askUserEnabled }, pluginConfig: { mcpPlugins, httpPlugins }, submitVersion, versionRemark: submitVersion ? this.versionRemarkDraft : '' })
+        const { mcpPlugins, httpPlugins, localPlugins, planEnabled, askUserEnabled, ...basicForm } = this.form
+        const detail = await upsertAgent({ ...basicForm, capabilityConfig: { planEnabled, askUserEnabled }, pluginConfig: { mcpPlugins, httpPlugins, localPlugins }, submitVersion, versionRemark: submitVersion ? this.versionRemarkDraft : '' })
         this.applyDetail(detail)
         this.toast(submitVersion ? 'Agent 配置已保存并提交 V' + detail.submittedVersionNo : 'Agent 配置已保存')
         if (this.historyVisible) await this.loadVersions()
@@ -896,19 +1101,24 @@ export default {
         this.saving = false
       }
     },
-    openSaveConfirm() {
+    /** 快速保存：只保存当前配置，不记录版本（无确认弹窗）。 */
+    async quickSave() {
+      if (this.saving || this.publishing || this.loading) return
+      this.savingAction = 'save'
+      try {
+        await this.save(false)
+      } finally {
+        this.savingAction = ''
+      }
+    },
+    /** 打开「保存并提交版本」时先校验配置完整性。 */
+    openVersionRemarkDialog() {
       if (this.saving || this.publishing || this.loading) return
       if (!this.form.name || !this.form.modelId || !this.form.systemPrompt) {
         this.toast('请完整填写 Agent 配置', true)
         return
       }
       this.versionRemarkDraft = ''
-      this.saveConfirmVisible = true
-    },
-    openVersionRemarkDialog() {
-      if (this.saving) return
-      this.versionRemarkDraft = ''
-      this.saveConfirmVisible = false
       this.versionRemarkDialogVisible = true
     },
     cancelVersionRemark() {
@@ -916,13 +1126,13 @@ export default {
       this.versionRemarkDialogVisible = false
       this.versionRemarkDraft = ''
     },
-    async confirmSave(submitVersion) {
+    /** 提交版本：保存当前配置并生成一条新的历史版本记录。 */
+    async submitVersionSave() {
       if (this.saving) return
-      this.savingAction = submitVersion ? 'version' : 'save'
+      this.savingAction = 'version'
       try {
-        const saved = await this.save(Boolean(submitVersion))
+        const saved = await this.save(true)
         if (saved) {
-          this.saveConfirmVisible = false
           this.versionRemarkDialogVisible = false
           this.versionRemarkDraft = ''
         }
@@ -1134,7 +1344,7 @@ export default {
     },
     modelLabel(modelId) {
       const model = this.models.find((item) => Number(item.id) === Number(modelId))
-      return model ? model.name + '（' + model.modelname + '）' : modelId == null ? '—' : '模型 ID: ' + modelId
+      return model ? model.name + '（' + (model.modelName || model.modelname || '') + '）' : modelId == null ? '—' : '模型 ID: ' + modelId
     },
     memoryTypeLabel(type) { return Number(type) === 1 ? '窗口会话记忆' : '记忆类型 ' + type },
     formatTime(value) { return value ? new Date(value).toLocaleString('zh-CN', { hour12: false }) : '—' },
@@ -1239,7 +1449,6 @@ export default {
 .agent-version-table { margin-top: 12px; }
 .agent-version-no { color: $color-brand; font-size: 13px; }
 .agent-version-confirm-text { margin: 0 0 8px; color: $color-text-secondary; font-size: 13px; line-height: 1.7; }
-.agent-save-options { display: flex; flex-direction: column; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; li { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 1px solid $color-border; border-radius: 8px; background: $color-sidebar; } b { color: $color-text; font-size: 13px; } span { color: $color-text-muted; font-size: 12px; line-height: 1.6; } }
 .agent-version-confirm-hint { color: $color-text-muted; font-size: 12px; }
 .agent-compare-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .agent-compare-legend { display: inline-flex; align-items: center; gap: 7px; color: $color-text-secondary; font-size: 12px; i { width: 14px; height: 14px; border: 2px solid #e45b52; border-radius: 4px; background: #fff8f7; } }

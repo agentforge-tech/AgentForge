@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentForge 本地插件（内置插件工具）· 产品原型</title>
+<!-- Element UI + Vue 2（CDN，离线场景可替换为本地资源） -->
+<link rel="stylesheet" href="https://unpkg.com/element-ui@2.15.14/lib/theme-chalk/index.css">
+<script src="https://unpkg.com/vue@2.7.16/dist/vue.min.js"></script>
+<script src="https://unpkg.com/element-ui@2.15.14/lib/index.js"></script>
+<style>
+  /* ===== 设计令牌（对齐 AgentForge admin/_tokens.scss） ===== */
+  :root {
+    --sidebar: #f7f8fb;
+    --border: #eceff4;
+    --hover: #f0f3f8;
+    --text: #1f2937;
+    --text-2: #4b5563;
+    --text-3: #98a2b3;
+    --brand: #4b8ef7;
+    --brand-soft: #eaf1fd;
+    --brand-softer: #eef5ff;
+    --sidebar-width: 240px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--hover); color: var(--text); font-size: 14px; }
+  [v-cloak] { display: none; }
+
+  /* ===== 左侧导航（对齐 AppSidebar.vue 菜单结构） ===== */
+  .af-sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-width);
+    background: var(--sidebar); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; z-index: 20;
+  }
+  .af-sidebar__head { padding: 18px 18px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .af-logo {
+    width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+    background: linear-gradient(135deg, #7cb0ff, #4b8ef7);
+    display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 15px;
+  }
+  .af-sidebar__head b { font-size: 14.5px; }
+  .af-sidebar__scroll { flex: 1; overflow-y: auto; padding: 10px 10px 16px; }
+  .nav-group__title { font-size: 11.5px; color: var(--text-3); padding: 10px 10px 6px; letter-spacing: .04em; }
+  .nav-item {
+    display: flex; align-items: center; gap: 9px; padding: 8px 12px; margin: 1px 0;
+    border-radius: 8px; color: var(--text-2); font-size: 13.5px; cursor: pointer; user-select: none;
+  }
+  .nav-item:hover { background: var(--hover); color: var(--text); }
+  .nav-item.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .nav-item .ico { width: 17px; text-align: center; opacity: .85; }
+  .af-sidebar__footer { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 9px; }
+  .af-avatar {
+    width: 28px; height: 28px; border-radius: 50%; background: var(--brand-soft); color: var(--brand);
+    font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center;
+  }
+  .af-sidebar__footer span { font-size: 12.5px; color: var(--text-2); }
+
+  /* ===== 右侧工作区 ===== */
+  .af-workspace { margin-left: var(--sidebar-width); min-height: 100vh; display: flex; flex-direction: column; }
+  .af-topbar {
+    background: #fff; border-bottom: 1px solid var(--border); padding: 0 24px; height: 52px;
+    display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 15;
+  }
+  .af-crumb { font-size: 13.5px; color: var(--text-3); display: flex; align-items: center; gap: 7px; }
+  .af-crumb b { color: var(--text); font-weight: 600; }
+  .af-crumb .sep { color: #b0b8c4; }
+  /* 对齐平台 af-topbar__actions：右侧操作区 */
+  .af-topbar__actions { display: flex; align-items: center; gap: 10px; }
+  .af-content { flex: 1; padding: 20px 24px 40px; max-width: 1180px; width: 100%; margin: 0 auto; }
+  .panel { background: #fff; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 2px 10px rgba(23,43,77,.05); padding: 20px 22px; }
+  .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+  .section-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .section-desc { color: var(--text-3); font-size: 12.5px; line-height: 1.7; }
+  .kfiled { color: var(--text-3); font-size: 12px; }
+
+  /* ===== 工具行（创建弹窗/实例管理共用） ===== */
+  .tool-row { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--border); }
+  .tool-row:last-child { border-bottom: none; }
+  .tool-name { font-weight: 500; font-size: 13px; min-width: 130px; }
+  .tool-desc { color: var(--text-3); font-size: 12px; flex: 1; }
+
+  /* ===== Agent 绑定弹窗：左列表 + 右勾选 ===== */
+  .bind-layout { display: flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; min-height: 400px; }
+  .bind-left { width: 300px; flex-shrink: 0; background: var(--sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+  .bind-left__head {
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600;
+  }
+  .bind-left__list { flex: 1; overflow-y: auto; padding: 8px; max-height: 460px; }
+  .bind-inst-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 4px;
+    border-radius: 8px; cursor: pointer; border: 1px solid transparent;
+  }
+  .bind-inst-item:hover { background: var(--hover); }
+  .bind-inst-item.selected { background: var(--brand-softer); border-color: var(--brand-soft); }
+  .bind-inst-item .mi {
+    width: 30px; height: 30px; border-radius: 8px; background: var(--brand-soft); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .bind-inst-item b { display: block; font-size: 13px; }
+  .bind-inst-item .sub { font-size: 11px; color: var(--text-3); display: block; }
+  .bind-inst-item .check-mark { margin-left: auto; color: var(--brand); font-size: 15px; visibility: hidden; }
+  .bind-inst-item.selected .check-mark { visibility: visible; }
+  .bind-right { flex: 1; padding: 16px 20px; }
+  .bind-right__head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .bind-right__head b { font-size: 14px; }
+  .bind-right__head .actions { margin-left: auto; display: flex; gap: 8px; }
+
+  /* ===== 实现说明折叠块 ===== */
+  .impl-note { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 14px; background: var(--sidebar); }
+  .impl-note summary { cursor: pointer; padding: 9px 14px; font-size: 12.5px; color: var(--text-3); user-select: none; }
+  .impl-note summary:hover { color: var(--text-2); }
+  .impl-note div { padding: 0 14px 10px; font-size: 12.5px; color: var(--text-3); line-height: 1.8; }
+
+  /* ===== 列表搜索框（我的本地插件：与面板标题同行靠右） ===== */
+  .panel-head .inst-search { width: 240px; flex-shrink: 0; }
+
+  /* ===== 分页条（复刻平台 af-pager） ===== */
+  .af-pager {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-top: 12px; color: var(--text-3); font-size: 12px;
+  }
+  .af-pager--end { justify-content: flex-end; }
+
+  /* ===== 市场弹窗：分类 tab + 卡片网格（复刻平台 af-grid / af-model-card） ===== */
+  .market-cats { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  /* 搜索框：与分类 tab 同一行，靠右对齐 */
+  .market-cats .market-search { margin-left: auto; width: 240px; flex-shrink: 0; }
+  .market-cats .market-search .el-input__inner { height: 30px; line-height: 30px; font-size: 12.5px; }
+  .market-cats .market-search .el-input__icon { line-height: 30px; }
+  .market-cat {
+    font-size: 12px; padding: 4px 12px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border); background: #fff; color: var(--text-2);
+    display: inline-flex; align-items: center; gap: 5px; user-select: none;
+  }
+  .market-cat:hover { border-color: var(--brand); color: var(--brand); }
+  .market-cat.active { background: var(--brand-soft); border-color: rgba(75,142,247,.35); color: var(--brand); font-weight: 600; }
+  /* 卡片网格：按最小 240px 自适应列数，卡片不再被拉长（宽屏 4 列、窄屏自动回落 3/2 列） */
+  .af-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  /* 市场弹窗：分类 / 分页常驻，卡片区域内部滚动，避免切换每页条数时弹窗溢出屏幕 */
+  .market-dialog { display: flex; flex-direction: column; max-height: 86vh; margin-bottom: 0; max-width: 94vw; }
+  .market-dialog .af-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .market-dialog .el-dialog__header { flex-shrink: 0; }
+  .market-dialog .el-dialog__body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 12px; padding-bottom: 8px; }
+  .market-dialog .market-cats { flex-shrink: 0; }
+  .market-dialog .market-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 4px 2px 1px; }
+  .market-dialog .af-pager { flex-shrink: 0; }
+  .market-dialog .el-dialog__footer { flex-shrink: 0; padding-top: 8px; }
+  .af-model-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(23,43,77,.04);
+    display: flex; flex-direction: column; padding: 12px;
+    transition: transform .18s, box-shadow .18s; position: relative; cursor: pointer;
+  }
+  .af-model-card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(23,43,77,.08); border-color: #dde5f0; }
+  .af-model-card__head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .af-model-card__avatar {
+    width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #f4f6ff; border: 1px solid #e2e7ff; font-size: 18px;
+    box-shadow: 0 4px 12px rgba(77,107,254,.14);
+  }
+  .af-model-card__heading { flex: 1; min-width: 0; }
+  /* 卡片变窄后标题与标签同行会互相挤压，改为可换行：标题优先占满一行，标签溢出时落到下一行 */
+  .af-model-card__title {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px;
+    font-size: 14px; font-weight: 600; line-height: 1.35;
+  }
+  .af-model-card__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; max-width: 100%; }
+  .af-model-card__provider { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+  .af-model-card__desc {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    font-size: 13px; color: var(--text-2); line-height: 1.65; margin-bottom: 12px; min-height: 42px;
+  }
+  .af-model-card__tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  /* 卡片状态标签行（内置 / 需配置参数）：紧跟在工具方法行下方 */
+  .af-model-card__badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .af-model-card__footer {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);
+  }
+  .af-model-card__meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-3); }
+  .af-model-card__ops { display: flex; justify-content: flex-end; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .af-tag { font-size: 11.5px; line-height: 1.6; padding: 1px 8px; border-radius: 6px; background: var(--sidebar); border: 1px solid var(--border); color: var(--text-2); white-space: nowrap; }
+  .af-tag--brand { background: var(--brand-softer); border-color: rgba(75,142,247,.18); color: #3b6fb6; }
+  .af-tag--success { background: var(--success-soft,#e9f7ec); border-color: rgba(46,160,67,.18); color: #2ea043; }
+  .af-tag--warning { background: #fdf5e6; border-color: rgba(210,153,34,.2); color: #b26a00; }
+  .af-mini-btn {
+    padding: 3px 8px; border: 1px solid transparent; border-radius: 5px; background: transparent;
+    color: var(--text-2); cursor: pointer; font-size: 11.5px; transition: all .15s;
+  }
+  .af-mini-btn:hover { border-color: #b9d2f5; background: #f0f6ff; color: var(--brand); }
+  .af-mini-btn--danger:hover { border-color: #f3c1c1; background: #fff0f0; color: #d64545; }
+  .af-mini-btn--primary { background: var(--brand); color: #fff; border-color: var(--brand); padding: 4px 12px; font-weight: 500; }
+  .af-mini-btn--primary:hover { background: #3b6fb6; border-color: #3b6fb6; color: #fff; }
+</style>
+</head>
+<body>
+<div id="app" v-cloak>
+  <!-- ============ 左侧导航（对齐平台 AppSidebar） ============ -->
+  <aside class="af-sidebar">
+    <div class="af-sidebar__head"><div class="af-logo">AF</div><b>AgentForge</b></div>
+    <div class="af-sidebar__scroll">
+      <div class="nav-group__title">Agent组件</div>
+      <div class="nav-item"><span class="ico">📦</span>模型列表</div>
+      <div class="nav-group__title">插件列表</div>
+      <div class="nav-item"><span class="ico">🔌</span>MCP 插件</div>
+      <div class="nav-item"><span class="ico">🌐</span>HTTP 插件</div>
+      <div class="nav-item active"><span class="ico">🧩</span>本地插件</div>
+      <div class="nav-group__title">Agent 驾驶舱</div>
+      <div class="nav-item"><span class="ico">🤖</span>Agent 列表</div>
+      <div class="nav-item"><span class="ico">📈</span>Agent Trace 监控</div>
+      <div class="nav-group__title">任务调度</div>
+      <div class="nav-item"><span class="ico">⏱</span>Agent 任务</div>
+      <div class="nav-item"><span class="ico">🔁</span>周期任务</div>
+      <div class="nav-item"><span class="ico">🗂</span>周期实例</div>
+      <div class="nav-item"><span class="ico">🗃</span>任务队列</div>
+    </div>
+    <div class="af-sidebar__footer"><div class="af-avatar">CY</div><span>changlu</span></div>
+  </aside>
+
+  <!-- ============ 右侧工作区 ============ -->
+  <main class="af-workspace">
+    <header class="af-topbar">
+      <div class="af-crumb">插件列表 <span class="sep">/</span> <b>本地插件</b></div>
+      <!-- 列表栏目右上角操作区（对齐平台 af-topbar__actions） -->
+      <div class="af-topbar__actions">
+        <el-button icon="el-icon-connection" @click="openBind">Agent 绑定配置<el-badge :value="agentBinds.length" :hidden="!agentBinds.length" style="margin-left:5px"></el-badge></el-button>
+        <el-button icon="el-icon-refresh" @click="$message.success('列表已刷新')">刷新</el-button>
+        <el-button type="primary" icon="el-icon-plus" @click="openMarket">插件市场</el-button>
+      </div>
+    </header>
+
+    <div class="af-content">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="section-title">我的本地插件（插件实例）</div>
+            <div class="section-desc">由插件市场创建的插件实例。同一插件可创建多个实例（初始化配置参数不同）；创建成功后即可在 Agent 配置中绑定使用。</div>
+          </div>
+          <!-- 搜索：与标题同行靠右，按实例名称 / 所属插件名称与描述模糊查询（不区分大小写） -->
+          <el-input
+            v-model="instKeyword"
+            class="inst-search"
+            size="small"
+            clearable
+            prefix-icon="el-icon-search"
+            placeholder="搜索实例名称 / 插件名称"
+            @input="onInstKeywordChange"
+          ></el-input>
+        </div>
+
+    <!-- 实例列表：默认空，卡片网格（与 MCP / HTTP 插件列表同款 af-model-card），支持搜索 + el-pagination 分页 -->
+    <div v-if="instPageData.length" class="af-grid">
+      <article v-for="row in instPageData" :key="row.id" class="af-model-card">
+        <div class="af-model-card__head">
+          <span class="af-model-card__avatar">{{ defOf(row.pluginId).icon }}</span>
+          <div class="af-model-card__heading">
+            <div class="af-model-card__title">
+              <span class="af-model-card__name" :title="row.instanceName">{{ row.instanceName }}</span>
+              <span class="af-tag" :class="row.status === 1 ? 'af-tag--success' : ''">{{ row.status === 1 ? '启用中' : '已停用' }}</span>
+              <span class="af-tag" :class="defOf(row.pluginId).hasParam ? 'af-tag--warning' : ''">{{ defOf(row.pluginId).hasParam ? '需配置参数' : '安装即用' }}</span>
+            </div>
+            <div class="af-model-card__provider">{{ defOf(row.pluginId).name }} · {{ defOf(row.pluginId).code }} · v{{ defOf(row.pluginId).version }}</div>
+          </div>
+        </div>
+        <p class="af-model-card__desc">配置：{{ defOf(row.pluginId).hasParam ? Object.entries(row.pluginConfig || {}).map(([k, v]) => k + '=' + v).join('  ') : '无需配置（安装即用）' }}</p>
+        <div class="af-model-card__tags">
+          <span class="af-tag af-tag--brand">{{ enabledCount(row) }} / {{ defOf(row.pluginId).tools.length }} 工具可用</span>
+          <span class="af-tag">{{ bindCountOf(row.id) > 0 ? 'Agent 绑定 ' + bindCountOf(row.id) + ' 处' : '未绑定' }}</span>
+        </div>
+        <div class="af-model-card__footer">
+          <div class="af-model-card__meta">来源：{{ defOf(row.pluginId).name }}</div>
+          <div class="af-model-card__ops" @click.stop>
+            <button class="af-mini-btn" @click="openManage(row)">管理</button>
+            <button class="af-mini-btn" @click="toggleStatus(row)">{{ row.status === 1 ? '停用' : '启用' }}</button>
+            <button class="af-mini-btn af-mini-btn--danger" @click="uninstall(row)">删除</button>
+          </div>
+        </div>
+      </article>
+    </div>
+    <!-- 搜索无结果：与「还没有创建任何插件」的空状态区分开 -->
+    <div v-else-if="installedPlugins.length" style="text-align:center;padding:42px 0 32px">
+      <div style="font-size:36px;margin-bottom:10px;opacity:.45">🔍</div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:6px">未找到匹配「{{ instKeyword.trim() }}」的插件实例</div>
+      <div class="kfiled">请调整搜索关键字，或清空搜索条件查看全部实例。</div>
+    </div>
+    <div v-else style="text-align:center;padding:54px 0 42px">
+      <div style="font-size:42px;margin-bottom:12px;opacity:.45">🧩</div>
+      <div style="font-size:14.5px;font-weight:600;margin-bottom:8px">还没有创建任何本地插件</div>
+      <div class="kfiled" style="line-height:1.8">点击右上角「插件市场」按钮，在弹窗中选择内置插件并完成初始化配置<br>同一插件可创建多个实例（配置参数不同），创建后即可在 Agent 配置中绑定。</div>
+    </div>
+    <!-- 实例列表分页条：与市场弹窗同款 af-pager（左汇总 + 右 el-pagination background） -->
+    <div v-if="installedPlugins.length" class="af-pager" style="border-top:1px solid var(--border);padding-top:12px;margin-top:14px">
+      <span>共 {{ filteredInst.length }} 个插件实例 · 第 {{ instPage }} / {{ instTotalPage }} 页</span>
+      <el-pagination
+        background
+        layout="sizes, prev, pager, next, jumper"
+        :page-sizes="[3, 6, 12]"
+        :page-size="instPageSize"
+        :current-page.sync="instPage"
+        :total="filteredInst.length"
+        @size-change="changeInstSize"
+        @current-change="changeInstPage"
+      ></el-pagination>
+    </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ 弹窗一：插件市场（分类 tab + 卡片网格，复刻平台 af-model-card） ============ -->
+  <el-dialog title="🛒 插件市场 · 内置插件" :visible.sync="marketVisible" width="1080px" top="6vh" custom-class="market-dialog">
+    <span slot="title" style="font-size:14.5px;font-weight:600">🛒 插件市场 · 内置插件 <span class="kfiled" style="font-weight:400;margin-left:8px">服务端预置（ai_plugin_local），点击卡片「创建安装」初始化插件实例</span></span>
+    <!-- 分类筛选（数据来自 ai_plugin_local_category 种子） -->
+    <div class="market-cats">
+      <div class="market-cat" :class="{ active: marketCategory === null }" @click="selectMarketCategory(null)">全部</div>
+      <div v-for="cat in categories" :key="cat.id"
+           class="market-cat" :class="{ active: marketCategory === cat.id }"
+           @click="selectMarketCategory(cat.id)">
+        <span>{{ cat.icon }}</span>{{ cat.name }}
+      </div>
+      <!-- 搜索：与分类标签同一行靠右，按插件标题 / 描述模糊查询（不区分大小写） -->
+      <el-input
+        v-model="marketKeyword"
+        class="market-search"
+        size="small"
+        clearable
+        prefix-icon="el-icon-search"
+        placeholder="搜索插件名称 / 描述"
+        @input="onMarketKeywordChange"
+      ></el-input>
+    </div>
+    <!-- 卡片网格：与 MCP / HTTP 插件列表同款 af-model-card，超出高度时区域内部滚动 -->
+    <div ref="marketScroll" class="market-scroll">
+    <div v-if="marketPageData.length" class="af-grid">
+      <article v-for="row in marketPageData" :key="row.id" class="af-model-card" @click="openCreate(row)">
+        <div class="af-model-card__head">
+          <span class="af-model-card__avatar">{{ row.icon }}</span>
+          <div class="af-model-card__heading">
+            <div class="af-model-card__title">
+              <span class="af-model-card__name" :title="row.name">{{ row.name }}</span>
+            </div>
+            <div class="af-model-card__provider">{{ catOf(row.categoryId) ? catOf(row.categoryId).icon + ' ' + catOf(row.categoryId).name : '未分类' }}</div>
+          </div>
+        </div>
+        <p class="af-model-card__desc">{{ row.description || '暂无插件描述' }}</p>
+        <div class="af-model-card__tags">
+          <span v-for="t in row.tools.slice(0, 3)" :key="t.name" class="af-tag">{{ t.name }}</span>
+          <span v-if="row.tools.length > 3" class="af-tag">+{{ row.tools.length - 3 }}</span>
+        </div>
+        <!-- 状态标签：放在工具方法下一行，避免挤占标题行的宽度 -->
+        <div class="af-model-card__badges">
+          <span class="af-tag af-tag--success">内置</span>
+          <span class="af-tag" :class="row.hasParam ? 'af-tag--warning' : ''">{{ row.hasParam ? '需配置参数' : '安装即用' }}</span>
+        </div>
+        <div class="af-model-card__footer">
+          <div class="af-model-card__meta">{{ createdCountOf(row.id) > 0 ? '已创建 ' + createdCountOf(row.id) + ' 个实例' : '暂未创建' }}</div>
+          <div class="af-model-card__ops" @click.stop>
+            <button class="af-mini-btn af-mini-btn--primary" @click="openCreate(row)">创建安装</button>
+          </div>
+        </div>
+      </article>
+    </div>
+    <el-empty v-else :description="marketKeyword.trim() ? '未找到匹配「' + marketKeyword.trim() + '」的插件' : '该分类下暂无内置插件'" :image-size="60"></el-empty>
+    </div>
+    <!-- 分页条：常驻渲染，复刻平台 af-pager（左汇总 + 右 el-pagination background） -->
+    <div class="af-pager" style="border-top:1px solid var(--border);padding-top:12px;margin-top:6px">
+      <span>共 {{ filteredMarket.length }} 个插件 · 第 {{ marketPage }} / {{ marketTotalPage }} 页</span>
+      <el-pagination
+        background
+        layout="sizes, prev, pager, next, jumper"
+        :page-sizes="[6, 9, 12]"
+        :page-size="marketPageSize"
+        :current-page.sync="marketPage"
+        :total="filteredMarket.length"
+        @size-change="changeMarketSize"
+        @current-change="changeMarketPage"
+      ></el-pagination>
+    </div>
+    <span slot="footer"><el-button @click="marketVisible = false">关闭</el-button></span>
+  </el-dialog>
+
+  <!-- ============ 弹窗二：插件详情 · 快速安装（新建弹窗，叠于市场弹窗之上） ============ -->
+  <el-dialog :title="'插件详情 · 快速安装 · ' + (createDef ? createDef.name : '')" :visible.sync="createVisible" width="600px" top="5vh" append-to-body>
+    <template v-if="createDef">
+      <el-form label-width="110px" size="small">
+        <el-form-item label="实例名称" required>
+          <el-input v-model="createForm.instanceName"></el-input>
+          <div class="kfiled" style="margin-top:4px">同一插件可创建多个实例（初始化配置参数不一样），实例名称用于在 Agent 配置中区分。</div>
+        </el-form-item>
+        <el-form-item label="工具组">
+          <div style="border:1px solid var(--border);border-radius:8px;padding:2px 12px">
+            <div class="tool-row" v-for="t in createDef.tools" :key="t.name">
+              <div class="tool-name">{{ t.name }}</div>
+              <div class="tool-desc">{{ t.description }}</div>
+            </div>
+          </div>
+          <div class="kfiled" style="margin-top:5px">共 {{ createDef.tools.length }} 个工具；创建后全部开启，可在实例管理中关闭。</div>
+        </el-form-item>
+        <el-form-item v-if="createDef.hasParam" label="初始化配置">
+          <div style="border:1px solid var(--border);border-radius:8px;padding:12px 14px">
+            <el-form-item v-for="f in createDef.configSchema" :key="f.name" :label="f.label" label-width="130px" style="margin-bottom:12px" :required="!!f.required">
+              <el-input v-model="createForm.config[f.name]" :placeholder="'默认值：' + (createDef.defaultConfig[f.name] || '')" style="width:100%"></el-input>
+              <div class="kfiled" style="margin-top:3px">{{ f.desc }}</div>
+            </el-form-item>
+          </div>
+          <div class="kfiled" style="margin-top:5px">创建时按预设计默认参数预填，可修改。</div>
+        </el-form-item>
+        <el-form-item v-else label="初始化配置">
+          <span class="kfiled">该插件无需配置参数（config_schema = NULL），命名实例后即可创建。</span>
+        </el-form-item>
+      </el-form>
+    </template>
+    <span slot="footer">
+      <el-button size="small" @click="createVisible = false">取消</el-button>
+      <el-button type="primary" size="small" @click="createInstance">创建插件</el-button>
+    </span>
+  </el-dialog>
+
+  <!-- ============ 弹窗三：实例管理（工具开关 el-switch + 配置） ============ -->
+  <el-dialog :title="'管理 · ' + (manageInst ? manageInst.instanceName : '')" :visible.sync="manageVisible" width="600px" top="5vh" append-to-body>
+    <template v-if="manageInst && manageDef">
+      <el-form label-width="110px" size="small">
+        <el-form-item label="实例名称" required><el-input v-model="manageForm.instanceName"></el-input></el-form-item>
+        <el-form-item label="工具组开关">
+          <div style="border:1px solid var(--border);border-radius:8px;padding:2px 12px">
+            <div class="tool-row" v-for="t in manageDef.tools" :key="t.name">
+              <div class="tool-name">{{ t.name }}</div>
+              <div class="tool-desc">{{ t.description }}</div>
+              <el-switch :value="toolEnabled(manageInst, t.name)" :disabled="manageInst.status !== 1" @change="v => switchTool(t.name, v)"></el-switch>
+            </div>
+          </div>
+          <div class="kfiled" style="margin-top:5px">创建后全部开启；关闭项记录到 tool_states，仅存显式关闭项。</div>
+        </el-form-item>
+        <el-form-item v-if="manageDef.hasParam" label="配置参数">
+          <div style="border:1px solid var(--border);border-radius:8px;padding:12px 14px">
+            <el-form-item v-for="f in manageDef.configSchema" :key="f.name" :label="f.label" label-width="130px" style="margin-bottom:12px" :required="!!f.required">
+              <el-input v-model="manageForm.config[f.name]" :disabled="manageInst.status !== 1" style="width:100%"></el-input>
+              <div class="kfiled" style="margin-top:3px">{{ f.desc }}</div>
+            </el-form-item>
+          </div>
+          <div class="kfiled" style="margin-top:5px">plugin_config，本实例独立管理。</div>
+        </el-form-item>
+        <el-form-item v-else label="配置参数"><span class="kfiled">该插件无需配置参数（config_schema = NULL）。</span></el-form-item>
+      </el-form>
+    </template>
+    <span slot="footer">
+      <el-button size="small" @click="manageVisible = false">关闭</el-button>
+      <el-button v-if="manageInst && manageInst.status === 1" type="primary" size="small" @click="saveManage">保存</el-button>
+    </span>
+  </el-dialog>
+
+  <!-- ============ 弹窗四：Agent 绑定配置（左列表 + 右勾选） ============ -->
+  <el-dialog title="🤖 Agent 技能配置 · 本地插件" :visible.sync="bindVisible" width="860px" top="5vh">
+    <span slot="title" style="font-size:14.5px;font-weight:600">🤖 Agent 技能配置 · 本地插件 <span class="kfiled" style="font-weight:400;margin-left:8px">左侧选择要绑定的插件实例（可绑定同一插件的不同实例），右侧勾选可用工具</span></span>
+    <details class="impl-note">
+      <summary>实现说明（产品视角可忽略）</summary>
+      <div>
+        配置存储：PluginConfig.localPlugins: List&lt;LocalToolConfig&gt;{pluginId, toolNames[]}。<br>
+        两层工具语义：插件实例层（实例管理里的工具开关）决定该实例对外开放哪些工具 = 能力基线；Agent 绑定层（toolNames 勾选）决定该 Agent 用哪些 = 使用子集。交集生效：Agent 勾选不能放大能力，被实例关闭的工具无法勾选。
+      </div>
+    </details>
+    <div class="bind-layout">
+      <div class="bind-left">
+        <div class="bind-left__head"><span>插件实例</span><el-button type="primary" size="mini" @click="addBind">+ 添加</el-button></div>
+        <div class="bind-left__list">
+          <div v-if="!agentBinds.length" class="kfiled" style="padding:14px">暂未绑定插件，点击「+ 添加」。</div>
+          <div v-for="(bind, idx) in agentBinds" :key="bind.instId"
+               class="bind-inst-item" :class="{ selected: idx === selectedBindIdx }"
+               @click="selectedBindIdx = idx">
+            <span class="mi">{{ defOf(instOf(bind.instId).pluginId).icon }}</span>
+            <div style="flex:1;min-width:0">
+              <b>{{ instOf(bind.instId).instanceName }}</b>
+              <span class="sub">{{ defOf(instOf(bind.instId).pluginId).code }} · {{ bind.toolNames.length === 0 ? '全集' : bind.toolNames.length + ' 个工具' }}{{ instOf(bind.instId).status !== 1 ? ' · 不可用' : '' }}</span>
+            </div>
+            <span class="check-mark">✓</span>
+          </div>
+        </div>
+      </div>
+      <div class="bind-right">
+        <template v-if="selectedBind && selectedInst">
+          <div class="bind-right__head">
+            <b>{{ defOf(selectedInst.pluginId).icon }} {{ selectedInst.instanceName }}</b>
+            <el-tag v-if="selectedInst.status !== 1" size="mini" type="danger">已停用</el-tag>
+            <el-tag v-else size="mini" type="success">实例</el-tag>
+            <span class="kfiled">来源插件：{{ defOf(selectedInst.pluginId).code }} · v{{ defOf(selectedInst.pluginId).version }}</span>
+            <span class="kfiled">{{ selectedBind.toolNames.length === 0 ? '未勾选 = 使用当前可用工具全集' : '已勾选 ' + selectedBind.toolNames.length + ' 个工具（子集）' }}</span>
+            <div class="actions">
+              <el-button size="mini" @click="selectAll(true)">全选可用工具</el-button>
+              <el-button size="mini" @click="selectAll(false)">清空（全集）</el-button>
+              <el-button size="mini" type="danger" plain @click="removeBind">移除绑定</el-button>
+            </div>
+          </div>
+          <div v-if="selectedInst.status !== 1" class="kfiled" style="padding:24px 0;text-align:center">
+            该插件实例已停用，当前不可用，Agent 装配时此绑定将被跳过。
+          </div>
+          <div v-else style="border:1px solid var(--border);border-radius:8px">
+            <div v-for="t in defOf(selectedInst.pluginId).tools" :key="t.name"
+                 @click="canUse(t) && toggleTool(t.name)"
+                 :style="{ cursor: canUse(t) ? 'pointer' : 'not-allowed', opacity: canUse(t) ? 1 : .45 }"
+                 class="tool-row">
+              <el-checkbox :value="selectedBind.toolNames.includes(t.name)" :disabled="!canUse(t)" style="margin-right:2px"></el-checkbox>
+              <div class="tool-name">{{ t.name }}</div>
+              <div class="tool-desc">{{ t.description }}</div>
+              <span class="kfiled" style="white-space:nowrap">{{ canUse(t) ? (selectedBind.toolNames.includes(t.name) ? '已勾选' : '未勾选（全集含此工具）') : '已被实例关闭' }}</span>
+            </div>
+          </div>
+          <div class="kfiled" style="padding-top:10px">勾选范围 = 该实例当前开放的工具（交集语义：Agent 不能放大能力，被实例关闭的工具无法勾选）。</div>
+        </template>
+        <div v-else class="kfiled" style="padding:60px 0;text-align:center">左侧选择一个插件实例后，在此勾选该 Agent 可用的工具。</div>
+      </div>
+    </div>
+    <span slot="footer">
+      <el-button size="small" @click="bindVisible = false">取消</el-button>
+      <el-button type="primary" size="small" @click="saveBinds">保存配置</el-button>
+    </span>
+  </el-dialog>
+</div>
+
+<script>
+/* ================= 静态数据（对应设计文档表结构与种子 SQL） ================= */
+
+// 定义表 ai_plugin_local_category（SQL 种子）—— 插件市场分类，定义表 categoryId 初始化时关联
+const categories = [
+  { id: 1, name: "联网搜索", icon: "🌐", description: "网页搜索、网页读取等联网能力", sortOrder: 1 }
+];
+
+// 定义表 ai_plugin_local（SQL 种子）—— 插件市场里展示的就是这批内置插件定义
+// 初版仅内置 OpenReach 一个插件（联网搜索能力），其余插件随版本迭代按需追加种子
+const plugins = [
+  {
+    id: 1, code: "openreach", name: "OpenReach 联网工具",
+    description: "联网搜索、网页读取、图片搜索与安全 curl 四个本地工具",
+    icon: "🌐", version: "1.0.0", categoryId: 1,
+    impl: "cloud.changlu.agentforge.service.plugins.openreach.OpenReachLocalPluginProvider",
+    hasParam: true,
+    configSchema: [
+      { name: "baseUrl", label: "OpenReach 服务地址", required: true, desc: "OpenReach 基础地址" },
+      { name: "timeout", label: "请求超时（秒）", required: false, desc: "HTTP 超时时间" }
+    ],
+    defaultConfig: { baseUrl: "https://openreach.example.com", timeout: "30" },
+    tools: [
+      { name: "webSearch",      description: "公开网页搜索，返回候选结果(title/url/snippet)", sortOrder: 1 },
+      { name: "webImageSearch", description: "公开网页图片搜索", sortOrder: 2 },
+      { name: "webRead",        description: "读取公开网页正文", sortOrder: 3 },
+      { name: "webCurl",        description: "安全只读 curl（GitHub API / 公开 JSON / 源码）", sortOrder: 4 }
+    ]
+  }
+];
+
+new Vue({
+  el: "#app",
+  data: {
+    plugins,
+    categories,
+    // 用户安装表 ai_plugin_local_install：插件实例列表（默认空）
+    installedPlugins: [],
+    instSeq: 1,
+    // 实例列表查询条件（搜索 + 分页）
+    instKeyword: "", instPage: 1, instPageSize: 6,
+    // Agent 绑定：List<LocalToolConfig>{pluginId(实例id), toolNames[]}
+    agentBinds: [],
+    selectedBindIdx: -1,
+    // 弹窗状态
+    marketVisible: false, marketPage: 1, marketPageSize: 6, marketCategory: null, marketKeyword: "",
+    createVisible: false, createDef: null, createForm: { instanceName: "", config: {} },
+    manageVisible: false, manageInst: null, manageForm: { instanceName: "", config: {} },
+    bindVisible: false
+  },
+  computed: {
+    // 实例列表：按关键字（实例名称 / 插件名称、描述）模糊过滤
+    filteredInst() {
+      const kw = (this.instKeyword || "").trim().toLowerCase();
+      if (!kw) return this.installedPlugins;
+      return this.installedPlugins.filter(row => {
+        const def = this.defOf(row.pluginId) || {};
+        return [row.instanceName, def.name, def.description]
+          .join(" ").toLowerCase().includes(kw);
+      });
+    },
+    instPageData() {
+      const start = (this.instPage - 1) * this.instPageSize;
+      return this.filteredInst.slice(start, start + this.instPageSize);
+    },
+    instTotalPage() {
+      return Math.max(1, Math.ceil(this.filteredInst.length / this.instPageSize));
+    },
+    // 按分类 + 关键字过滤后的市场插件（分类来自 ai_plugin_local_category 种子）
+    // 关键字只模糊匹配插件标题（name）与描述（description），不区分大小写
+    filteredMarket() {
+      const kw = (this.marketKeyword || "").trim().toLowerCase();
+      return this.plugins.filter(p => {
+        if (this.marketCategory !== null && p.categoryId !== this.marketCategory) return false;
+        if (!kw) return true;
+        return [p.name, p.description].join(" ").toLowerCase().includes(kw);
+      });
+    },
+    marketPageData() {
+      const start = (this.marketPage - 1) * this.marketPageSize;
+      return this.filteredMarket.slice(start, start + this.marketPageSize);
+    },
+    marketTotalPage() {
+      return Math.max(1, Math.ceil(this.filteredMarket.length / this.marketPageSize));
+    },
+    manageDef() { return this.manageInst ? this.defOf(this.manageInst.pluginId) : null; },
+    selectedBind() { return this.agentBinds[this.selectedBindIdx] || null; },
+    selectedInst() {
+      if (!this.selectedBind) return null;
+      return this.instOf(this.selectedBind.instId);
+    }
+  },
+  methods: {
+    defOf(pluginId) { return this.plugins.find(p => p.id === pluginId); },
+    catOf(categoryId) { return this.categories.find(c => c.id === categoryId); },
+    instOf(instId) { return this.installedPlugins.find(i => i.id === instId); },
+    createdCountOf(pluginId) { return this.installedPlugins.filter(i => i.pluginId === pluginId).length; },
+    bindCountOf(instId) { return this.agentBinds.filter(b => b.instId === instId).length; },
+    enabledCount(inst) {
+      return this.defOf(inst.pluginId).tools.filter(t => this.toolEnabled(inst, t.name)).length;
+    },
+    // 工具开关判定：创建即全开，tool_states 只存关闭项
+    toolEnabled(inst, toolName) {
+      if (!inst || inst.status !== 1) return false;
+      if (inst.toolStates[toolName] === 0) return false;
+      return true;
+    },
+
+    /* ===== 我的本地插件（列表搜索 + el-pagination 分页） ===== */
+    onInstKeywordChange() {
+      this.instPage = 1;
+    },
+    changeInstSize(size) {
+      this.instPageSize = size;
+      this.instPage = 1;
+    },
+    changeInstPage(page) {
+      this.instPage = page;
+    },
+    // 删除/搜索后当前页可能越界，回落到最后一个有效页
+    clampInstPage() {
+      if (this.instPage > this.instTotalPage) this.instPage = this.instTotalPage;
+    },
+
+    /* ===== 插件市场（分类 + 搜索 + 卡片网格 + el-pagination 分页） ===== */
+    openMarket() { this.marketPage = 1; this.marketCategory = null; this.marketKeyword = ""; this.marketVisible = true; },
+    onMarketKeywordChange() {
+      this.marketPage = 1;
+      this.scrollMarketTop();
+    },
+    selectMarketCategory(catId) {
+      this.marketCategory = catId;
+      this.marketPage = 1;
+      this.scrollMarketTop();
+    },
+    changeMarketSize(size) {
+      this.marketPageSize = size;
+      this.marketPage = 1;
+      this.scrollMarketTop();
+    },
+    changeMarketPage(page) {
+      this.marketPage = page;
+      this.scrollMarketTop();
+    },
+    scrollMarketTop() {
+      this.$nextTick(() => {
+        if (this.$refs.marketScroll) this.$refs.marketScroll.scrollTop = 0;
+      });
+    },
+
+    /* ===== 快速安装（新建弹窗） ===== */
+    openCreate(row) {
+      this.createDef = row;
+      const seq = this.createdCountOf(row.id) + 1;
+      const config = {};
+      if (row.hasParam) {
+        for (const f of row.configSchema) config[f.name] = row.defaultConfig[f.name] ?? "";
+      }
+      this.createForm = { instanceName: `${row.name}-${seq}`, config };
+      this.createVisible = true;
+    },
+    createInstance() {
+      const p = this.createDef;
+      const name = (this.createForm.instanceName || "").trim();
+      if (!name) return this.$message.warning("请填写实例名称");
+      let config = null;
+      if (p.hasParam) {
+        config = {};
+        for (const f of p.configSchema) {
+          const v = (this.createForm.config[f.name] || "").trim();
+          if (f.required && !v) return this.$message.warning(`「${f.label}」为必填项`);
+          config[f.name] = v || (p.defaultConfig[f.name] ?? "");
+        }
+      }
+      // 安装：plugin_config = 表单值（默认 = default_config），tool_states = 空（全部工具默认开启）
+      this.installedPlugins.unshift({
+        id: this.instSeq++, pluginId: p.id, instanceName: name,
+        pluginConfig: config, toolStates: {}, status: 1
+      });
+      this.createVisible = false;
+      this.marketVisible = false;
+      // 新实例置顶 + 回到第 1 页，避免分页后新记录落在末页看不到
+      this.instKeyword = "";
+      this.instPage = 1;
+      this.$message.success(`插件实例「${name}」创建成功，已加入本地插件列表，可在 Agent 配置中绑定`);
+    },
+
+    /* ===== 实例管理 ===== */
+    openManage(row) {
+      this.manageInst = row;
+      const config = {};
+      if (this.defOf(row.pluginId).hasParam) {
+        for (const f of this.defOf(row.pluginId).configSchema) config[f.name] = row.pluginConfig[f.name] ?? "";
+      }
+      this.manageForm = { instanceName: row.instanceName, config };
+      this.manageVisible = true;
+    },
+    switchTool(toolName, checked) {
+      const inst = this.manageInst;
+      if (checked) delete inst.toolStates[toolName];   // 开启 = 移除关闭记录（默认即开启）
+      else inst.toolStates[toolName] = 0;              // 关闭 = 记录到 tool_states
+    },
+    saveManage() {
+      const inst = this.manageInst;
+      const p = this.defOf(inst.pluginId);
+      const name = (this.manageForm.instanceName || "").trim();
+      if (!name) return this.$message.warning("实例名称不能为空");
+      inst.instanceName = name;
+      if (p.hasParam) {
+        const merged = { ...(p.defaultConfig || {}) };   // 未提交可选项回落 default_config 合并
+        for (const f of p.configSchema) {
+          const v = (this.manageForm.config[f.name] || "").trim();
+          if (f.required && !v) return this.$message.warning(`「${f.label}」为必填项`);
+          if (v !== "") merged[f.name] = v;
+        }
+        inst.pluginConfig = merged;
+      }
+      this.manageVisible = false;
+      this.$message.success("配置已保存（LocalPluginInstanceFactory 缓存失效）");
+    },
+    toggleStatus(row) {
+      row.status = row.status === 1 ? 0 : 1;
+      this.$message.success(row.status === 1 ? "插件实例已启用（Agent 装配恢复可见）" : "插件实例已停用（Agent 装配整体跳过）");
+    },
+    uninstall(row) {
+      this.$confirm(`确定删除插件实例「${row.instanceName}」？（install 软删，可随时在市场重新创建）`, "删除插件实例", { type: "warning" })
+        .then(() => {
+          this.installedPlugins = this.installedPlugins.filter(i => i.id !== row.id);
+          this.agentBinds = this.agentBinds.filter(b => b.instId !== row.id);
+          // 删除后当前页可能越界（末页只剩最后一条时），回落到最后有效页
+          this.$nextTick(this.clampInstPage);
+          this.$message.success("已删除");
+        })
+        .catch(() => {});
+    },
+
+    /* ===== Agent 绑定（左列表 + 右勾选） ===== */
+    openBind() {
+      if (this.selectedBindIdx >= this.agentBinds.length) this.selectedBindIdx = this.agentBinds.length - 1;
+      this.bindVisible = true;
+    },
+    addBind() {
+      const enabled = this.installedPlugins.filter(i => i.status === 1);
+      const unbound = enabled.filter(i => !this.agentBinds.some(b => b.instId === i.id));
+      if (!unbound.length) return this.$message.warning("没有可绑定的插件实例，请先通过「插件市场」创建");
+      this.agentBinds.push({ instId: unbound[0].id, toolNames: [] });   // 默认空 = 全集
+      this.selectedBindIdx = this.agentBinds.length - 1;
+    },
+    removeBind() {
+      if (this.selectedBindIdx < 0) return;
+      this.agentBinds.splice(this.selectedBindIdx, 1);
+      if (this.selectedBindIdx >= this.agentBinds.length) this.selectedBindIdx = this.agentBinds.length - 1;
+    },
+    canUse(tool) {
+      return this.toolEnabled(this.selectedInst, tool.name);
+    },
+    toggleTool(toolName) {
+      const names = this.selectedBind.toolNames;
+      const i = names.indexOf(toolName);
+      i >= 0 ? names.splice(i, 1) : names.push(toolName);
+    },
+    selectAll(all) {
+      this.selectedBind.toolNames = all
+        ? this.defOf(this.selectedInst.pluginId).tools.filter(t => this.canUse(t)).map(t => t.name)
+        : [];
+    },
+    saveBinds() {
+      this.bindVisible = false;
+      this.$message.success("绑定配置已保存（PluginConfig.localPlugins）");
+    }
+  }
+});
+</script>
+</body>
+</html>
