@@ -82,7 +82,7 @@ public final class Workspace {
         try {
             Path real = candidate.toRealPath();
             if (!real.startsWith(root)) {
-                throw new IllegalArgumentException("path escapes workspace: " + path);
+                throw new IllegalArgumentException(escapeMessage(path));
             }
             return real;
         } catch (IOException e) {
@@ -94,9 +94,14 @@ public final class Workspace {
         Path candidate = path.isAbsolute() ? path : root.resolve(path);
         candidate = candidate.toAbsolutePath().normalize();
         if (!candidate.startsWith(root)) {
-            throw new IllegalArgumentException("path escapes workspace: " + path);
+            throw new IllegalArgumentException(escapeMessage(path));
         }
         return candidate;
+    }
+
+    /** 越界报错带上工作空间根路径，避免模型靠猜绝对路径撞边界后再多花一轮定位。 */
+    private String escapeMessage(Object path) {
+        return "path escapes workspace: " + path + "; workspace root is " + root;
     }
 
     private static boolean isBlank(String value) {

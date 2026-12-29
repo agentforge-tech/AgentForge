@@ -19,7 +19,14 @@ public final class WindowsPlatformTools {
             value =
                     "Run a foreground shell command in the workspace using the host operating system shell. "
                             + "Background jobs are not supported.")
-    public String bash(@P(name = "command", value = "Shell command to execute") String command) {
-        return commands.execute(command).toString();
+    public String bash(
+            @P(name = "command", value = "Shell command to execute") String command,
+            @P(
+                            name = "timeout_seconds",
+                            value = "Optional timeout in seconds (default 30)",
+                            required = false)
+                    Integer timeoutSeconds) {
+        long millis = timeoutSeconds == null || timeoutSeconds <= 0 ? -1L : timeoutSeconds * 1000L;
+        return commands.execute(command, millis).toString();
     }
 }

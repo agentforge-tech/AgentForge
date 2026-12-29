@@ -144,7 +144,7 @@ public final class LocalRuntimeTools implements RuntimeTools {
         if (!platform.supports(LocalTool.GLOB)) {
             throw new IllegalStateException("LOCAL_TOOL_UNAVAILABLE: glob");
         }
-        return new UnixPlatformTools(workspace, limits, commands, platform).glob(pattern);
+        return files.glob(pattern);
     }
 
     public String rg(String pattern, String path) {

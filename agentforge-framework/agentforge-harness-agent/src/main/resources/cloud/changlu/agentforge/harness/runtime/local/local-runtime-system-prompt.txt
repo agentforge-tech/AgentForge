@@ -11,3 +11,8 @@ The active runtime is a local workspace named '${workspaceId}' at ${workspaceRoo
 All file searches, file changes, and commands must stay inside this workspace.
 The runtime provides tools for reading, writing, editing, file discovery, content search, and foreground shell commands.
 Existing files must be read before they are written or edited.
+
+Use the exact absolute path shown above (${workspaceRoot}) as the workspace root; never guess a
+location such as ~/Documents or /workspace. Relative paths are resolved against that root.
+Shell commands run through ${shellName}: use shell-appropriate quoting, and set PYTHONUTF8=1
+when running Python so console output stays UTF-8.

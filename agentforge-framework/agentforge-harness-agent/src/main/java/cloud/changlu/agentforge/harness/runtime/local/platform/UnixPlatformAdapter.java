@@ -33,6 +33,11 @@ public final class UnixPlatformAdapter implements LocalPlatformAdapter {
     }
 
     @Override
+    public String shellName() {
+        return shell;
+    }
+
+    @Override
     public boolean supports(LocalTool tool) {
         return tool != null && SUPPORTED_TOOLS.contains(tool);
     }

@@ -11,6 +11,12 @@ public interface LocalPlatformAdapter {
 
     String logicalPath(Path path);
 
+    /** 当前宿主 shell 的显示名称，用于系统提示中说明命令语法。 */
+    default String shellName() {
+        List<String> command = shellCommand("");
+        return command.isEmpty() ? "unknown" : command.get(0);
+    }
+
     /** 当前平台是否支持指定本地工具。 */
     boolean supports(LocalTool tool);
 

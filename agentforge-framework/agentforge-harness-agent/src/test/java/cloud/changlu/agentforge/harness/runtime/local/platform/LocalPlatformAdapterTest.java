@@ -26,9 +26,17 @@ public class LocalPlatformAdapterTest {
     @Test
     public void windowAdapterUsesPowerShellByDefaultAndDisablesUnverifiedTools() {
         WindowsPlatformAdapter adapter = new WindowsPlatformAdapter();
-        assertEquals(
-                Arrays.asList("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", "dir"),
-                adapter.shellCommand("dir"));
+        java.util.List<String> command = adapter.shellCommand("dir");
+        assertEquals("powershell.exe", command.get(0));
+        assertTrue(command.contains("-EncodedCommand"));
+        assertFalse(command.contains("-Command"));
+        int index = command.indexOf("-EncodedCommand");
+        String decoded =
+                new String(
+                        java.util.Base64.getDecoder().decode(command.get(index + 1)),
+                        java.nio.charset.StandardCharsets.UTF_16LE);
+        assertTrue(decoded.contains("dir"));
+        assertTrue(decoded.contains("[Console]::OutputEncoding"));
         assertEquals(
                 "C:/work/src/Main.java",
                 adapter.logicalPath(Paths.get("C:\\work\\src\\Main.java")));
@@ -37,7 +45,7 @@ public class LocalPlatformAdapterTest {
         assertTrue(adapter.supports("edit"));
         assertTrue(adapter.supports("grep"));
         assertTrue(adapter.supports("bash"));
-        assertFalse(adapter.supports("glob"));
+        assertTrue(adapter.supports("glob"));
         assertFalse(adapter.supports("rg"));
     }
 

@@ -3,19 +3,11 @@ package cloud.changlu.agentforge.harness.runtime.local.tool.unix;
 import cloud.changlu.agentforge.harness.runtime.local.command.CommandExecutor;
 import cloud.changlu.agentforge.harness.runtime.local.platform.LocalPlatformAdapter;
 import cloud.changlu.agentforge.harness.runtime.local.tool.SandboxLimits;
-import cloud.changlu.agentforge.harness.runtime.local.tool.common.LocalWorkspaceFiles;
-import cloud.changlu.agentforge.harness.runtime.local.tool.common.LogicalGlobMatcher;
 import cloud.changlu.agentforge.harness.runtime.local.workspace.Workspace;
 import cloud.changlu.agentforge.model.tool.P;
 import cloud.changlu.agentforge.model.tool.Tool;
 
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.stream.Stream;
 
 /** Unix-only tools that are not enabled on Windows yet. */
 public final class UnixPlatformTools {
@@ -33,30 +25,6 @@ public final class UnixPlatformTools {
         this.limits = limits;
         this.commands = commands;
         this.platform = platform;
-    }
-
-    @Tool(name = "glob", value = "Find workspace files using a glob pattern such as **/*.java.")
-    public String glob(
-            @P(name = "pattern", value = "Glob pattern relative to the workspace") String pattern) {
-        if (pattern == null || pattern.trim().isEmpty()) {
-            throw new IllegalArgumentException("pattern must not be blank");
-        }
-        final LogicalGlobMatcher matcher = new LogicalGlobMatcher(pattern);
-        List<String> matches = new ArrayList<String>();
-        try (Stream<Path> paths = Files.walk(workspace.root())) {
-            java.util.Iterator<Path> iterator = paths.iterator();
-            while (iterator.hasNext() && matches.size() < limits.maxSearchResults()) {
-                Path file = iterator.next();
-                String logical = platform.logicalPath(workspace.root().relativize(file));
-                if (Files.isRegularFile(file) && matcher.matches(logical)) {
-                    matches.add(logical);
-                }
-            }
-        } catch (IOException e) {
-            throw LocalWorkspaceFiles.failure("glob failed", e);
-        }
-        Collections.sort(matches);
-        return LocalWorkspaceFiles.join(matches);
     }
 
     @Tool(name = "rg", value = "Run ripgrep inside the workspace and return matching lines.")
@@ -77,7 +45,19 @@ public final class UnixPlatformTools {
             name = "bash",
             value =
                     "Run a foreground shell command in the workspace. Background jobs are not supported.")
-    public String bash(@P(name = "command", value = "Shell command to execute") String command) {
-        return commands.execute(command).toString();
+    public String bash(
+            @P(name = "command", value = "Shell command to execute") String command,
+            @P(
+                            name = "timeout_seconds",
+                            value = "Optional timeout in seconds (default 30)",
+                            required = false)
+                    Integer timeoutSeconds) {
+        return commands.execute(command, timeoutMillis(timeoutSeconds)).toString();
+    }
+
+    /** 将可选超时秒数转换为毫秒；未提供或非正数时回退到运行时默认超时。 */
+    static long timeoutMillis(Integer timeoutSeconds) {
+        if (timeoutSeconds == null || timeoutSeconds <= 0) return -1L;
+        return timeoutSeconds * 1000L;
     }
 }

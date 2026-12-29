@@ -32,8 +32,8 @@ public final class LocalRuntime implements Runtime {
         }
         this.workspace = builder.workspace;
         this.options = builder.options == null ? LocalRuntimeOptions.defaults() : builder.options;
-        this.defaultSystemPrompt = renderDefaultSystemPrompt(workspace);
         this.platform = LocalPlatformAdapters.detect(options.shell());
+        this.defaultSystemPrompt = renderDefaultSystemPrompt(workspace, platform);
         this.tools = LocalToolSetFactory.create(workspace, options, platform);
     }
 
@@ -71,10 +71,12 @@ public final class LocalRuntime implements Runtime {
         return defaultSystemPrompt;
     }
 
-    private static String renderDefaultSystemPrompt(Workspace workspace) {
+    private static String renderDefaultSystemPrompt(
+            Workspace workspace, LocalPlatformAdapter platform) {
         Map<String, Object> variables = new HashMap<String, Object>();
         variables.put("workspaceId", workspace.id());
         variables.put("workspaceRoot", workspace.root());
+        variables.put("shellName", platform.shellName());
         return PromptTemplateRenderer.renderResource(
                 LocalRuntime.class, DEFAULT_SYSTEM_PROMPT_TEMPLATE, variables);
     }

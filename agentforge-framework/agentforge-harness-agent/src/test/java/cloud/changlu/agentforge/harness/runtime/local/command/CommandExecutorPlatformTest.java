@@ -54,4 +54,55 @@ public class CommandExecutorPlatformTest {
             executor.close();
         }
     }
+
+    @Test
+    public void decodesUtf8OutputAndFallsBackToGbkForLegacyOutput() {
+        String chinese = "预算申请表 中文输出";
+        assertEquals(
+                chinese,
+                CommandExecutor.decode(chinese.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        // 模拟 Windows 中文控制台输出的 GBK 字节，UTF-8 严格解码会失败并回退到 GBK
+        byte[] gbk = chinese.getBytes(java.nio.charset.Charset.forName("GBK"));
+        assertEquals(chinese, CommandExecutor.decode(gbk));
+    }
+
+    @Test
+    public void timeoutKeepsPartialOutputAndReportsTimedOut() throws Exception {
+        Workspace workspace =
+                Workspace.builder()
+                        .root(temporaryFolder.newFolder("timeout-command").toPath())
+                        .build();
+        CommandExecutor executor =
+                new CommandExecutor(
+                        workspace,
+                        LocalRuntimeOptions.builder().commandTimeoutMillis(500).build(),
+                        new UnixPlatformAdapter("/bin/sh"));
+        try {
+            CommandResult result = executor.execute("/bin/sh", Arrays.asList("-c", "sleep 5"));
+            assertTrue(result.timedOut());
+            assertTrue(result.output().contains("timed out"));
+        } finally {
+            executor.close();
+        }
+    }
+
+    @Test
+    public void explicitTimeoutOverridesDefault() throws Exception {
+        Workspace workspace =
+                Workspace.builder()
+                        .root(temporaryFolder.newFolder("explicit-timeout").toPath())
+                        .build();
+        CommandExecutor executor =
+                new CommandExecutor(
+                        workspace,
+                        LocalRuntimeOptions.builder().commandTimeoutMillis(60000).build(),
+                        new UnixPlatformAdapter("/bin/sh"));
+        try {
+            CommandResult result =
+                    executor.execute("/bin/sh", Arrays.asList("-c", "sleep 5"), 500L);
+            assertTrue(result.timedOut());
+        } finally {
+            executor.close();
+        }
+    }
 }

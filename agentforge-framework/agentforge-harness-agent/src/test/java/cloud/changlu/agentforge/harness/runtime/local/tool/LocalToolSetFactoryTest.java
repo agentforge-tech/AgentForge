@@ -20,7 +20,7 @@ public class LocalToolSetFactoryTest {
     @Rule public TemporaryFolder temporaryFolder = new TemporaryFolder();
 
     @Test
-    public void windowsRegistersCommonAndShellButNotGlobOrRg() throws Exception {
+    public void windowsRegistersCommonGlobAndShellButNotRg() throws Exception {
         Workspace workspace =
                 Workspace.builder()
                         .root(temporaryFolder.newFolder("windows-tools").toPath())
@@ -35,7 +35,7 @@ public class LocalToolSetFactoryTest {
             assertTrue(names.contains("edit"));
             assertTrue(names.contains("grep"));
             assertTrue(names.contains("bash"));
-            assertFalse(names.contains("glob"));
+            assertTrue(names.contains("glob"));
             assertFalse(names.contains("rg"));
         } finally {
             tools.close();
@@ -69,12 +69,8 @@ public class LocalToolSetFactoryTest {
                 LocalToolSetFactory.create(
                         workspace, LocalRuntimeOptions.defaults(), new WindowsPlatformAdapter());
         try {
-            try {
-                tools.glob("**/*.txt");
-                throw new AssertionError("glob must be unavailable");
-            } catch (IllegalStateException expected) {
-                assertTrue(expected.getMessage().contains("LOCAL_TOOL_UNAVAILABLE: glob"));
-            }
+            // glob 已由纯 JDK 实现下沉为跨平台工具，Windows 下可直接使用（空目录返回 No matches）
+            assertTrue(tools.glob("**/*.txt").contains("No matches"));
             try {
                 tools.rg("x", ".");
                 throw new AssertionError("rg must be unavailable");

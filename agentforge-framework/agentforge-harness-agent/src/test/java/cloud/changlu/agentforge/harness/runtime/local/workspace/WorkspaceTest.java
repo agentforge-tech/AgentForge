@@ -30,6 +30,20 @@ public class WorkspaceTest {
             fail("path traversal must be rejected");
         } catch (IllegalArgumentException expected) {
             assertTrue(expected.getMessage().contains("escapes workspace"));
+            assertTrue(expected.getMessage().contains(root.toRealPath().toString()));
+        }
+    }
+
+    @Test
+    public void escapeMessageAlsoAppliesToCreatePaths() throws Exception {
+        Path root = temporaryFolder.newFolder("workspace-create").toPath();
+        Workspace workspace = Workspace.builder().root(root).build();
+        try {
+            workspace.resolveForCreate("../outside-new.txt");
+            fail("path traversal must be rejected");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("escapes workspace"));
+            assertTrue(expected.getMessage().contains(root.toRealPath().toString()));
         }
     }
 

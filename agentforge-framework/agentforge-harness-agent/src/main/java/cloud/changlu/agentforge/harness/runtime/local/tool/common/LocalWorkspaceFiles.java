@@ -265,6 +265,39 @@ public final class LocalWorkspaceFiles {
         return join(results);
     }
 
+    /**
+     * 用逻辑相对路径匹配工作空间内的文件（纯 JDK 实现，跨平台一致）。
+     *
+     * <p>模式使用 {@code /} 分隔的相对路径，例如 {@code **}{@code /*.java}；结果按逻辑路径排序， 最多返回 {@link
+     * SandboxLimits#maxSearchResults()} 条。实现只依赖 {@link Files#walk}， 不调用宿主 shell，因此在 Windows 上同样可用。
+     *
+     * @param pattern 相对工作空间的 glob 模式
+     * @return 匹配到的逻辑路径列表；无匹配时返回 {@code No matches}
+     */
+    @Tool(name = "glob", value = "Find workspace files using a glob pattern such as **/*.java.")
+    public String glob(
+            @P(name = "pattern", value = "Glob pattern relative to the workspace") String pattern) {
+        if (pattern == null || pattern.trim().isEmpty()) {
+            throw new IllegalArgumentException("pattern must not be blank");
+        }
+        final LogicalGlobMatcher matcher = new LogicalGlobMatcher(pattern);
+        List<String> matches = new ArrayList<String>();
+        try (Stream<Path> paths = Files.walk(workspace.root())) {
+            java.util.Iterator<Path> iterator = paths.iterator();
+            while (iterator.hasNext() && matches.size() < limits.maxSearchResults()) {
+                Path file = iterator.next();
+                String relative = logical(workspace.root().relativize(file));
+                if (Files.isRegularFile(file) && matcher.matches(relative)) {
+                    matches.add(relative);
+                }
+            }
+        } catch (IOException e) {
+            throw failure("glob failed", e);
+        }
+        Collections.sort(matches);
+        return join(matches);
+    }
+
     /** 将物理相对路径转换成工具输出使用的逻辑路径（统一使用 {@code /}）。 */
     private static String logical(Path path) {
         return path.toString().replace('\\', '/');
