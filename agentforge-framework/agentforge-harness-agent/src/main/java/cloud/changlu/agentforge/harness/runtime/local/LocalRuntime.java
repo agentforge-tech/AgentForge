@@ -5,7 +5,10 @@ import cloud.changlu.agentforge.harness.runtime.RuntimeOptions;
 import cloud.changlu.agentforge.harness.runtime.RuntimeTools;
 import cloud.changlu.agentforge.harness.runtime.RuntimeType;
 import cloud.changlu.agentforge.harness.runtime.local.config.LocalRuntimeOptions;
+import cloud.changlu.agentforge.harness.runtime.local.platform.LocalPlatformAdapter;
+import cloud.changlu.agentforge.harness.runtime.local.platform.LocalPlatformAdapters;
 import cloud.changlu.agentforge.harness.runtime.local.tool.LocalRuntimeTools;
+import cloud.changlu.agentforge.harness.runtime.local.tool.LocalToolSetFactory;
 import cloud.changlu.agentforge.harness.runtime.local.workspace.Workspace;
 import cloud.changlu.agentforge.harness.runtime.prompt.PromptTemplateRenderer;
 
@@ -20,6 +23,7 @@ public final class LocalRuntime implements Runtime {
     private final Workspace workspace;
     private final LocalRuntimeOptions options;
     private final LocalRuntimeTools tools;
+    private final LocalPlatformAdapter platform;
     private final String defaultSystemPrompt;
 
     private LocalRuntime(Builder builder) {
@@ -29,7 +33,8 @@ public final class LocalRuntime implements Runtime {
         this.workspace = builder.workspace;
         this.options = builder.options == null ? LocalRuntimeOptions.defaults() : builder.options;
         this.defaultSystemPrompt = renderDefaultSystemPrompt(workspace);
-        this.tools = new LocalRuntimeTools(workspace, options);
+        this.platform = LocalPlatformAdapters.detect(options.shell());
+        this.tools = LocalToolSetFactory.create(workspace, options, platform);
     }
 
     public static Builder builder() {
@@ -54,6 +59,11 @@ public final class LocalRuntime implements Runtime {
     @Override
     public RuntimeTools tools() {
         return tools;
+    }
+
+    /** Host platform selected when this runtime was built. */
+    public LocalPlatformAdapter platform() {
+        return platform;
     }
 
     @Override

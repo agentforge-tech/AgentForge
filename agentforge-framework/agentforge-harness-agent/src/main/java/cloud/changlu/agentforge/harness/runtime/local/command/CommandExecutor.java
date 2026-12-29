@@ -1,12 +1,16 @@
 package cloud.changlu.agentforge.harness.runtime.local.command;
 
 import cloud.changlu.agentforge.harness.runtime.local.config.LocalRuntimeOptions;
+import cloud.changlu.agentforge.harness.runtime.local.platform.LocalPlatformAdapter;
+import cloud.changlu.agentforge.harness.runtime.local.platform.LocalPlatformAdapters;
 import cloud.changlu.agentforge.harness.runtime.local.workspace.Workspace;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
@@ -16,13 +20,24 @@ public final class CommandExecutor implements AutoCloseable {
 
     private final Workspace workspace;
     private final LocalRuntimeOptions options;
+    private final LocalPlatformAdapter platform;
     private final Set<Process> active =
             java.util.Collections.newSetFromMap(new ConcurrentHashMap<Process, Boolean>());
     private volatile boolean closed;
 
     public CommandExecutor(Workspace workspace, LocalRuntimeOptions options) {
+        this(workspace, options, LocalPlatformAdapters.detect(options.shell()));
+    }
+
+    public CommandExecutor(
+            Workspace workspace, LocalRuntimeOptions options, LocalPlatformAdapter platform) {
         this.workspace = workspace;
         this.options = options;
+        this.platform = platform;
+    }
+
+    public LocalPlatformAdapter platformAdapter() {
+        return platform;
     }
 
     public CommandResult execute(String command) {
@@ -30,10 +45,26 @@ public final class CommandExecutor implements AutoCloseable {
         if (command == null || command.trim().isEmpty()) {
             throw new IllegalArgumentException("command must not be blank");
         }
+        return executeCommandLine(platform.shellCommand(command));
+    }
+
+    /** Executes an executable directly with arguments, without an intermediate shell. */
+    public CommandResult execute(String executable, List<String> arguments) {
+        if (closed) throw new IllegalStateException("command executor is closed");
+        if (executable == null || executable.trim().isEmpty()) {
+            throw new IllegalArgumentException("executable must not be blank");
+        }
+        List<String> commandLine = new ArrayList<String>();
+        commandLine.add(executable);
+        if (arguments != null) commandLine.addAll(arguments);
+        return executeCommandLine(commandLine);
+    }
+
+    private CommandResult executeCommandLine(List<String> commandLine) {
         Process process = null;
         try {
             process =
-                    new ProcessBuilder(options.shell(), "-lc", command)
+                    new ProcessBuilder(commandLine)
                             .directory(workspace.workingDirectory().toFile())
                             .redirectErrorStream(true)
                             .start();
