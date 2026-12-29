@@ -8,7 +8,10 @@ package cloud.changlu.agentforge.service.modules.model.enums;
  */
 public enum LlmProviderEnum {
     OPENAI(1, "OpenAI"),
-    ANTHROPIC(2, "Anthropic");
+    ANTHROPIC(2, "Anthropic"),
+    DEEPSEEK(3, "DeepSeek"),
+    DASHSCOPE(4, "DashScope"),
+    XINFERENCE(5, "Xinference");
 
     private final int code;
     private final String desc;

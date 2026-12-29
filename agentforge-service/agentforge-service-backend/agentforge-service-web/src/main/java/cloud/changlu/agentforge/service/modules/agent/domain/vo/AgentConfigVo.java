@@ -21,6 +21,7 @@ public class AgentConfigVo {
     private Integer chatMemoryMaxMessages;
     private PluginConfig pluginConfig;
     private AgentCapabilityConfig capabilityConfig;
+    private java.util.List<Long> knowledgeIds;
     private Integer publish;
     private Date lastPublishTime;
     private Long submittedVersionNo;
@@ -132,6 +133,14 @@ public class AgentConfigVo {
 
     public void setCapabilityConfig(AgentCapabilityConfig capabilityConfig) {
         this.capabilityConfig = capabilityConfig;
+    }
+
+    public java.util.List<Long> getKnowledgeIds() {
+        return knowledgeIds;
+    }
+
+    public void setKnowledgeIds(java.util.List<Long> knowledgeIds) {
+        this.knowledgeIds = knowledgeIds;
     }
 
     public Integer getPublish() {

@@ -35,6 +35,13 @@ public interface LlmConstant {
      */
     String REASONING_EFFORT = "reasoningEffort";
 
+    // Embedding 相关参数
+    /** 单次 embedding 请求的最大分段数，超出的分段按批次切分后合并返回。 */
+    String EMBEDDING_BATCH_SIZE = "embeddingBatchSize";
+
+    /** Embedding 向量维度，部分厂商（如 OpenAI text-embedding-3）支持在请求侧显式指定。 */
+    String EMBEDDING_DIMENSIONS = "dimensions";
+
     // FIM 补全相关参数
     /** 停止符，多个值用 {@code |} 分隔。行内补全必须设置，否则模型可能一次吐出整个类。 */
     String STOP = "stop";

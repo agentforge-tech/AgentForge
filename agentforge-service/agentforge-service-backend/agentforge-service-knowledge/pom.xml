@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>cloud.changlu.agentforge</groupId>
+        <artifactId>agentforge-service-backend</artifactId>
+        <version>${revision}</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>agentforge-service-knowledge</artifactId>
+    <packaging>pom</packaging>
+    <name>AgentForge :: Service :: Knowledge</name>
+    <description>Knowledge base module: custom knowledge, yuque sync, vector store and agent retrieval tools.</description>
+
+    <modules>
+        <module>agentforge-service-knowledge-dao</module>
+        <module>agentforge-service-knowledge-service</module>
+        <module>agentforge-service-knowledge-web</module>
+        <module>agentforge-service-knowledge-spring-boot-starter</module>
+    </modules>
+
+    <properties>
+        <mybatis-spring-boot.version>2.3.2</mybatis-spring-boot.version>
+        <milvus-sdk.version>2.5.9</milvus-sdk.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>io.milvus</groupId>
+                <artifactId>milvus-sdk-java</artifactId>
+                <version>${milvus-sdk.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.code.gson</groupId>
+                <artifactId>gson</artifactId>
+                <version>2.13.2</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

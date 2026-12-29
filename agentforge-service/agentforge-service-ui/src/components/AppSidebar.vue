@@ -26,6 +26,10 @@
             <AppNavIcon name="models" />
             <span slot="title">模型列表</span>
           </el-menu-item>
+          <el-menu-item index="/knowledge">
+            <AppNavIcon name="agents" />
+            <span slot="title">知识库</span>
+          </el-menu-item>
           <el-submenu index="plugins">
             <template slot="title">
               <AppNavIcon name="plugins" />
@@ -44,6 +48,17 @@
               <span slot="title">本地插件</span>
             </el-menu-item>
           </el-submenu>
+        </el-submenu>
+
+        <el-submenu index="settings">
+          <template slot="title">
+            <AppNavIcon name="settings" />
+            <span>系统设置</span>
+          </template>
+          <el-menu-item index="/settings/knowledge">
+            <AppNavIcon name="agents" />
+            <span slot="title">知识库配置</span>
+          </el-menu-item>
         </el-submenu>
 
         <el-submenu index="agent">
@@ -85,10 +100,11 @@ import AppNavIcon from './AppNavIcon.vue'
 export default {
   name: 'AppSidebar',
   components: { AppNavIcon, AppUserPanel },
-  data: () => ({ defaultOpeneds: ['resources', 'plugins', 'agent', 'schedule'] }),
+  data: () => ({ defaultOpeneds: ['resources', 'plugins', 'settings', 'agent', 'schedule'] }),
   computed: {
     activeIndex() {
       const path = this.$route.path
+      if (path.startsWith('/settings/')) return path
       if (path.startsWith('/agents')) return '/agents'
       if (path === '/mcp') return '/mcp'
       if (path === '/http-plugins') return '/http-plugins'

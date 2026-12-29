@@ -23,6 +23,18 @@ const routes = [
     meta: { title: 'Agent 配置' }
   },
   {
+    path: '/knowledge',
+    name: 'knowledge',
+    component: () => import('../pages/knowledge/KnowledgeListPage.vue'),
+    meta: { title: '知识库' }
+  },
+  {
+    path: '/knowledge/:id',
+    name: 'knowledge-detail',
+    component: () => import('../pages/knowledge/KnowledgeDetailPage.vue'),
+    meta: { title: '知识库详情' }
+  },
+  {
     path: '/mcp',
     name: 'mcp',
     component: () => import('../pages/mcp/McpPage.vue'),
@@ -39,6 +51,12 @@ const routes = [
     name: 'local-plugins',
     component: () => import('../pages/plugins/LocalPluginPage.vue'),
     meta: { title: '本地插件' }
+  },
+  {
+    path: '/settings/knowledge',
+    name: 'settings-knowledge',
+    component: () => import('../pages/settings/KnowledgeSettingsPage.vue'),
+    meta: { title: '知识库配置' }
   },
   {
     path: '/agent-trace',

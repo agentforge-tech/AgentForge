@@ -193,6 +193,29 @@
               </el-collapse>
             </el-form-item>
 
+            <el-form-item label="关联知识库">
+              <div class="agent-mcp-toolbar">
+                <span class="af-form-tip">已关联 {{ form.knowledgeIds.length }} 个知识库</span>
+                <el-button size="mini" icon="el-icon-refresh" :loading="knowledgeLoading" @click="loadKnowledgeOptions">刷新</el-button>
+              </div>
+              <el-select
+                v-model="form.knowledgeIds"
+                multiple
+                filterable
+                clearable
+                placeholder="选择要关联的知识库（可多选）"
+                style="width: 100%"
+              >
+                <el-option
+                  v-for="option in knowledgeOptions"
+                  :key="option.value"
+                  :label="option.label"
+                  :value="option.value"
+                />
+              </el-select>
+              <div class="af-form-tip">关联后 Agent 可在需要时调用知识库工具检索这些知识库（searchKnowledgeDocuments / queryDocumentsDetail / queryDocumentDetailByVisitUrl / browseKnowledgeDirectory）。</div>
+            </el-form-item>
+
             <el-form-item label="MCP 插件">
               <div class="agent-mcp-toolbar">
                 <el-button size="mini" icon="el-icon-folder-add" @click="openMcpPicker">选择 MCP 插件</el-button>
@@ -637,6 +660,7 @@ import { fetchAgentVersions, fetchChatModels, getAgent, getAgentVersion, switchA
 import { fetchMcpPlugins } from '../../api/mcp'
 import { fetchHttpPluginOptions } from '../../api/httpPlugin'
 import { fetchLocalPluginInstanceOptions } from '../../api/localPlugin'
+import { getKnowledgeOptions } from '../../api/knowledge'
 import AgentDebugPanel from './AgentDebugPanel.vue'
 import ImageUploadField from '../../components/ImageUploadField.vue'
 import LocalPluginIcon from '../../components/LocalPluginIcon.vue'
@@ -710,8 +734,11 @@ export default {
         askUserEnabled: false,
         mcpPlugins: [],
         httpPlugins: [],
-        localPlugins: []
+        localPlugins: [],
+        knowledgeIds: []
       },
+      knowledgeOptions: [],
+      knowledgeLoading: false,
       baseline: ''
     }
   },
@@ -784,15 +811,17 @@ export default {
     }
     try {
       // 三个接口并行请求，模型与插件列表失败不影响配置本体
-      const [detail, modelResult, pluginList, httpPluginList, localInstanceList] = await Promise.all([
+      const [detail, modelResult, knowledgeResult, pluginList, httpPluginList, localInstanceList] = await Promise.all([
         getAgent(id),
         fetchChatModels().catch(() => null),
+        getKnowledgeOptions().catch(() => null),
         fetchMcpPlugins('', true).catch(() => null),
         fetchHttpPluginOptions().catch(() => null),
         fetchLocalPluginInstanceOptions().catch(() => null)
       ])
       // /options/models 返回裸数组；数组形态直接用，兼容分页包装形态
-      this.models = Array.isArray(modelResult) ? modelResult : modelResult.data || []
+      this.models = Array.isArray(modelResult) ? modelResult : (modelResult && modelResult.data) || []
+      this.knowledgeOptions = Array.isArray(knowledgeResult) ? knowledgeResult : []
       this.applyDetail(detail)
       this.mcpPlugins = pluginList || []
       this.httpPlugins = httpPluginList || []
@@ -805,6 +834,17 @@ export default {
   },
   methods: {
     backToList() { this.$router.push('/agents') },
+    async loadKnowledgeOptions() {
+      this.knowledgeLoading = true
+      try {
+        const result = await getKnowledgeOptions()
+        this.knowledgeOptions = Array.isArray(result) ? result : []
+      } catch (e) {
+        this.toast('加载知识库选项失败：' + e.message, true)
+      } finally {
+        this.knowledgeLoading = false
+      }
+    },
     applyDetail(detail) {
       this.detail = detail
       this.form = {
@@ -822,7 +862,8 @@ export default {
         askUserEnabled: !!(detail.capabilityConfig && detail.capabilityConfig.askUserEnabled === true),
         mcpPlugins: ((detail.pluginConfig && detail.pluginConfig.mcpPlugins) || []).map((item) => ({ pluginId: item.pluginId, serverIds: item.serverIds || [] })),
         httpPlugins: ((detail.pluginConfig && detail.pluginConfig.httpPlugins) || []).map((item) => ({ pluginId: item.pluginId, pluginMethodIds: item.pluginMethodIds || [] })),
-        localPlugins: ((detail.pluginConfig && detail.pluginConfig.localPlugins) || []).map((item) => ({ pluginId: item.pluginId, toolNames: [...(item.toolNames || [])] }))
+        localPlugins: ((detail.pluginConfig && detail.pluginConfig.localPlugins) || []).map((item) => ({ pluginId: item.pluginId, toolNames: [...(item.toolNames || [])] })),
+        knowledgeIds: Array.isArray(detail.knowledgeIds) ? [...detail.knowledgeIds] : []
       }
       this.applySelectedModelDefaults(false)
       this.baseline = JSON.stringify(this.form)
@@ -1088,8 +1129,8 @@ export default {
       }
       this.saving = true
       try {
-        const { mcpPlugins, httpPlugins, localPlugins, planEnabled, askUserEnabled, ...basicForm } = this.form
-        const detail = await upsertAgent({ ...basicForm, capabilityConfig: { planEnabled, askUserEnabled }, pluginConfig: { mcpPlugins, httpPlugins, localPlugins }, submitVersion, versionRemark: submitVersion ? this.versionRemarkDraft : '' })
+        const { mcpPlugins, httpPlugins, localPlugins, planEnabled, askUserEnabled, knowledgeIds, ...basicForm } = this.form
+        const detail = await upsertAgent({ ...basicForm, knowledgeIds: knowledgeIds || [], capabilityConfig: { planEnabled, askUserEnabled }, pluginConfig: { mcpPlugins, httpPlugins, localPlugins }, submitVersion, versionRemark: submitVersion ? this.versionRemarkDraft : '' })
         this.applyDetail(detail)
         this.toast(submitVersion ? 'Agent 配置已保存并提交 V' + detail.submittedVersionNo : 'Agent 配置已保存')
         if (this.historyVisible) await this.loadVersions()
@@ -1336,10 +1377,11 @@ export default {
           chatMemoryType: memory.type || 1,
           chatMemoryMaxMessages: memoryConfig.maxMessage || 1000,
           planEnabled: !(config.capabilityConfig && config.capabilityConfig.planEnabled === false),
-          askUserEnabled: !!(config.capabilityConfig && config.capabilityConfig.askUserEnabled === true)
+          askUserEnabled: !!(config.capabilityConfig && config.capabilityConfig.askUserEnabled === true),
+          knowledgeIds: (config.knowledgeConfig && config.knowledgeConfig.knowledgeIds) || []
         }
       } catch (_e) {
-        return { systemPrompt: '', modelId: null, maxInputToken: null, maxOutputToken: null, chatMemoryType: 1, chatMemoryMaxMessages: 1000, planEnabled: true, askUserEnabled: false }
+        return { systemPrompt: '', modelId: null, maxInputToken: null, maxOutputToken: null, chatMemoryType: 1, chatMemoryMaxMessages: 1000, planEnabled: true, askUserEnabled: false, knowledgeIds: [] }
       }
     },
     modelLabel(modelId) {

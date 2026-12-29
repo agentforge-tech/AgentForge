@@ -14,6 +14,7 @@ public class StandardAgentConfig {
     private ChatMemoryConfig chatMemoryConfig;
     private PluginConfig pluginConfig;
     private AgentCapabilityConfig capabilityConfig;
+    private AgentKnowledgeConfig knowledgeConfig;
 
     public String getSystemPrompt() {
         return systemPrompt;
@@ -53,6 +54,22 @@ public class StandardAgentConfig {
 
     public void setCapabilityConfig(AgentCapabilityConfig capabilityConfig) {
         this.capabilityConfig = capabilityConfig;
+    }
+
+    public AgentKnowledgeConfig getKnowledgeConfig() {
+        return knowledgeConfig;
+    }
+
+    public void setKnowledgeConfig(AgentKnowledgeConfig knowledgeConfig) {
+        this.knowledgeConfig = knowledgeConfig;
+    }
+
+    /** 关联知识库ID列表，未配置时返回空列表。 */
+    public java.util.List<Long> knowledgeIds() {
+        if (knowledgeConfig == null || knowledgeConfig.getKnowledgeIds() == null) {
+            return java.util.Collections.emptyList();
+        }
+        return knowledgeConfig.getKnowledgeIds();
     }
 
     /** 是否开启任务计划。没有配置或未显式关闭时默认开启。 */

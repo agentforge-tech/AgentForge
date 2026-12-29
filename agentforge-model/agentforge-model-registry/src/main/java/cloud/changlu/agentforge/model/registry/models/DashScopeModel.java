@@ -4,6 +4,7 @@ import cloud.changlu.agentforge.model.chat.ChatModel;
 import cloud.changlu.agentforge.model.chat.StreamingChatModel;
 import cloud.changlu.agentforge.model.dashscope.fim.DashScopeFimModel;
 import cloud.changlu.agentforge.model.dashscope.fim.DashScopeStreamingFimModel;
+import cloud.changlu.agentforge.model.embedding.EmbeddingModel;
 import cloud.changlu.agentforge.model.fim.FimModel;
 import cloud.changlu.agentforge.model.fim.StreamingFimModel;
 import cloud.changlu.agentforge.model.registry.config.LlmBasicConfig;
@@ -36,6 +37,12 @@ public class DashScopeModel extends OpenAiModel {
     @Override
     public StreamingChatModel buildStreamChatModel(LlmBasicConfig llmBasicConfig) {
         return super.buildStreamChatModel(normalize(llmBasicConfig));
+    }
+
+    /** 构建百炼 Embedding 模型：走 OpenAI 兼容 /embeddings，缺省回落默认 base url / 模型名。 */
+    @Override
+    public EmbeddingModel buildEmbeddingModel(LlmBasicConfig llmBasicConfig) {
+        return super.buildEmbeddingModel(normalize(llmBasicConfig));
     }
 
     @Override

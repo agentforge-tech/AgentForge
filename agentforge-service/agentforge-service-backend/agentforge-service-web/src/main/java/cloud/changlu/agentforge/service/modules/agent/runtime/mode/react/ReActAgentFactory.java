@@ -21,6 +21,11 @@ import cloud.changlu.agentforge.model.registry.constant.ChatModelProperties;
 import cloud.changlu.agentforge.model.tool.ToolExecutor;
 import cloud.changlu.agentforge.model.tool.execution.ToolService;
 import cloud.changlu.agentforge.model.tool.spec.ToolSpecification;
+import cloud.changlu.agentforge.service.knowledge.dao.KnowledgeBaseMapper;
+import cloud.changlu.agentforge.service.knowledge.dao.KnowledgeDocumentMapper;
+import cloud.changlu.agentforge.service.knowledge.service.KnowledgeVectorConfigService;
+import cloud.changlu.agentforge.service.knowledge.service.agent.KnowledgesTool;
+import cloud.changlu.agentforge.service.knowledge.vector.KnowledgeEmbeddingFactory;
 import cloud.changlu.agentforge.service.modules.agent.domain.config.AgentModelConfig;
 import cloud.changlu.agentforge.service.modules.agent.domain.config.PluginConfig;
 import cloud.changlu.agentforge.service.modules.agent.domain.config.StandardAgentConfig;
@@ -66,6 +71,10 @@ public class ReActAgentFactory {
     private final TodoPlanTool todoPlanTool;
     private final ServiceTodoPlanMiddleware todoPlanMiddleware;
     private final AgentInterruptStore agentInterruptStore;
+    private final KnowledgeBaseMapper knowledgeBaseMapper;
+    private final KnowledgeDocumentMapper knowledgeDocumentMapper;
+    private final KnowledgeVectorConfigService knowledgeVectorConfigService;
+    private final KnowledgeEmbeddingFactory knowledgeEmbeddingFactory;
 
     public ReActAgentFactory(
             ModelConfigMapper modelConfigMapper,
@@ -79,7 +88,11 @@ public class ReActAgentFactory {
             LocalAgentToolLoader localAgentToolLoader,
             TodoPlanTool todoPlanTool,
             ServiceTodoPlanMiddleware todoPlanMiddleware,
-            AgentInterruptStore agentInterruptStore) {
+            AgentInterruptStore agentInterruptStore,
+            KnowledgeBaseMapper knowledgeBaseMapper,
+            KnowledgeDocumentMapper knowledgeDocumentMapper,
+            KnowledgeVectorConfigService knowledgeVectorConfigService,
+            KnowledgeEmbeddingFactory knowledgeEmbeddingFactory) {
         this.modelConfigMapper = modelConfigMapper;
         this.userMessageAppendMiddleware = userMessageAppendMiddleware;
         this.sessionLifecycleMiddleware = sessionLifecycleMiddleware;
@@ -92,6 +105,10 @@ public class ReActAgentFactory {
         this.todoPlanTool = todoPlanTool;
         this.todoPlanMiddleware = todoPlanMiddleware;
         this.agentInterruptStore = agentInterruptStore;
+        this.knowledgeBaseMapper = knowledgeBaseMapper;
+        this.knowledgeDocumentMapper = knowledgeDocumentMapper;
+        this.knowledgeVectorConfigService = knowledgeVectorConfigService;
+        this.knowledgeEmbeddingFactory = knowledgeEmbeddingFactory;
     }
 
     public ReActAgent createReActAgent(String agentName, StandardAgentConfig standardAgentConfig) {
@@ -172,6 +189,12 @@ public class ReActAgentFactory {
         }
         middlewares.add(agentTraceMiddleware);
         String systemPrompt = standardAgentConfig.getSystemPrompt();
+        boolean knowledgeEnabled = !standardAgentConfig.knowledgeIds().isEmpty();
+        if (knowledgeEnabled) {
+            systemPrompt =
+                    KnowledgesTool.combineSystemPrompt(
+                            systemPrompt, standardAgentConfig.knowledgeIds());
+        }
         if (todoEnabled) {
             systemPrompt = TodoPlanTool.appendSystemPrompt(systemPrompt);
         }
@@ -216,6 +239,24 @@ public class ReActAgentFactory {
     private ToolService buildToolService(
             StandardAgentConfig standardAgentConfig, boolean todoEnabled) {
         ToolService toolService = new ToolService();
+        // 关联知识库工具（多知识库检索、文档详情、目录浏览）
+        if (!standardAgentConfig.knowledgeIds().isEmpty()
+                && knowledgeBaseMapper != null
+                && knowledgeDocumentMapper != null) {
+            KnowledgesTool knowledgesTool =
+                    new KnowledgesTool(
+                            standardAgentConfig.knowledgeIds(),
+                            knowledgeBaseMapper,
+                            knowledgeDocumentMapper,
+                            knowledgeVectorConfigService,
+                            knowledgeEmbeddingFactory);
+            Map<ToolSpecification, ToolExecutor> knowledgeTools =
+                    LocalToolFactory.buildLocalToolsWithThought(
+                            Collections.<Object>singletonList(knowledgesTool), true);
+            if (!knowledgeTools.isEmpty()) {
+                toolService.tools(knowledgeTools);
+            }
+        }
         // 无状态读取资源工具：识图 / 网页链接引用，核心搭配readArtifactMiddleware 来完成使用
         toolService.tools(
                 LocalToolFactory.buildLocalToolsWithThought(

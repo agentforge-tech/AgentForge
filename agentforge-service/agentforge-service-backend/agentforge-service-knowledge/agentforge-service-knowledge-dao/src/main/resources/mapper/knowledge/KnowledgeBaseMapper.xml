@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cloud.changlu.agentforge.service.knowledge.dao.KnowledgeBaseMapper">
+
+    <resultMap id="KnowledgeBaseResult" type="cloud.changlu.agentforge.service.knowledge.domain.pojo.KnowledgeBasePojo">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="slug" column="slug"/>
+        <result property="description" column="description"/>
+        <result property="type" column="type"/>
+        <result property="sourceConfig" column="source_config"/>
+        <result property="icon" column="icon"/>
+        <result property="isPublic" column="is_public"/>
+        <result property="createUserId" column="create_user_id"/>
+        <result property="collectionName" column="collection_name"/>
+        <result property="toc" column="toc"/>
+        <result property="createTime" column="create_time"/>
+        <result property="modifyTime" column="modify_time"/>
+    </resultMap>
+
+    <sql id="columns">
+        id, name, slug, description, type, source_config, icon, is_public,
+        create_user_id, collection_name, toc, create_time, modify_time
+    </sql>
+
+    <select id="selectById" resultMap="KnowledgeBaseResult">
+        select <include refid="columns"/> from ai_knowledge_base where id = #{id}
+    </select>
+
+    <select id="selectBySlug" resultMap="KnowledgeBaseResult">
+        select <include refid="columns"/> from ai_knowledge_base where slug = #{slug} limit 1
+    </select>
+
+    <select id="selectByIds" resultMap="KnowledgeBaseResult">
+        select <include refid="columns"/> from ai_knowledge_base
+        where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
+
+    <select id="selectList" resultMap="KnowledgeBaseResult">
+        select <include refid="columns"/> from ai_knowledge_base
+        <where>
+            <if test="name != null and name != ''">and name like concat('%', #{name}, '%')</if>
+            <if test="type != null and type != ''">and type = #{type}</if>
+            <if test="isPublic != null">and is_public = #{isPublic}</if>
+            <if test="createUserId != null">and create_user_id = #{createUserId}</if>
+            <if test="slug != null and slug != ''">and slug = #{slug}</if>
+        </where>
+        order by modify_time desc
+    </select>
+
+    <select id="selectListWithOpen" resultMap="KnowledgeBaseResult">
+        select <include refid="columns"/> from ai_knowledge_base
+        <where>
+            <if test="createUserId != null">(create_user_id = #{createUserId} or is_public = 1)</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectByTitle" resultMap="KnowledgeBaseResult">
+        select <include refid="columns"/> from ai_knowledge_base where name = #{name}
+    </select>
+
+    <sql id="pageConditions">
+        <where>
+            <if test="name != null and name != ''">and name like concat('%', #{name}, '%')</if>
+            <if test="type != null and type != ''">and type = #{type}</if>
+            <if test="isPublic != null">and is_public = #{isPublic}</if>
+            <if test="createUserId != null">and (create_user_id = #{createUserId} or is_public = 1)</if>
+        </where>
+    </sql>
+
+    <select id="selectCount" resultType="long">
+        select count(1) from ai_knowledge_base
+        <include refid="pageConditions"/>
+    </select>
+
+    <select id="selectPage" resultMap="KnowledgeBaseResult">
+        select <include refid="columns"/> from ai_knowledge_base
+        <include refid="pageConditions"/>
+        order by modify_time desc
+        limit #{start}, #{pageSize}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into ai_knowledge_base
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">name,</if>
+            <if test="slug != null and slug != ''">slug,</if>
+            <if test="description != null">description,</if>
+            <if test="type != null and type != ''">type,</if>
+            <if test="sourceConfig != null">source_config,</if>
+            <if test="icon != null">icon,</if>
+            <if test="isPublic != null">is_public,</if>
+            <if test="createUserId != null">create_user_id,</if>
+            <if test="collectionName != null">collection_name,</if>
+            <if test="toc != null">toc,</if>
+            create_time, modify_time,
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="slug != null and slug != ''">#{slug},</if>
+            <if test="description != null">#{description},</if>
+            <if test="type != null and type != ''">#{type},</if>
+            <if test="sourceConfig != null">#{sourceConfig},</if>
+            <if test="icon != null">#{icon},</if>
+            <if test="isPublic != null">#{isPublic},</if>
+            <if test="createUserId != null">#{createUserId},</if>
+            <if test="collectionName != null">#{collectionName},</if>
+            <if test="toc != null">#{toc},</if>
+            #{createTime}, #{modifyTime},
+        </trim>
+    </insert>
+
+    <update id="update">
+        update ai_knowledge_base
+        <set>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="type != null and type != ''">type = #{type},</if>
+            <if test="sourceConfig != null">source_config = #{sourceConfig},</if>
+            <if test="icon != null">icon = #{icon},</if>
+            <if test="isPublic != null">is_public = #{isPublic},</if>
+            <if test="collectionName != null">collection_name = #{collectionName},</if>
+            <if test="toc != null">toc = #{toc},</if>
+            modify_time = #{modifyTime},
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from ai_knowledge_base where id = #{id}
+    </delete>
+
+    <update id="batchTransfer">
+        update ai_knowledge_base set create_user_id = #{targetUserId}, modify_time = #{modifyTime}
+        where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+
+    <update id="updateToc">
+        update ai_knowledge_base set toc = #{toc}, modify_time = #{modifyTime} where id = #{id}
+    </update>
+</mapper>

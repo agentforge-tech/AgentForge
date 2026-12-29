@@ -9,6 +9,7 @@ import cloud.changlu.agentforge.model.chat.request.ChatRequest;
 import cloud.changlu.agentforge.model.chat.request.DefaultChatRequestParameters;
 import cloud.changlu.agentforge.model.chat.request.ToolChoice;
 import cloud.changlu.agentforge.model.chat.response.ChatResponse;
+import cloud.changlu.agentforge.model.embedding.EmbeddingModel;
 import cloud.changlu.agentforge.model.registry.LlmFactory;
 import cloud.changlu.agentforge.model.tool.spec.ToolParameters;
 import cloud.changlu.agentforge.model.tool.spec.ToolSpecification;
@@ -144,10 +145,11 @@ public class ModelConfigServiceImpl implements IModelConfigService {
             providers.add(new ModelConfigOptionVo(provider.getCode(), provider.getDesc(), null));
         }
         List<ModelConfigOptionVo> modelTypes = new ArrayList<>();
-        LlmModelTypeEnum modelType = LlmModelTypeEnum.CHAT;
-        modelTypes.add(
-                new ModelConfigOptionVo(
-                        modelType.getCode(), modelType.getDesc(), modelType.getName()));
+        for (LlmModelTypeEnum modelType : LlmModelTypeEnum.values()) {
+            modelTypes.add(
+                    new ModelConfigOptionVo(
+                            modelType.getCode(), modelType.getDesc(), modelType.getName()));
+        }
         return new ModelConfigOptionsVo(providers, modelTypes);
     }
 
@@ -237,8 +239,17 @@ public class ModelConfigServiceImpl implements IModelConfigService {
         vo.setModelId(pojo.getId());
         vo.setTestType(testType);
         try {
+            if (LlmModelTypeEnum.EMBEDDING.getCode() == testType) {
+                EmbeddingModel embeddingModel =
+                        LlmFactory.buildEmbeddingModel(ModelConfigTransfer.toBasicConfig(pojo));
+                List<Float> vector = embeddingModel.embed("知识库向量化连通性测试");
+                if (vector == null || vector.isEmpty()) {
+                    return failure(vo, "模型连通性测试失败: 模型未返回有效向量");
+                }
+                return success(vo, "模型连通性测试成功，向量维度：" + vector.size());
+            }
             if (LlmModelTypeEnum.CHAT.getCode() != testType) {
-                return failure(vo, "暂不支持的测试类型: " + testType + "，当前仅支持 chat");
+                return failure(vo, "暂不支持的测试类型: " + testType + "，当前仅支持 chat/embedding");
             }
             ChatModel chatModel =
                     LlmFactory.buildChatModel(ModelConfigTransfer.toBasicConfig(pojo));

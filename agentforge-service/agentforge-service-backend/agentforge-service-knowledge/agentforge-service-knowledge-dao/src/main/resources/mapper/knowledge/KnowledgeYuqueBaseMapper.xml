@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cloud.changlu.agentforge.service.knowledge.dao.KnowledgeYuqueBaseMapper">
+
+    <resultMap id="YuqueBaseResult" type="cloud.changlu.agentforge.service.knowledge.domain.pojo.KnowledgeYuqueBasePojo">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="bookId" column="book_id"/>
+        <result property="url" column="url"/>
+        <result property="toc" column="toc"/>
+        <result property="createTime" column="create_time"/>
+        <result property="modifyTime" column="modify_time"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="YuqueBaseResult">
+        select id, name, book_id, url, toc, create_time, modify_time
+        from ai_knowledge_yuque_base where id = #{id}
+    </select>
+
+    <select id="selectByBookId" resultMap="YuqueBaseResult">
+        select id, name, book_id, url, toc, create_time, modify_time
+        from ai_knowledge_yuque_base where book_id = #{bookId} limit 1
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into ai_knowledge_yuque_base (name, book_id, url, toc, create_time, modify_time)
+        values (#{name}, #{bookId}, #{url}, #{toc}, #{createTime}, #{modifyTime})
+    </insert>
+
+    <update id="update">
+        update ai_knowledge_yuque_base
+        set name = #{name}, url = #{url}, toc = #{toc}, modify_time = #{modifyTime}
+        where id = #{id}
+    </update>
+</mapper>

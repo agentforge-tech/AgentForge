@@ -2,6 +2,8 @@ package cloud.changlu.agentforge.model.registry.models;
 
 import cloud.changlu.agentforge.model.chat.ChatModel;
 import cloud.changlu.agentforge.model.chat.StreamingChatModel;
+import cloud.changlu.agentforge.model.embedding.EmbeddingModel;
+import cloud.changlu.agentforge.model.embedding.batching.BatchingEmbeddingModel;
 import cloud.changlu.agentforge.model.fim.FimFormat;
 import cloud.changlu.agentforge.model.fim.FimModel;
 import cloud.changlu.agentforge.model.fim.FimTemplate;
@@ -11,6 +13,7 @@ import cloud.changlu.agentforge.model.fim.template.TemplateFimModel;
 import cloud.changlu.agentforge.model.fim.template.TemplateStreamingFimModel;
 import cloud.changlu.agentforge.model.openai.OpenAiChatModel;
 import cloud.changlu.agentforge.model.openai.OpenAiStreamingChatModel;
+import cloud.changlu.agentforge.model.openai.embedding.OpenAiEmbeddingModel;
 import cloud.changlu.agentforge.model.openai.fim.OpenAiFimModel;
 import cloud.changlu.agentforge.model.openai.fim.OpenAiStreamingFimModel;
 import cloud.changlu.agentforge.model.registry.config.LlmBasicConfig;
@@ -57,6 +60,45 @@ public class OpenAiModel extends BaseModel {
         configureCommonParams(builder, props);
 
         return builder.build();
+    }
+
+    // ==================== Embedding（向量化）====================
+
+    /** 构建 OpenAI Embeddings 模型，同时覆盖 OpenAI-compatible 的 /embeddings 服务。 */
+    @Override
+    public EmbeddingModel buildEmbeddingModel(LlmBasicConfig llmBasicConfig) {
+        OpenAiEmbeddingModel.Builder builder =
+                OpenAiEmbeddingModel.builder()
+                        .baseUrl(llmBasicConfig.getUrl())
+                        .modelName(llmBasicConfig.getModelName())
+                        .apiKey(llmBasicConfig.getApiKey());
+        Properties props = llmBasicConfig.getProps();
+        Integer batchSize = null;
+        if (props != null) {
+            String timeout = props.getProperty(LlmConstant.TIMEOUT);
+            if (isNotEmpty(timeout)) {
+                int timeoutMillis = (int) (Long.parseLong(timeout.trim()) * 1000L);
+                builder.connectTimeoutMillis(timeoutMillis);
+                builder.readTimeoutMillis(timeoutMillis);
+            }
+            String userAgent = props.getProperty(LlmConstant.USER_AGENT);
+            if (isNotEmpty(userAgent)) {
+                builder.customHeader("User-Agent", userAgent.trim());
+            }
+            String dimensions = props.getProperty(LlmConstant.EMBEDDING_DIMENSIONS);
+            if (isNotEmpty(dimensions)) {
+                builder.dimensions(Integer.valueOf(Integer.parseInt(dimensions.trim())));
+            }
+            String batchSizeProp = props.getProperty(LlmConstant.EMBEDDING_BATCH_SIZE);
+            if (isNotEmpty(batchSizeProp)) {
+                batchSize = Integer.valueOf(Integer.parseInt(batchSizeProp.trim()));
+            }
+        }
+        EmbeddingModel embeddingModel = builder.build();
+        if (batchSize != null && batchSize.intValue() > 0) {
+            return new BatchingEmbeddingModel(embeddingModel, batchSize.intValue());
+        }
+        return embeddingModel;
     }
 
     // 通用参数配置方法

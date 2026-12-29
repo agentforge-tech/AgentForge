@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cloud.changlu.agentforge.service.knowledge.dao.KnowledgeDocumentMapper">
+
+    <resultMap id="KnowledgeDocumentResult" type="cloud.changlu.agentforge.service.knowledge.domain.pojo.KnowledgeDocumentPojo">
+        <id property="id" column="id"/>
+        <result property="knowledgeBaseId" column="knowledge_base_id"/>
+        <result property="name" column="name"/>
+        <result property="uuid" column="uuid"/>
+        <result property="parentUuid" column="parent_uuid"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="childUuid" column="child_uuid"/>
+        <result property="type" column="type"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="contentUpdatedAt" column="content_updated_at"/>
+        <result property="publishedAt" column="published_at"/>
+        <result property="firstPublishedAt" column="first_published_at"/>
+        <result property="markdownContent" column="markdown_content"/>
+        <result property="originContent" column="origin_content"/>
+        <result property="yuqueBaseId" column="yuque_base_id"/>
+        <result property="bookId" column="book_id"/>
+        <result property="visitUrl" column="visit_url"/>
+        <result property="sourceType" column="source_type"/>
+        <result property="sourceConfig" column="source_config"/>
+        <result property="isSyncEmbedding" column="is_sync_embedding"/>
+    </resultMap>
+
+    <sql id="columns">
+        id, knowledge_base_id, name, uuid, parent_uuid, sort_order, child_uuid, type,
+        created_at, content_updated_at, published_at, first_published_at,
+        markdown_content, origin_content, yuque_base_id, book_id, visit_url,
+        source_type, source_config, is_sync_embedding
+    </sql>
+
+    <select id="selectById" resultMap="KnowledgeDocumentResult">
+        select <include refid="columns"/> from ai_knowledge_document where id = #{id}
+    </select>
+
+    <select id="selectByIds" resultMap="KnowledgeDocumentResult">
+        select <include refid="columns"/> from ai_knowledge_document
+        where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
+
+    <select id="selectList" resultMap="KnowledgeDocumentResult">
+        select <include refid="columns"/> from ai_knowledge_document
+        <where>
+            <if test="knowledgeBaseId != null">and knowledge_base_id = #{knowledgeBaseId}</if>
+            <if test="name != null and name != ''">and name like '%' || #{name} || '%'</if>
+            <if test="uuid != null and uuid != ''">and uuid = #{uuid}</if>
+            <if test="parentUuid != null and parentUuid != ''">and parent_uuid = #{parentUuid}</if>
+            <if test="childUuid != null and childUuid != ''">and child_uuid = #{childUuid}</if>
+            <if test="type != null and type != ''">and type = #{type}</if>
+            <if test="bookId != null and bookId != ''">and book_id = #{bookId}</if>
+            <if test="sourceType != null and sourceType != ''">and source_type = #{sourceType}</if>
+            <if test="isSyncEmbedding != null">and is_sync_embedding = #{isSyncEmbedding}</if>
+        </where>
+        order by sort_order, id desc
+    </select>
+
+    <select id="selectExportMetadata" resultMap="KnowledgeDocumentResult">
+        select id, knowledge_base_id, name, uuid, parent_uuid, sort_order, type
+        from ai_knowledge_document
+        where knowledge_base_id = #{knowledgeBaseId}
+        order by parent_uuid, sort_order, id
+    </select>
+
+    <select id="selectMarkdownContentById" resultType="java.lang.String">
+        select markdown_content from ai_knowledge_document where id = #{id}
+    </select>
+
+    <select id="selectByKnowledgeBaseIdBookIdAndUuid" resultMap="KnowledgeDocumentResult">
+        select <include refid="columns"/> from ai_knowledge_document
+        where knowledge_base_id = #{knowledgeBaseId} and book_id = #{bookId} and uuid = #{uuid}
+        limit 1
+    </select>
+
+    <select id="searchByKeyword" resultMap="KnowledgeDocumentResult">
+        select <include refid="columns"/> from ai_knowledge_document
+        where (name like '%' || #{keyword} || '%' or markdown_content like '%' || #{keyword} || '%')
+        <if test="knowledgeBaseId != null">and knowledge_base_id = #{knowledgeBaseId}</if>
+        order by content_updated_at desc
+        limit 50
+    </select>
+
+    <select id="selectDocumentUuidsByKnowledgeBaseId" resultType="java.lang.String">
+        select uuid from ai_knowledge_document
+        <where>
+            <if test="knowledgeBaseId != null">and knowledge_base_id = #{knowledgeBaseId}</if>
+            <if test="bookId != null and bookId != ''">and book_id = #{bookId}</if>
+        </where>
+    </select>
+
+    <select id="selectUnsyncedDocumentsBySourceType" resultMap="KnowledgeDocumentResult">
+        select d.id, d.knowledge_base_id, d.name, d.uuid, d.parent_uuid, d.sort_order, d.child_uuid,
+               d.type, d.created_at, d.content_updated_at, d.published_at, d.first_published_at,
+               d.markdown_content, d.origin_content, d.yuque_base_id, d.book_id, d.visit_url,
+               d.source_type, d.source_config, d.is_sync_embedding
+        from ai_knowledge_document d
+        inner join ai_knowledge_base kb on kb.id = d.knowledge_base_id
+        where d.source_type = #{sourceType}
+          and d.type = 'DOC'
+          and d.is_sync_embedding = 0
+          and kb.type = #{sourceType}
+        order by d.id
+        limit #{limit}
+    </select>
+
+    <select id="selectDocumentDetails" resultMap="KnowledgeDocumentResult">
+        select <include refid="columns"/> from ai_knowledge_document
+        <where>
+            <if test="knowledgeBaseId != null">and knowledge_base_id = #{knowledgeBaseId}</if>
+            <if test="ids != null and ids.size() > 0">
+                and id in
+                <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+            </if>
+            <if test="documentNames != null and documentNames.size() > 0">
+                and (
+                <foreach collection="documentNames" item="name" separator=" or ">
+                    <choose>
+                        <when test="exactMatch != null and exactMatch">name = #{name}</when>
+                        <otherwise>name like '%' || #{name} || '%'</otherwise>
+                    </choose>
+                </foreach>
+                )
+            </if>
+        </where>
+    </select>
+
+    <select id="selectDocumentDetailsByVisitUrl" resultMap="KnowledgeDocumentResult">
+        select <include refid="columns"/> from ai_knowledge_document
+        <where>
+            <if test="knowledgeBaseId != null">and knowledge_base_id = #{knowledgeBaseId}</if>
+            <if test="visitUrl != null and visitUrl != ''">and visit_url like '%' || #{visitUrl} || '%'</if>
+        </where>
+    </select>
+
+    <select id="selectByParentUuidWithPagination" resultMap="KnowledgeDocumentResult">
+        select <include refid="columns"/> from ai_knowledge_document
+        <where>
+            <if test="parentUuid != null and parentUuid != ''">and parent_uuid = #{parentUuid}</if>
+            <if test="parentUuid == null or parentUuid == ''">and (parent_uuid is null or parent_uuid = '')</if>
+            <if test="knowledgeBaseId != null">and knowledge_base_id = #{knowledgeBaseId}</if>
+        </where>
+        order by sort_order, id desc
+        limit #{pageSize} offset #{offset}
+    </select>
+
+    <select id="countByParentUuid" resultType="int">
+        select count(1) from ai_knowledge_document
+        <where>
+            <if test="parentUuid != null and parentUuid != ''">and parent_uuid = #{parentUuid}</if>
+            <if test="parentUuid == null or parentUuid == ''">and (parent_uuid is null or parent_uuid = '')</if>
+            <if test="knowledgeBaseId != null">and knowledge_base_id = #{knowledgeBaseId}</if>
+        </where>
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into ai_knowledge_document
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="knowledgeBaseId != null">knowledge_base_id,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="uuid != null and uuid != ''">uuid,</if>
+            <if test="parentUuid != null">parent_uuid,</if>
+            <if test="sortOrder != null">sort_order,</if>
+            <if test="childUuid != null">child_uuid,</if>
+            <if test="type != null">type,</if>
+            <if test="createdAt != null">created_at,</if>
+            <if test="contentUpdatedAt != null">content_updated_at,</if>
+            <if test="publishedAt != null">published_at,</if>
+            <if test="firstPublishedAt != null">first_published_at,</if>
+            <if test="markdownContent != null">markdown_content,</if>
+            <if test="originContent != null">origin_content,</if>
+            <if test="yuqueBaseId != null">yuque_base_id,</if>
+            <if test="bookId != null">book_id,</if>
+            <if test="visitUrl != null">visit_url,</if>
+            <if test="sourceType != null">source_type,</if>
+            <if test="sourceConfig != null">source_config,</if>
+            <if test="isSyncEmbedding != null">is_sync_embedding,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="knowledgeBaseId != null">#{knowledgeBaseId},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="uuid != null and uuid != ''">#{uuid},</if>
+            <if test="parentUuid != null">#{parentUuid},</if>
+            <if test="sortOrder != null">#{sortOrder},</if>
+            <if test="childUuid != null">#{childUuid},</if>
+            <if test="type != null">#{type},</if>
+            <if test="createdAt != null">#{createdAt},</if>
+            <if test="contentUpdatedAt != null">#{contentUpdatedAt},</if>
+            <if test="publishedAt != null">#{publishedAt},</if>
+            <if test="firstPublishedAt != null">#{firstPublishedAt},</if>
+            <if test="markdownContent != null">#{markdownContent},</if>
+            <if test="originContent != null">#{originContent},</if>
+            <if test="yuqueBaseId != null">#{yuqueBaseId},</if>
+            <if test="bookId != null">#{bookId},</if>
+            <if test="visitUrl != null">#{visitUrl},</if>
+            <if test="sourceType != null">#{sourceType},</if>
+            <if test="sourceConfig != null">#{sourceConfig},</if>
+            <if test="isSyncEmbedding != null">#{isSyncEmbedding},</if>
+        </trim>
+    </insert>
+
+    <update id="update">
+        update ai_knowledge_document
+        <set>
+            <if test="knowledgeBaseId != null">knowledge_base_id = #{knowledgeBaseId},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="uuid != null and uuid != ''">uuid = #{uuid},</if>
+            <if test="parentUuid != null">parent_uuid = #{parentUuid},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="childUuid != null">child_uuid = #{childUuid},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="createdAt != null">created_at = #{createdAt},</if>
+            <if test="contentUpdatedAt != null">content_updated_at = #{contentUpdatedAt},</if>
+            <if test="publishedAt != null">published_at = #{publishedAt},</if>
+            <if test="firstPublishedAt != null">first_published_at = #{firstPublishedAt},</if>
+            markdown_content = #{markdownContent},
+            origin_content = #{originContent},
+            <if test="yuqueBaseId != null">yuque_base_id = #{yuqueBaseId},</if>
+            <if test="bookId != null">book_id = #{bookId},</if>
+            <if test="visitUrl != null">visit_url = #{visitUrl},</if>
+            <if test="sourceType != null">source_type = #{sourceType},</if>
+            <if test="sourceConfig != null">source_config = #{sourceConfig},</if>
+            <if test="isSyncEmbedding != null">is_sync_embedding = #{isSyncEmbedding},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from ai_knowledge_document where id = #{id}
+    </delete>
+
+    <delete id="batchDelete">
+        delete from ai_knowledge_document
+        where knowledge_base_id = #{knowledgeBaseId}
+        and id in
+        <foreach collection="documentIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </delete>
+
+    <update id="updatePosition">
+        update ai_knowledge_document
+        set parent_uuid = #{parentUuid}, sort_order = #{sortOrder}
+        where id = #{documentId} and knowledge_base_id = #{knowledgeBaseId}
+    </update>
+
+    <update id="markEmbeddingSynced">
+        update ai_knowledge_document
+        set is_sync_embedding = 1
+        where id = #{documentId}
+          and is_sync_embedding = 0
+          and name = #{name}
+          and (markdown_content = #{markdownContent} or (markdown_content is null and #{markdownContent} is null))
+          and (visit_url = #{visitUrl} or (visit_url is null and #{visitUrl} is null))
+    </update>
+
+    <update id="updateSyncEmbeddingStatus">
+        update ai_knowledge_document set is_sync_embedding = #{isSyncEmbedding} where id = #{documentId}
+    </update>
+</mapper>

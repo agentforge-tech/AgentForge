@@ -12,6 +12,19 @@ server:
   port: ${SERVER_PORT:8080}
 
 agentforge:
+  # 知识库模块（自定义知识库 / 语雀 / 向量化）
+  knowledge:
+    # 向量化补偿同步定时任务：默认关闭
+    embedding-sync:
+      enabled: ${AGENTFORGE_KNOWLEDGE_EMBEDDING_SYNC_ENABLED:false}
+      interval-ms: ${AGENTFORGE_KNOWLEDGE_EMBEDDING_SYNC_INTERVAL_MS:10000}
+      initial-delay-ms: ${AGENTFORGE_KNOWLEDGE_EMBEDDING_SYNC_INITIAL_DELAY_MS:10000}
+    # 语雀目录增量同步定时任务：默认关闭
+    yuque-sync:
+      enabled: ${AGENTFORGE_KNOWLEDGE_YUQUE_SYNC_ENABLED:false}
+      interval-ms: ${AGENTFORGE_KNOWLEDGE_YUQUE_SYNC_INTERVAL_MS:300000}
+      initial-delay-ms: ${AGENTFORGE_KNOWLEDGE_YUQUE_SYNC_INITIAL_DELAY_MS:30000}
+
   file:
     max-size: ${AGENTFORGE_FILE_MAX_SIZE:10MB}
     local:
@@ -28,6 +41,20 @@ agentforge:
   web:
     # Built frontend files are served from this directory in the all-in-one image.
     static-location: ${AGENTFORGE_STATIC_LOCATION:file:${user.dir.conf}static/}
+
+# 知识库 Milvus 默认配置：首次启动写入持久化配置表后以数据库为准
+milvus:
+  uri: ${MILVUS_URI:http://127.0.0.1:19530}
+  database-name: ${MILVUS_DATABASE_NAME:default}
+  collection-name: ${MILVUS_COLLECTION_NAME:agentforge_knowledge}
+  dimension: ${MILVUS_DIMENSION:1024}
+  username: ${MILVUS_USERNAME:}
+  password: ${MILVUS_PASSWORD:}
+  retrieve-embeddings-on-search: ${MILVUS_RETRIEVE_EMBEDDINGS_ON_SEARCH:false}
+  id-field-name: id
+  text-field-name: text
+  metadata-field-name: metadata
+  vector-field-name: vector
 
 spring:
   profiles:

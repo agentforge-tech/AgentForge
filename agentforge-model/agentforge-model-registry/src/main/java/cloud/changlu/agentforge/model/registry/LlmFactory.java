@@ -2,6 +2,7 @@ package cloud.changlu.agentforge.model.registry;
 
 import cloud.changlu.agentforge.model.chat.ChatModel;
 import cloud.changlu.agentforge.model.chat.StreamingChatModel;
+import cloud.changlu.agentforge.model.embedding.EmbeddingModel;
 import cloud.changlu.agentforge.model.fim.FimModel;
 import cloud.changlu.agentforge.model.fim.StreamingFimModel;
 import cloud.changlu.agentforge.model.registry.config.LlmBasicConfig;
@@ -37,6 +38,11 @@ public class LlmFactory {
     /** 构造流式 StreamingFimModel */
     public static StreamingFimModel buildStreamingFimModel(LlmBasicConfig llmBasicConfig) {
         return loadModel(llmBasicConfig).buildStreamingFimModel(llmBasicConfig);
+    }
+
+    /** 构造向量化 EmbeddingModel */
+    public static EmbeddingModel buildEmbeddingModel(LlmBasicConfig llmBasicConfig) {
+        return loadModel(llmBasicConfig).buildEmbeddingModel(llmBasicConfig);
     }
 
     /** 根据 providerCode 加载 IModel 实例（内部复用） */

@@ -6,6 +6,7 @@ import cloud.changlu.agentforge.service.modules.agent.dao.AgentConfigMapper;
 import cloud.changlu.agentforge.service.modules.agent.dao.AgentConfigPublishedMapper;
 import cloud.changlu.agentforge.service.modules.agent.dao.AgentConfigVersionMapper;
 import cloud.changlu.agentforge.service.modules.agent.domain.config.AgentCapabilityConfig;
+import cloud.changlu.agentforge.service.modules.agent.domain.config.AgentKnowledgeConfig;
 import cloud.changlu.agentforge.service.modules.agent.domain.config.AgentModelConfig;
 import cloud.changlu.agentforge.service.modules.agent.domain.config.ChatMemoryConfig;
 import cloud.changlu.agentforge.service.modules.agent.domain.config.PluginConfig;
@@ -222,7 +223,8 @@ public class AgentConfigServiceImpl implements IAgentConfigService {
                         req.getChatMemoryType(),
                         req.getChatMemoryMaxMessages(),
                         req.getPluginConfig(),
-                        req.getCapabilityConfig()));
+                        req.getCapabilityConfig(),
+                        req.getKnowledgeIds()));
         return pojo;
     }
 
@@ -258,7 +260,10 @@ public class AgentConfigServiceImpl implements IAgentConfigService {
                                 : req.getPluginConfig(),
                         req.getCapabilityConfig() == null
                                 ? oldConfig.getCapabilityConfig()
-                                : req.getCapabilityConfig()));
+                                : req.getCapabilityConfig(),
+                        req.getKnowledgeIds() == null
+                                ? oldConfig.knowledgeIds()
+                                : req.getKnowledgeIds()));
         pojo.setModifyTime(modifyTime);
     }
 
@@ -404,7 +409,8 @@ public class AgentConfigServiceImpl implements IAgentConfigService {
             Integer memoryType,
             Integer maxMessages,
             PluginConfig pluginConfig,
-            AgentCapabilityConfig capabilityConfig) {
+            AgentCapabilityConfig capabilityConfig,
+            java.util.List<Long> knowledgeIds) {
         AgentModelConfig chatModel = new AgentModelConfig();
         chatModel.setLlmModelId(modelId);
         chatModel.setMaxInputKTokens(maxInputToken);
@@ -426,6 +432,9 @@ public class AgentConfigServiceImpl implements IAgentConfigService {
         config.setPluginConfig(pluginConfig);
         config.setCapabilityConfig(
                 capabilityConfig == null ? new AgentCapabilityConfig() : capabilityConfig);
+        AgentKnowledgeConfig knowledgeConfig = new AgentKnowledgeConfig();
+        knowledgeConfig.setKnowledgeIds(knowledgeIds);
+        config.setKnowledgeConfig(knowledgeConfig);
         return StandardAgentConfig.toJson(config, objectMapper);
     }
 
@@ -452,6 +461,7 @@ public class AgentConfigServiceImpl implements IAgentConfigService {
         vo.setChatMemoryMaxMessages(resolveMaxMessages(config.getChatMemoryConfig()));
         vo.setPluginConfig(config.getPluginConfig());
         vo.setCapabilityConfig(config.getCapabilityConfig());
+        vo.setKnowledgeIds(config.knowledgeIds());
         AgentModelConfig chatModel = config.getChatModel();
         if (chatModel != null) {
             vo.setMaxInputToken(chatModel.getMaxInputKTokens());

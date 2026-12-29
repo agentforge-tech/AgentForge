@@ -2,6 +2,7 @@ package cloud.changlu.agentforge.model.registry.models;
 
 import cloud.changlu.agentforge.model.chat.ChatModel;
 import cloud.changlu.agentforge.model.chat.StreamingChatModel;
+import cloud.changlu.agentforge.model.embedding.EmbeddingModel;
 import cloud.changlu.agentforge.model.fim.FimModel;
 import cloud.changlu.agentforge.model.fim.StreamingFimModel;
 import cloud.changlu.agentforge.model.registry.config.LlmBasicConfig;
@@ -51,5 +52,18 @@ public interface IModel {
     default StreamingFimModel buildStreamingFimModel(LlmBasicConfig llmBasicConfig) {
         throw new UnsupportedOperationException(
                 getClass().getSimpleName() + " does not support streaming FIM completion");
+    }
+
+    /**
+     * 构造向量化 EmbeddingModel。
+     *
+     * <p>默认不支持，保证仅提供 Chat 能力的 Provider 无需改动即可编译。
+     *
+     * @param llmBasicConfig LlmBasicConfig
+     * @return EmbeddingModel
+     */
+    default EmbeddingModel buildEmbeddingModel(LlmBasicConfig llmBasicConfig) {
+        throw new UnsupportedOperationException(
+                getClass().getSimpleName() + " does not support embedding model");
     }
 }

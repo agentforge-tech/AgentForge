@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cloud.changlu.agentforge.service.knowledge.dao.KnowledgeYuqueMonitorSyncMapper">
+
+    <resultMap id="MonitorResult" type="cloud.changlu.agentforge.service.knowledge.domain.pojo.KnowledgeYuqueMonitorSyncPojo">
+        <id property="id" column="id"/>
+        <result property="monitorDirctionName" column="monitor_dirction_name"/>
+        <result property="monitorUuid" column="monitor_uuid"/>
+        <result property="knowledgeId" column="knowledge_id"/>
+        <result property="monitorStatus" column="monitor_status"/>
+        <result property="lastSyncTime" column="last_sync_time"/>
+        <result property="createTime" column="create_time"/>
+        <result property="modifyTime" column="modify_time"/>
+    </resultMap>
+
+    <sql id="columns">
+        id, monitor_dirction_name, monitor_uuid, knowledge_id, monitor_status,
+        last_sync_time, create_time, modify_time
+    </sql>
+
+    <select id="selectById" resultMap="MonitorResult">
+        select <include refid="columns"/> from ai_knowledge_yuque_monitor_sync where id = #{id}
+    </select>
+
+    <select id="selectList" resultMap="MonitorResult">
+        select <include refid="columns"/> from ai_knowledge_yuque_monitor_sync
+        <where>
+            <if test="knowledgeId != null">and knowledge_id = #{knowledgeId}</if>
+            <if test="monitorStatus != null">and monitor_status = #{monitorStatus}</if>
+            <if test="monitorUuid != null and monitorUuid != ''">and monitor_uuid = #{monitorUuid}</if>
+        </where>
+        order by id desc
+    </select>
+
+    <select id="selectByKnowledgeIdAndUuid" resultMap="MonitorResult">
+        select <include refid="columns"/> from ai_knowledge_yuque_monitor_sync
+        where knowledge_id = #{knowledgeId} and monitor_uuid = #{uuid}
+        limit 1
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into ai_knowledge_yuque_monitor_sync
+            (monitor_dirction_name, monitor_uuid, knowledge_id, monitor_status,
+             last_sync_time, create_time, modify_time)
+        values
+            (#{monitorDirctionName}, #{monitorUuid}, #{knowledgeId}, #{monitorStatus},
+             #{lastSyncTime}, #{createTime}, #{modifyTime})
+    </insert>
+
+    <update id="update">
+        update ai_knowledge_yuque_monitor_sync
+        <set>
+            <if test="monitorDirctionName != null">monitor_dirction_name = #{monitorDirctionName},</if>
+            <if test="monitorUuid != null">monitor_uuid = #{monitorUuid},</if>
+            <if test="knowledgeId != null">knowledge_id = #{knowledgeId},</if>
+            <if test="monitorStatus != null">monitor_status = #{monitorStatus},</if>
+            <if test="lastSyncTime != null">last_sync_time = #{lastSyncTime},</if>
+            modify_time = #{modifyTime},
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from ai_knowledge_yuque_monitor_sync where id = #{id}
+    </delete>
+
+    <delete id="deleteByKnowledgeId">
+        delete from ai_knowledge_yuque_monitor_sync where knowledge_id = #{knowledgeId}
+    </delete>
+
+    <update id="batchUpdateLastSyncTime">
+        update ai_knowledge_yuque_monitor_sync set last_sync_time = #{lastSyncTime}
+        where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

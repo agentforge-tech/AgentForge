@@ -2,6 +2,9 @@ package cloud.changlu.agentforge.model.registry.models;
 
 import cloud.changlu.agentforge.model.chat.ChatModel;
 import cloud.changlu.agentforge.model.chat.StreamingChatModel;
+import cloud.changlu.agentforge.model.embedding.EmbeddingModel;
+import cloud.changlu.agentforge.model.embedding.batching.BatchingEmbeddingModel;
+import cloud.changlu.agentforge.model.openai.embedding.OpenAiEmbeddingModel;
 import cloud.changlu.agentforge.model.registry.config.LlmBasicConfig;
 import cloud.changlu.agentforge.model.registry.constant.LlmConstant;
 import cloud.changlu.agentforge.model.xinference.chat.XinferenceChatModel;
@@ -56,6 +59,67 @@ public class XinferenceModel extends BaseModel {
         configureCommonParams(builder, llmBasicConfig.getProps());
 
         return builder.build();
+    }
+
+    /**
+     * 构建 Xinference Embedding 模型。
+     *
+     * <p>Xinference 的 embedding 接口兼容 OpenAI /v1/embeddings。用户常直接填写 Xinference 根地址（如
+     * http://172.16.10.163:9997），这里自动补齐 /v1，避免请求 404。
+     */
+    @Override
+    public EmbeddingModel buildEmbeddingModel(LlmBasicConfig llmBasicConfig) {
+        OpenAiEmbeddingModel.Builder builder =
+                OpenAiEmbeddingModel.builder()
+                        .baseUrl(normalizeEmbeddingBaseUrl(llmBasicConfig.getUrl()))
+                        .modelName(llmBasicConfig.getModelName())
+                        .apiKey(llmBasicConfig.getApiKey());
+        Properties props = llmBasicConfig.getProps();
+        int batchSize = BatchingEmbeddingModel.DEFAULT_BATCH_SIZE;
+        if (props != null) {
+            String timeout = props.getProperty(LlmConstant.TIMEOUT);
+            if (isNotEmpty(timeout)) {
+                int timeoutMillis = (int) (Long.parseLong(timeout.trim()) * 1000L);
+                builder.connectTimeoutMillis(timeoutMillis);
+                builder.readTimeoutMillis(timeoutMillis);
+            }
+            String userAgent = props.getProperty(LlmConstant.USER_AGENT);
+            if (isNotEmpty(userAgent)) {
+                builder.customHeader("User-Agent", userAgent.trim());
+            }
+            String dimensions = props.getProperty(LlmConstant.EMBEDDING_DIMENSIONS);
+            if (isNotEmpty(dimensions)) {
+                builder.dimensions(Integer.valueOf(Integer.parseInt(dimensions.trim())));
+            }
+            String batchSizeProp = props.getProperty(LlmConstant.EMBEDDING_BATCH_SIZE);
+            if (isNotEmpty(batchSizeProp)) {
+                int configured = Integer.parseInt(batchSizeProp.trim());
+                if (configured > 0) {
+                    batchSize = configured;
+                }
+            }
+        }
+        return new BatchingEmbeddingModel(builder.build(), batchSize);
+    }
+
+    /** 补齐 Xinference 的 OpenAI 兼容前缀 /v1，避免用户填写根地址时请求 404。 */
+    static String normalizeEmbeddingBaseUrl(String url) {
+        if (url == null || url.trim().isEmpty()) {
+            return null;
+        }
+        String normalized = url.trim();
+        while (normalized.endsWith("/")) {
+            normalized = normalized.substring(0, normalized.length() - 1);
+        }
+        if (normalized.endsWith("/v1") || normalized.contains("/v1/")) {
+            return normalized;
+        }
+        int schemeIndex = normalized.indexOf("://");
+        int pathIndex = schemeIndex >= 0 ? normalized.indexOf('/', schemeIndex + 3) : -1;
+        if (pathIndex < 0) {
+            return normalized + "/v1";
+        }
+        return normalized;
     }
 
     private void configureCommonParams(XinferenceChatModel.Builder builder, Properties props) {

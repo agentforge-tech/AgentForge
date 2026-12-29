@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cloud.changlu.agentforge.service.knowledge.dao.KnowledgeVectorConfigMapper">
+
+    <resultMap id="VectorConfigResult" type="cloud.changlu.agentforge.service.knowledge.domain.pojo.KnowledgeVectorConfigPojo">
+        <id property="id" column="id"/>
+        <result property="configKey" column="config_key"/>
+        <result property="configValue" column="config_value"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+        <result property="modifyTime" column="modify_time"/>
+    </resultMap>
+
+    <select id="selectByKey" resultMap="VectorConfigResult">
+        select id, config_key, config_value, remark, create_time, modify_time
+        from ai_knowledge_vector_config where config_key = #{configKey}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into ai_knowledge_vector_config (config_key, config_value, remark, create_time, modify_time)
+        values (#{configKey}, #{configValue}, #{remark}, #{createTime}, #{modifyTime})
+    </insert>
+
+    <update id="updateByKey">
+        update ai_knowledge_vector_config
+        set config_value = #{configValue}, remark = #{remark}, modify_time = #{modifyTime}
+        where config_key = #{configKey}
+    </update>
+</mapper>
