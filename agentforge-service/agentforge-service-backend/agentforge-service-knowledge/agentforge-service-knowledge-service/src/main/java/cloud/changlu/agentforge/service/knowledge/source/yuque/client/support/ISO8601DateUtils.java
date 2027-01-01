@@ -1,4 +1,4 @@
-package cloud.changlu.agentforge.service.knowledge.yuque.support;
+package cloud.changlu.agentforge.service.knowledge.source.yuque.client.support;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;

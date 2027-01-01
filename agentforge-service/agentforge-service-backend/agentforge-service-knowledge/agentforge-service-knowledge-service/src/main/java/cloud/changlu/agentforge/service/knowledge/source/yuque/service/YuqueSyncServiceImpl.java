@@ -1,4 +1,4 @@
-package cloud.changlu.agentforge.service.knowledge.service.impl;
+package cloud.changlu.agentforge.service.knowledge.source.yuque.service;
 
 import cloud.changlu.agentforge.service.knowledge.dao.KnowledgeBaseMapper;
 import cloud.changlu.agentforge.service.knowledge.dao.KnowledgeDocumentMapper;
@@ -13,19 +13,21 @@ import cloud.changlu.agentforge.service.knowledge.domain.pojo.KnowledgeYuqueMoni
 import cloud.changlu.agentforge.service.knowledge.domain.pojo.KnowledgeYuqueSyncRecordPojo;
 import cloud.changlu.agentforge.service.knowledge.service.KnowledgeDocumentIndexer;
 import cloud.changlu.agentforge.service.knowledge.service.KnowledgeVectorConfigService;
-import cloud.changlu.agentforge.service.knowledge.yuque.YuqueClient;
-import cloud.changlu.agentforge.service.knowledge.yuque.model.ArticleResponse;
-import cloud.changlu.agentforge.service.knowledge.yuque.model.RecentUpdatedDoc;
-import cloud.changlu.agentforge.service.knowledge.yuque.model.TocItem;
-import cloud.changlu.agentforge.service.knowledge.yuque.model.YuQueKnowledgeBaseInfo;
-import cloud.changlu.agentforge.service.knowledge.yuque.support.ISO8601DateUtils;
-import cloud.changlu.agentforge.service.knowledge.yuque.support.YuqueKnowledgeConfig;
-import cloud.changlu.agentforge.service.knowledge.yuque.toc.TreeNode;
-import cloud.changlu.agentforge.service.knowledge.yuque.toc.YuqueTreeBuilder;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.YuqueClient;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.model.ArticleResponse;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.model.RecentUpdatedDoc;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.model.TocItem;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.model.YuQueKnowledgeBaseInfo;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.support.ISO8601DateUtils;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.support.YuqueKnowledgeConfig;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.toc.TreeNode;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.toc.YuqueTreeBuilder;
 
 import com.google.gson.Gson;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
@@ -47,9 +49,44 @@ import java.util.concurrent.Executor;
  * @since 2026-12-27
  */
 @Service
-public class YuqueSyncServiceImpl {
+public class YuqueSyncServiceImpl implements YuqueSyncService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(YuqueSyncServiceImpl.class);
+
+    private static String syncPrefix(Long knowledgeBaseId) {
+        return "[yuque-" + knowledgeBaseId + "]";
+    }
+
+    private static long elapsedMs(long startNanos) {
+        return (System.nanoTime() - startNanos) / 1_000_000L;
+    }
+
+    private static final class SyncStats {
+        int saved;
+        int failed;
+        int indexed;
+        int indexFailed;
+
+        void add(SyncStats batch) {
+            saved += batch.saved;
+            failed += batch.failed;
+            indexed += batch.indexed;
+            indexFailed += batch.indexFailed;
+        }
+
+        String summary() {
+            return "入库成功="
+                    + saved
+                    + ", 入库失败="
+                    + failed
+                    + ", 向量成功="
+                    + indexed
+                    + ", 向量失败="
+                    + indexFailed
+                    + ", 向量跳过="
+                    + (saved - indexed - indexFailed);
+        }
+    }
 
     private static final int DOCUMENT_SYNC_BATCH_SIZE = 5;
     private static final long DOCUMENT_SYNC_SLEEP_MILLIS = 100L;
@@ -73,8 +110,7 @@ public class YuqueSyncServiceImpl {
             YuqueClient yuqueClient,
             KnowledgeDocumentIndexer documentIndexer,
             KnowledgeVectorConfigService vectorConfigService,
-            @org.springframework.beans.factory.annotation.Autowired(required = false)
-                    Executor knowledgeSyncExecutor) {
+            @Nullable @Qualifier("knowledgeSyncExecutor") Executor knowledgeSyncExecutor) {
         this.knowledgeBaseMapper = knowledgeBaseMapper;
         this.knowledgeDocumentMapper = knowledgeDocumentMapper;
         this.yuqueBaseMapper = yuqueBaseMapper;
@@ -163,17 +199,20 @@ public class YuqueSyncServiceImpl {
             Long knowledgeBaseId,
             List<String> uuids,
             List<KnowledgeYuqueMonitorSyncPojo> monitors) {
+        String prefix = syncPrefix(knowledgeBaseId) + "[增量监控]";
         if (CollectionUtils.isEmpty(uuids)) {
+            LOGGER.info("{} 跳过：未指定监控目录", prefix);
             return;
         }
         KnowledgeBasePojo knowledgeBase = requireYuqueKnowledgeBase(knowledgeBaseId);
         YuqueKnowledgeConfig config = requireYuqueConfig(knowledgeBase);
+        Date latestLastSyncTime = getLatestLastSyncTime(monitors);
+        LOGGER.info("{} 拉取语雀目录：上次同步时间={}", prefix, latestLastSyncTime);
         YuQueKnowledgeBaseInfo info =
                 yuqueClient.getKnowledgeBaseInfo(config.getUrl(), config.getToken());
+        LOGGER.info("{} 拉取最近更新列表：bookId={}", prefix, info.getBookId());
         List<RecentUpdatedDoc> recentUpdatedDocs =
                 yuqueClient.getRecentUpdatedDocs(info.getBookId(), null, config.getToken());
-        Date latestLastSyncTime = getLatestLastSyncTime(monitors);
-
         Set<String> recentUpdatedUrls = new HashSet<String>();
         Date latestUpdateTime = latestLastSyncTime;
         if (!CollectionUtils.isEmpty(recentUpdatedDocs)) {
@@ -191,17 +230,30 @@ public class YuqueSyncServiceImpl {
                         recentUpdatedUrls.add(doc.getSlug());
                     }
                 } catch (Exception e) {
-                    LOGGER.warn("解析语雀文档时间失败: {}", doc.getPublishedAt(), e);
+                    LOGGER.warn("{} 更新记录时间解析失败，忽略该记录：slug={}", prefix, doc.getSlug(), e);
                 }
             }
         }
 
+        LOGGER.info(
+                "{} 时间筛选：最近更新记录={}，晚于上次同步的去重文档={}",
+                prefix,
+                recentUpdatedDocs == null ? 0 : recentUpdatedDocs.size(),
+                recentUpdatedUrls.size());
+        int added = 0;
+        int updatedCount = 0;
+        int deleted = 0;
+        int directory = 0;
         Set<String> needSyncUuids = new LinkedHashSet<String>();
         List<TocItem> needSyncItems = new ArrayList<TocItem>();
         for (String uuid : uuids) {
             if (!StringUtils.hasText(uuid)) {
                 continue;
             }
+            String dir = prefix + "[目录 " + (++directory) + "/" + uuids.size() + "]";
+            LOGGER.info("{} 开始比对：uuid={}", dir, uuid);
+            int beforeAdded = added;
+            int beforeUpdated = updatedCount;
             List<TocItem> tocItemsInDirectory =
                     collectTocItemsInDirectory(info.getTocList(), config.getUrl(), uuid);
             Set<String> currentUuids = new HashSet<String>();
@@ -221,8 +273,11 @@ public class YuqueSyncServiceImpl {
                     deletedIds.add(dbDoc.getId());
                 }
             }
+            int removed = 0;
             if (!deletedIds.isEmpty()) {
-                knowledgeDocumentMapper.batchDelete(knowledgeBaseId, deletedIds);
+                LOGGER.info("{} 清理本地已移除条目：待删除={}", dir, deletedIds.size());
+                removed = knowledgeDocumentMapper.batchDelete(knowledgeBaseId, deletedIds);
+                deleted += removed;
             }
             // 新增节点 + 最近更新节点
             for (TocItem item : tocItemsInDirectory) {
@@ -230,11 +285,30 @@ public class YuqueSyncServiceImpl {
                 boolean updated = recentUpdatedUrls.contains(item.getUrl());
                 if ((!exists || updated) && needSyncUuids.add(item.getUuid())) {
                     needSyncItems.add(item);
+                    if (exists) {
+                        updatedCount++;
+                    } else {
+                        added++;
+                    }
                 }
             }
+            LOGGER.info(
+                    "{} 比对结束：远端条目={}，去重后待新增={}，待更新={}，实际删除={}",
+                    dir,
+                    tocItemsInDirectory.size(),
+                    added - beforeAdded,
+                    updatedCount - beforeUpdated,
+                    removed);
         }
+        LOGGER.info(
+                "{} 变更汇总：待新增={}，待更新={}，已删除={}，待同步={}",
+                prefix,
+                added,
+                updatedCount,
+                deleted,
+                needSyncItems.size());
         if (needSyncItems.isEmpty()) {
-            LOGGER.info("语雀增量同步无需要同步的文档, knowledgeBaseId={}", knowledgeBaseId);
+            LOGGER.info("{} {}，不创建同步记录，监控时间保持不变", prefix, deleted > 0 ? "仅完成删除" : "无变化");
             return;
         }
         KnowledgeYuqueSyncRecordPojo record =
@@ -243,14 +317,22 @@ public class YuqueSyncServiceImpl {
                         String.valueOf(knowledgeBaseId),
                         uuids.toString(),
                         needSyncItems.size());
+        LOGGER.info("{}[记录-{}] 进入批次同步：待处理={}条", prefix, record.getId(), needSyncItems.size());
         doFullSyncSync(knowledgeBase, config, info, record, needSyncItems);
         if (!CollectionUtils.isEmpty(monitors)) {
             List<Long> monitorIds = new ArrayList<Long>();
             for (KnowledgeYuqueMonitorSyncPojo monitor : monitors) {
                 monitorIds.add(monitor.getId());
             }
-            monitorSyncMapper.batchUpdateLastSyncTime(
-                    monitorIds, latestUpdateTime == null ? new Date() : latestUpdateTime);
+            Date syncTime = latestUpdateTime == null ? new Date() : latestUpdateTime;
+            int rows = monitorSyncMapper.batchUpdateLastSyncTime(monitorIds, syncTime);
+            LOGGER.info(
+                    "{}[记录-{}] 监控时间回写：目标={}条，影响={}条，同步时间={}",
+                    prefix,
+                    record.getId(),
+                    monitorIds.size(),
+                    rows,
+                    syncTime);
         }
     }
 
@@ -332,8 +414,8 @@ public class YuqueSyncServiceImpl {
                                     doFullSyncSync(knowledgeBase, config, info, record, tocItems);
                                 } catch (Exception e) {
                                     LOGGER.error(
-                                            "语雀知识库同步失败, knowledgeBaseId={}, recordId={}",
-                                            knowledgeBase.getId(),
+                                            "{}[记录-{}] 异步同步失败",
+                                            syncPrefix(knowledgeBase.getId()),
                                             record.getId(),
                                             e);
                                     completeSyncRecord(record, false, stackTrace(e));
@@ -348,7 +430,26 @@ public class YuqueSyncServiceImpl {
             YuQueKnowledgeBaseInfo info,
             KnowledgeYuqueSyncRecordPojo record,
             List<TocItem> tocItems) {
-        int synced = 0;
+        boolean incremental =
+                KnowledgeEnums.SyncType.YUQUE_DIRECTORY_INCREMENTAL
+                        .getCode()
+                        .equals(record.getType());
+        String task =
+                syncPrefix(knowledgeBase.getId())
+                        + (incremental ? "[增量监控]" : "")
+                        + "[记录-"
+                        + record.getId()
+                        + "]";
+        int total = tocItems.size();
+        int batches = (total + DOCUMENT_SYNC_BATCH_SIZE - 1) / DOCUMENT_SYNC_BATCH_SIZE;
+        SyncStats stats = new SyncStats();
+        LOGGER.info(
+                "{} 同步开始: 类型={}, 条目数={}, 每批={}, 总批次={}",
+                task,
+                record.getType(),
+                total,
+                DOCUMENT_SYNC_BATCH_SIZE,
+                batches);
         try {
             String tocJson =
                     new Gson().toJson(yuqueClient.buildTocTreeNode(tocItems, config.getUrl()));
@@ -361,12 +462,25 @@ public class YuqueSyncServiceImpl {
             for (int i = 0; i < tocItems.size(); i += DOCUMENT_SYNC_BATCH_SIZE) {
                 int end = Math.min(i + DOCUMENT_SYNC_BATCH_SIZE, tocItems.size());
                 List<TocItem> batch = tocItems.subList(i, end);
-                synced += syncDocumentsBatch(knowledgeBase, config, info, batch);
-                updateSyncProgress(record, synced);
+                String prefix =
+                        task + "[批次 " + (i / DOCUMENT_SYNC_BATCH_SIZE + 1) + "/" + batches + "]";
+                long start = System.nanoTime();
+                LOGGER.info("{} 批次开始: 条目范围={}-{}, 本批={}条", prefix, i + 1, end, batch.size());
+                SyncStats result = syncDocumentsBatch(knowledgeBase, config, info, batch, prefix);
+                stats.add(result);
+                updateSyncProgress(record, stats.saved);
+                LOGGER.info(
+                        "{} 批次结束: {}, 累计处理={}/{}, 耗时={}ms",
+                        prefix,
+                        result.summary(),
+                        end,
+                        total,
+                        elapsedMs(start));
             }
             completeSyncRecord(record, true, null);
+            LOGGER.info("{} 同步结束: {}, 总耗时={}ms", task, stats.summary(), record.getElapsedMillis());
         } catch (Exception e) {
-            LOGGER.error("语雀知识库同步执行失败, knowledgeBaseId={}", knowledgeBase.getId(), e);
+            LOGGER.error("{} 同步中断: 已完成批次统计: {}", task, stats.summary(), e);
             completeSyncRecord(record, false, stackTrace(e));
             throw new IllegalStateException("同步语雀知识库失败: " + e.getMessage(), e);
         }
@@ -397,16 +511,28 @@ public class YuqueSyncServiceImpl {
         }
     }
 
-    private int syncDocumentsBatch(
+    private SyncStats syncDocumentsBatch(
             KnowledgeBasePojo knowledgeBase,
             YuqueKnowledgeConfig config,
             YuQueKnowledgeBaseInfo info,
-            List<TocItem> batchItems) {
-        int count = 0;
+            List<TocItem> batchItems,
+            String prefix) {
+        SyncStats stats = new SyncStats();
         String host = "https://" + info.getHost();
         String bookId = info.getBookId();
-        for (TocItem tocItem : batchItems) {
+        for (int i = 0; i < batchItems.size(); i++) {
+            TocItem tocItem = batchItems.get(i);
+            long start = System.nanoTime();
+            String item = prefix + "[条目 " + (i + 1) + "/" + batchItems.size() + "]";
+            String stage = "查询本地记录";
+            String vectorStatus = "跳过（非文档）";
             try {
+                LOGGER.info(
+                        "{} 开始: 类型={}, uuid={}, 标题={}",
+                        item,
+                        tocItem.getType(),
+                        tocItem.getUuid(),
+                        String.valueOf(tocItem.getTitle()).replace('\n', ' ').replace('\r', ' '));
                 Long existingId =
                         findExistingDocumentId(knowledgeBase.getId(), bookId, tocItem.getUuid());
                 String type = tocItem.getType();
@@ -427,6 +553,8 @@ public class YuqueSyncServiceImpl {
                 document.setIsSyncEmbedding(KnowledgeEnums.EmbeddingSyncStatus.UNSYNCED.getCode());
                 String articleUrl = tocItem.getUrl();
                 if (isDoc) {
+                    stage = "拉取正文";
+                    LOGGER.info("{} 开始拉取正文", item);
                     ArticleResponse response =
                             yuqueClient.getDocMarkdown(articleUrl, bookId, host, config.getToken());
                     ArticleResponse.ArticleData data = response.getData();
@@ -446,31 +574,54 @@ public class YuqueSyncServiceImpl {
                 } else {
                     document.setVisitUrl("");
                 }
+                stage = existingId == null ? "新增" : "更新";
                 if (existingId == null) {
                     knowledgeDocumentMapper.insert(document);
                 } else {
                     knowledgeDocumentMapper.update(document);
                 }
                 Long docId = document.getId();
+                if (isDoc) {
+                    vectorStatus = docId == null ? "跳过（无文档ID）" : "跳过（正文为空）";
+                }
                 if (isDoc && StringUtils.hasText(document.getMarkdownContent()) && docId != null) {
+                    vectorStatus = "跳过（向量化关闭）";
                     if (vectorConfigService.isEnabled()) {
                         try {
+                            LOGGER.info(
+                                    "{} 已{}: documentId={}, 开始向量同步, 集合={}",
+                                    item,
+                                    stage,
+                                    docId,
+                                    knowledgeBase.getCollectionName());
                             documentIndexer.indexDocument(knowledgeBase, document);
                             knowledgeDocumentMapper.markEmbeddingSynced(
                                     docId,
                                     document.getName(),
                                     document.getMarkdownContent(),
                                     document.getVisitUrl());
+                            stats.indexed++;
+                            vectorStatus = "成功";
                         } catch (Exception e) {
+                            stats.indexFailed++;
+                            vectorStatus = "失败";
                             LOGGER.warn(
-                                    "语雀文档向量同步失败, knowledgeBaseId={}, documentId={}",
-                                    knowledgeBase.getId(),
+                                    "{} 向量同步失败: documentId={}, uuid={}",
+                                    item,
                                     docId,
+                                    tocItem.getUuid(),
                                     e);
                         }
                     }
                 }
-                count++;
+                stats.saved++;
+                LOGGER.info(
+                        "{} 完成: documentId={}, 操作={}, 向量={}, 耗时={}ms",
+                        item,
+                        docId,
+                        stage,
+                        vectorStatus,
+                        elapsedMs(start));
                 if (DOCUMENT_SYNC_SLEEP_MILLIS > 0) {
                     try {
                         Thread.sleep(DOCUMENT_SYNC_SLEEP_MILLIS);
@@ -479,14 +630,17 @@ public class YuqueSyncServiceImpl {
                     }
                 }
             } catch (Exception e) {
+                stats.failed++;
                 LOGGER.error(
-                        "同步语雀文档失败, knowledgeBaseId={}, uuid={}",
-                        knowledgeBase.getId(),
-                        tocItem.getUuid(),
+                        "{} 条目失败: 阶段={}, uuid={}, 耗时={}ms",
+                        item,
+                        stage,
+                        tocItem == null ? null : tocItem.getUuid(),
+                        elapsedMs(start),
                         e);
             }
         }
-        return count;
+        return stats;
     }
 
     private Long findExistingDocumentId(Long knowledgeBaseId, String bookId, String uuid) {

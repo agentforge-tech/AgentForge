@@ -1,15 +1,14 @@
-package cloud.changlu.agentforge.service.knowledge.yuque.toc;
+package cloud.changlu.agentforge.service.knowledge.source.yuque.client.model;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Objects;
 
 /**
- * 语雀目录树节点。
+ * 语雀目录项。
  *
  * @author changlu
  * @since 2026-12-27
  */
-public class TreeNode {
+public class TocItem {
 
     private String uuid;
     private String title;
@@ -17,10 +16,7 @@ public class TreeNode {
     private String type;
     private String parent_uuid;
     private String child_uuid;
-    private int originalIndex;
-    private String uniqueKey;
-    private String jumpUrl;
-    private List<TreeNode> children = new ArrayList<TreeNode>();
+    private boolean synced;
 
     public String getUuid() {
         return uuid;
@@ -70,35 +66,33 @@ public class TreeNode {
         this.child_uuid = child_uuid;
     }
 
-    public int getOriginalIndex() {
-        return originalIndex;
+    public boolean isSynced() {
+        return synced;
     }
 
-    public void setOriginalIndex(int originalIndex) {
-        this.originalIndex = originalIndex;
+    public void setSynced(boolean synced) {
+        this.synced = synced;
     }
 
-    public String getUniqueKey() {
-        return uniqueKey;
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof TocItem)) {
+            return false;
+        }
+        TocItem that = (TocItem) o;
+        return Objects.equals(uuid, that.uuid)
+                && Objects.equals(title, that.title)
+                && Objects.equals(url, that.url)
+                && Objects.equals(type, that.type)
+                && Objects.equals(parent_uuid, that.parent_uuid)
+                && Objects.equals(child_uuid, that.child_uuid);
     }
 
-    public void setUniqueKey(String uniqueKey) {
-        this.uniqueKey = uniqueKey;
-    }
-
-    public String getJumpUrl() {
-        return jumpUrl;
-    }
-
-    public void setJumpUrl(String jumpUrl) {
-        this.jumpUrl = jumpUrl;
-    }
-
-    public List<TreeNode> getChildren() {
-        return children;
-    }
-
-    public void setChildren(List<TreeNode> children) {
-        this.children = children == null ? new ArrayList<TreeNode>() : children;
+    @Override
+    public int hashCode() {
+        return Objects.hash(uuid, title, url, type, parent_uuid, child_uuid);
     }
 }

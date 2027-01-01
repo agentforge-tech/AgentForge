@@ -1,11 +1,11 @@
-package cloud.changlu.agentforge.service.knowledge.yuque;
+package cloud.changlu.agentforge.service.knowledge.source.yuque.client;
 
-import cloud.changlu.agentforge.service.knowledge.yuque.model.ArticleResponse;
-import cloud.changlu.agentforge.service.knowledge.yuque.model.RecentUpdatedDoc;
-import cloud.changlu.agentforge.service.knowledge.yuque.model.TocItem;
-import cloud.changlu.agentforge.service.knowledge.yuque.model.YuQueKnowledgeBaseInfo;
-import cloud.changlu.agentforge.service.knowledge.yuque.toc.TreeNode;
-import cloud.changlu.agentforge.service.knowledge.yuque.toc.YuqueTreeBuilder;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.model.ArticleResponse;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.model.RecentUpdatedDoc;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.model.TocItem;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.model.YuQueKnowledgeBaseInfo;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.toc.TreeNode;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.toc.YuqueTreeBuilder;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;

@@ -1,4 +1,4 @@
-package cloud.changlu.agentforge.service.knowledge.service.impl;
+package cloud.changlu.agentforge.service.knowledge.source.custom.service;
 
 import cloud.changlu.agentforge.service.knowledge.dao.KnowledgeBaseMapper;
 import cloud.changlu.agentforge.service.knowledge.dao.KnowledgeDocumentMapper;
@@ -14,6 +14,7 @@ import cloud.changlu.agentforge.service.knowledge.domain.vo.CustomKnowledgeDocum
 import cloud.changlu.agentforge.service.knowledge.domain.vo.CustomKnowledgeDocumentSearchVo;
 import cloud.changlu.agentforge.service.knowledge.domain.vo.DocumentTreeNodeVo;
 import cloud.changlu.agentforge.service.knowledge.service.KnowledgeDocumentIndexer;
+import cloud.changlu.agentforge.service.knowledge.service.impl.KnowledgeDocumentServiceImpl;
 import cloud.changlu.agentforge.service.knowledge.support.KnowledgeConstants;
 import cloud.changlu.agentforge.service.knowledge.support.KnowledgeIdGenerator;
 import cloud.changlu.agentforge.service.knowledge.support.KnowledgeSearchScorer;
@@ -41,7 +42,7 @@ import java.util.Map;
  * @since 2026-12-27
  */
 @Service
-public class CustomKnowledgeDocumentServiceImpl {
+public class CustomKnowledgeDocumentServiceImpl implements CustomKnowledgeDocumentService {
 
     private static final Logger LOGGER =
             LoggerFactory.getLogger(CustomKnowledgeDocumentServiceImpl.class);
@@ -82,6 +83,26 @@ public class CustomKnowledgeDocumentServiceImpl {
     public List<DocumentTreeNodeVo> getDocumentTree(Long knowledgeBaseId) {
         ensureCustomKnowledgeBase(knowledgeBaseId);
         return knowledgeDocumentService.buildDocumentTree(knowledgeBaseId);
+    }
+
+    @Override
+    public Long requireDocumentId(Long knowledgeBaseId, String documentUuid) {
+        ensureCustomKnowledgeBase(knowledgeBaseId);
+        if (!StringUtils.hasText(documentUuid)) {
+            throw new IllegalArgumentException("文档 UUID 不能为空");
+        }
+        KnowledgeDocumentPojo query = new KnowledgeDocumentPojo();
+        query.setKnowledgeBaseId(knowledgeBaseId);
+        query.setUuid(documentUuid);
+        query.setType(KnowledgeEnums.DocumentType.DOC.getCode());
+        query.setSourceType(KnowledgeEnums.SourceType.CUSTOM.getCode());
+        for (KnowledgeDocumentPojo doc : knowledgeDocumentMapper.selectList(query)) {
+            if (documentUuid.equals(doc.getUuid())
+                    && isSearchableCustomDocument(doc, knowledgeBaseId)) {
+                return doc.getId();
+            }
+        }
+        throw new IllegalArgumentException("文档不存在");
     }
 
     /** 新增目录。 */
@@ -678,7 +699,7 @@ public class CustomKnowledgeDocumentServiceImpl {
         if (!StringUtils.hasText(document.getUuid())) {
             throw new IllegalArgumentException("文档 uuid 不能为空，无法生成文档访问地址");
         }
-        return "/#/knowledge/" + knowledgeBase.getSlug() + "/" + document.getUuid();
+        return "/knowledge/" + knowledgeBase.getSlug() + "/" + document.getUuid();
     }
 
     private String defaultContent(String content) {

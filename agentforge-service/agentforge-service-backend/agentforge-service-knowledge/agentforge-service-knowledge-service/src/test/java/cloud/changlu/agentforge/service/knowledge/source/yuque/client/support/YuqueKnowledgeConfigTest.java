@@ -1,6 +1,4 @@
-package cloud.changlu.agentforge.service.knowledge.yuque;
-
-import cloud.changlu.agentforge.service.knowledge.yuque.support.YuqueKnowledgeConfig;
+package cloud.changlu.agentforge.service.knowledge.source.yuque.client.support;
 
 import org.junit.Test;
 

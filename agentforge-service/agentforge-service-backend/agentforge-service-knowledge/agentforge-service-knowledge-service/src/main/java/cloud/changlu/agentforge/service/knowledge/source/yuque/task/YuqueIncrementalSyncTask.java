@@ -1,4 +1,4 @@
-package cloud.changlu.agentforge.service.knowledge.task;
+package cloud.changlu.agentforge.service.knowledge.source.yuque.task;
 
 import cloud.changlu.agentforge.service.knowledge.dao.KnowledgeYuqueMonitorSyncMapper;
 import cloud.changlu.agentforge.service.knowledge.domain.enums.KnowledgeEnums;
@@ -51,17 +51,26 @@ public class YuqueIncrementalSyncTask {
             fixedDelayString = "${agentforge.knowledge.yuque-sync.interval-ms:300000}",
             initialDelayString = "${agentforge.knowledge.yuque-sync.initial-delay-ms:30000}")
     public void executeIncrementalSync() {
+        long start = System.nanoTime();
+        int completed = 0;
+        int skipped = 0;
+        int failed = 0;
+        int invalid = 0;
+        LOGGER.info("[yuque-auto] 轮询开始：查询已启用的语雀目录监控");
         try {
             KnowledgeYuqueMonitorSyncPojo query = new KnowledgeYuqueMonitorSyncPojo();
             query.setMonitorStatus(KnowledgeEnums.MonitorStatus.ENABLED.getCode());
             List<KnowledgeYuqueMonitorSyncPojo> monitorList = monitorSyncMapper.selectList(query);
             if (CollectionUtils.isEmpty(monitorList)) {
+                LOGGER.info("[yuque-auto] 无已启用的监控，本轮跳过");
                 return;
             }
             Map<Long, List<KnowledgeYuqueMonitorSyncPojo>> grouped =
                     new LinkedHashMap<Long, List<KnowledgeYuqueMonitorSyncPojo>>();
             for (KnowledgeYuqueMonitorSyncPojo monitor : monitorList) {
                 if (monitor.getKnowledgeId() == null) {
+                    invalid++;
+                    LOGGER.warn("[yuque-auto] 跳过无知识库ID的监控：监控ID={}", monitor.getId());
                     continue;
                 }
                 grouped.computeIfAbsent(
@@ -69,6 +78,11 @@ public class YuqueIncrementalSyncTask {
                                 k -> new ArrayList<KnowledgeYuqueMonitorSyncPojo>())
                         .add(monitor);
             }
+            LOGGER.info(
+                    "[yuque-auto] 监控分组：启用记录={}，知识库={}，缺少知识库ID={}",
+                    monitorList.size(),
+                    grouped.size(),
+                    invalid);
             for (Map.Entry<Long, List<KnowledgeYuqueMonitorSyncPojo>> entry : grouped.entrySet()) {
                 Long knowledgeId = entry.getKey();
                 List<KnowledgeYuqueMonitorSyncPojo> monitors = entry.getValue();
@@ -80,17 +94,43 @@ public class YuqueIncrementalSyncTask {
                     }
                 }
                 if (uuids.isEmpty()) {
+                    skipped++;
+                    LOGGER.warn(
+                            "[yuque-{}][增量监控] 跳过：{} 条监控均缺少目录 UUID", knowledgeId, monitors.size());
                     continue;
                 }
+                long baseStart = System.nanoTime();
+                LOGGER.info(
+                        "[yuque-{}][增量监控] 本库开始：监控记录={}，去重后目录={}",
+                        knowledgeId,
+                        monitors.size(),
+                        uuids.size());
                 try {
                     knowledgeBaseService.monitorYuqueKnowledgeSync(
                             knowledgeId, new ArrayList<String>(uuids), monitors);
+                    completed++;
+                    LOGGER.info(
+                            "[yuque-{}][增量监控] 本库结束：耗时={}ms",
+                            knowledgeId,
+                            (System.nanoTime() - baseStart) / 1_000_000L);
                 } catch (Exception e) {
-                    LOGGER.error("语雀知识库增量同步失败, knowledgeId={}", knowledgeId, e);
+                    failed++;
+                    LOGGER.error(
+                            "[yuque-{}][增量监控] 本库执行失败：耗时={}ms，继续处理其他库",
+                            knowledgeId,
+                            (System.nanoTime() - baseStart) / 1_000_000L,
+                            e);
                 }
             }
         } catch (Exception e) {
-            LOGGER.error("语雀知识库增量同步任务异常", e);
+            LOGGER.error("[yuque-auto] 轮询中断", e);
+        } finally {
+            LOGGER.info(
+                    "[yuque-auto] 轮询结束：完成检查={}库，跳过={}库，异常={}库，耗时={}ms",
+                    completed,
+                    skipped,
+                    failed,
+                    (System.nanoTime() - start) / 1_000_000L);
         }
     }
 }

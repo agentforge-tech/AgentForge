@@ -1,6 +1,6 @@
-package cloud.changlu.agentforge.service.knowledge.yuque.toc;
+package cloud.changlu.agentforge.service.knowledge.source.yuque.client.toc;
 
-import cloud.changlu.agentforge.service.knowledge.yuque.model.TocItem;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.model.TocItem;
 
 import java.net.URL;
 import java.util.ArrayList;

@@ -1,4 +1,4 @@
-package cloud.changlu.agentforge.service.knowledge.yuque;
+package cloud.changlu.agentforge.service.knowledge.source.yuque.client;
 
 /**
  * 语雀 Sheet 文档转 Markdown（简化版）。

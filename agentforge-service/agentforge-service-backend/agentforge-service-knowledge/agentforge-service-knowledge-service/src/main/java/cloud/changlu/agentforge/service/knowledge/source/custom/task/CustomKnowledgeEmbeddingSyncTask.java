@@ -1,8 +1,8 @@
-package cloud.changlu.agentforge.service.knowledge.task;
+package cloud.changlu.agentforge.service.knowledge.source.custom.task;
 
 import cloud.changlu.agentforge.service.knowledge.domain.enums.KnowledgeEnums;
 import cloud.changlu.agentforge.service.knowledge.service.KnowledgeVectorConfigService;
-import cloud.changlu.agentforge.service.knowledge.service.impl.CustomKnowledgeDocumentServiceImpl;
+import cloud.changlu.agentforge.service.knowledge.source.custom.service.CustomKnowledgeDocumentService;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,11 +31,11 @@ public class CustomKnowledgeEmbeddingSyncTask {
 
     private static final String LOG_PREFIX = "[KNOWLEDGE_EMBEDDING_SYNC]";
 
-    private final CustomKnowledgeDocumentServiceImpl documentService;
+    private final CustomKnowledgeDocumentService documentService;
     private final KnowledgeVectorConfigService vectorConfigService;
 
     public CustomKnowledgeEmbeddingSyncTask(
-            CustomKnowledgeDocumentServiceImpl documentService,
+            CustomKnowledgeDocumentService documentService,
             KnowledgeVectorConfigService vectorConfigService) {
         this.documentService = documentService;
         this.vectorConfigService = vectorConfigService;

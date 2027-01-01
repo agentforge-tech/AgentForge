@@ -1,4 +1,4 @@
-package cloud.changlu.agentforge.service.knowledge.yuque.model;
+package cloud.changlu.agentforge.service.knowledge.source.yuque.client.model;
 
 /**
  * 语雀最近更新文档。
