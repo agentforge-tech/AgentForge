@@ -135,6 +135,15 @@ public class ReActAgentFactory {
             StandardAgentConfig standardAgentConfig,
             boolean isDebug,
             Integer scene) {
+        return createReActAgent(agentName, standardAgentConfig, isDebug, scene, true);
+    }
+
+    ReActAgent createReActAgent(
+            String agentName,
+            StandardAgentConfig standardAgentConfig,
+            boolean isDebug,
+            Integer scene,
+            boolean websiteChannel) {
         if (standardAgentConfig == null || standardAgentConfig.getChatModel() == null) {
             throw new IllegalArgumentException("StandardAgentConfig.chatModel 不能为空");
         }
@@ -189,6 +198,8 @@ public class ReActAgentFactory {
         }
         middlewares.add(agentTraceMiddleware);
         String systemPrompt = standardAgentConfig.getSystemPrompt();
+        boolean useAnswerStyle =
+                websiteChannel && !AgentRunScene.fromCodeOrDefault(scene).isUnattended();
         KnowledgesTool knowledgesTool = null;
         if (!standardAgentConfig.knowledgeIds().isEmpty()
                 && knowledgeBaseMapper != null
@@ -203,11 +214,14 @@ public class ReActAgentFactory {
             if (knowledgesTool.getAvailableKnowledgeBases().isEmpty()) {
                 knowledgesTool = null;
             } else {
-                systemPrompt = knowledgesTool.combineSystemPrompt(systemPrompt);
+                systemPrompt = knowledgesTool.combineSystemPrompt(systemPrompt, useAnswerStyle);
             }
         }
         if (todoEnabled) {
             systemPrompt = TodoPlanTool.appendSystemPrompt(systemPrompt);
+        }
+        if (useAnswerStyle) {
+            systemPrompt = AnswerStylePrompt.appendSystemPrompt(systemPrompt);
         }
         ReActAgent.ReActAgentBuilder builder =
                 ReActAgent.builder()

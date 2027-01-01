@@ -275,6 +275,11 @@ public class KnowledgesToolTest {
         KnowledgesTool tool = tool(kbId);
         String prompt2 = tool.combineSystemPrompt("基础提示");
         assertTrue(prompt2.contains("知识库A"));
+        assertTrue(prompt2.contains("《文档名》"));
+        String inline = tool.combineSystemPrompt("基础提示", true);
+        assertTrue(inline.contains("知识库A"));
+        assertTrue(inline.contains("原样保留 visitUrl"));
+        assertFalse(inline.contains("《文档名》"));
         assertEquals(kbId, tool.getAvailableKnowledgeBases().keySet().iterator().next());
     }
 }

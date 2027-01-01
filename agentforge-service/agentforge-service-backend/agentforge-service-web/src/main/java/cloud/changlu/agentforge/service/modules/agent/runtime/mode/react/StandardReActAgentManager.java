@@ -51,7 +51,11 @@ public class StandardReActAgentManager
             agentName = context.getAid();
         }
         return reActAgentFactory.createReActAgent(
-                agentName, agentConfig, context.isDebug(), context.getScene());
+                agentName,
+                agentConfig,
+                context.isDebug(),
+                context.getScene(),
+                AgentInitContext.WEBSITE_CHANNEL_ID.equals(context.getNormalizedChannelId()));
     }
 
     @Override

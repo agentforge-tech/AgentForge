@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <linearGradient id="cover" x1=".35" y1="0" x2=".65" y2="1">
+    <stop stop-color="#bfe0fc"/>
+    <stop offset=".48" stop-color="#80a9fb"/>
+    <stop offset="1" stop-color="#5460e6"/>
+  </linearGradient>
+  <linearGradient id="paper">
+    <stop stop-color="#fff"/>
+    <stop offset=".5" stop-color="#d8e8ff"/>
+    <stop offset="1" stop-color="#fff"/>
+  </linearGradient>
+  <rect y="2" width="48" height="44" rx="10" fill="url(#cover)"/>
+  <path fill="#c5dcff" d="M5 19q0-1 1-1l17 2 18-7q2-1 2 1v20q0 1-2 2l-19 2q-4-2-15 0-2 0-2-2Z"/>
+  <path fill="#536fee" d="M8 16h14l18-6v20q-11 1-17 7-5-3-15-2Z"/>
+  <path fill="url(#paper)" d="M9 14q9 .4 13.5 3v18Q18 32 9 32Zm15 3Q27 13 39 9v17q-9 2-15 9Z"/>
+  <g fill="none" stroke-linecap="round">
+    <path stroke="#c5dfff" stroke-width="1.6" d="m12 20 8 1m-8 2 8 1m-8 2 5 .6M27 21q4-3 9-5m-9 9 6-4"/>
+    <path stroke="#d9eaff" stroke-width=".8" d="M6 15Q16 5 30 8M15 9l7 4 13-6M20 42q13-1 20-12l-8 6"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="15" cy="9" r="1.9"/><circle cx="22" cy="13" r="1.2"/>
+    <circle cx="35" cy="7" r="1.2"/><circle cx="40" cy="30" r="1.7"/>
+    <circle cx="32" cy="36" r="1.2"/>
+  </g>
+</svg>

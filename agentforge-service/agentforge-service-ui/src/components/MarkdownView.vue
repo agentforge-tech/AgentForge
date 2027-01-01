@@ -1,12 +1,16 @@
 <template>
-  <div class="af-markdown" :class="[`af-markdown--${normalizedMode}`, { 'is-streaming': animationActive }]">
+  <div class="af-markdown" :class="[`af-markdown--${normalizedMode}`, { 'is-streaming': animationActive }]"
+       @mouseover="showCitation" @focusin="showCitation" @mouseout="leaveCitation" @focusout="leaveCitation">
     <div ref="stable" class="markdown-body markdown-body--stable" v-html="stableHtml" @click="handleMarkdownClick"></div>
     <div ref="tail" class="markdown-body markdown-body--tail" v-html="tailHtml" @click="handleMarkdownClick"></div>
+    <CitationPreview v-if="citation" ref="preview" :anchor="citation" @close="citation = null" />
   </div>
 </template>
 
 <script>
 import MarkdownIt from 'markdown-it'
+import CitationPreview from './CitationPreview.vue'
+import { installAnswerCitations } from '../utils/answerCitation.mjs'
 import hljs from 'highlight.js'
 import DOMPurify from 'dompurify'
 import katex from 'katex'
@@ -59,6 +63,7 @@ function createMarkdown(highlightCode) {
     }
   })
   installMath(md)
+  installAnswerCitations(md)
   const renderCodeBlock = (code, language = '') => {
     let highlighted = md.utils.escapeHtml(code)
     if (highlightCode && language && hljs.getLanguage(language)) {
@@ -91,7 +96,9 @@ function splitBlocks(text) {
 
 export default {
   name: 'MarkdownView',
+  components: { CitationPreview },
   props: {
+    citations: Boolean,
     content: { type: String, default: '' },
     streaming: { type: Boolean, default: false },
     mode: { type: String, default: MARKDOWN_STREAM_MODES.TYPEWRITER_BLUR, validator: (value) => VALID_MODES.includes(value) },
@@ -100,7 +107,7 @@ export default {
     blurTail: { type: Number, default: 2 }
   },
   data() {
-    return { stableHtml: '', tailHtml: '', visibleLength: 0, lastStableText: null, lastFrameAt: 0, raf: null, draining: false }
+    return { citation: null, stableHtml: '', tailHtml: '', visibleLength: 0, lastStableText: null, lastFrameAt: 0, raf: null, draining: false }
   },
   computed: {
     normalizedMode() { return VALID_MODES.includes(this.mode) ? this.mode : MARKDOWN_STREAM_MODES.TYPEWRITER_BLUR },
@@ -119,9 +126,26 @@ export default {
     },
     mode() { this.syncContent(true) }
   },
+  updated() {
+    if (this.citation && !this.citation.isConnected) this.citation = null
+  },
   beforeDestroy() { this.cancelFrame() },
   methods: {
-    render(text, final = false) { return sanitize((final ? finalMd : streamingMd).render(text || '')) },
+    showCitation(event) {
+      if (!this.citations) return
+      const anchor = event.target.closest('a.af-citation')
+      if (anchor) {
+        this.$refs.preview?.keepOpen()
+        this.citation = anchor
+      }
+    },
+    leaveCitation(event) {
+      if (this.citation === event.target) this.$refs.preview?.scheduleClose()
+    },
+    render(text, final = false, pendingTail = false) {
+      const env = { citations: this.citations, origin: window.location.origin, pendingTail, tail: text || '' }
+      return sanitize((final ? finalMd : streamingMd).render(text || '', env))
+    },
     syncContent(force = false) {
       if (!this.animationActive || this.normalizedMode === MARKDOWN_STREAM_MODES.INSTANT) { this.finishRender(!this.streaming); return }
       const total = toChars(this.content).length
@@ -148,12 +172,12 @@ export default {
     renderVisible(visibleText) {
       const { stableText, tailText } = splitBlocks(visibleText)
       if (stableText !== this.lastStableText) { this.stableHtml = this.render(stableText); this.lastStableText = stableText }
-      this.tailHtml = this.render(tailText)
+      this.tailHtml = this.render(tailText, false, true)
       this.$nextTick(this.decorateTail)
     },
     finishRender(final) {
       this.cancelFrame(); this.draining = false; this.visibleLength = toChars(this.content).length; this.lastFrameAt = 0
-      this.lastStableText = this.content || ''; this.stableHtml = this.render(this.content, final); this.tailHtml = ''
+      this.lastStableText = this.content || ''; this.stableHtml = this.render(this.content, final, !final); this.tailHtml = ''
       if (final) {
         const renderedContent = this.content
         this.$nextTick(() => this.$emit('render-complete', { content: renderedContent }))
@@ -192,7 +216,7 @@ export default {
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const nodes = []; let node
       while ((node = walker.nextNode())) {
         const parent = node.parentElement
-        if (parent && !parent.closest('pre, code, .katex, .af-char-blur')) nodes.push(node)
+        if (parent && !parent.closest('pre, code, .katex, .af-char-blur, .af-citation')) nodes.push(node)
       }
       return nodes
     },

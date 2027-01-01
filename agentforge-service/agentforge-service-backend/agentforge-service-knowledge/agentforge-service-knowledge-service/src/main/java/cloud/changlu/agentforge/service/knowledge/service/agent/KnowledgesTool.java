@@ -464,7 +464,11 @@ public class KnowledgesTool {
 
     /** 合并系统提示词：注入可用知识库列表与工具使用说明。 */
     public String combineSystemPrompt(String systemPrompt) {
-        return combineSystemPrompt(systemPrompt, getAvailableKnowledgeBases());
+        return combineSystemPrompt(systemPrompt, false);
+    }
+
+    public String combineSystemPrompt(String systemPrompt, boolean inlineCitations) {
+        return combineSystemPrompt(systemPrompt, getAvailableKnowledgeBases(), inlineCitations);
     }
 
     /** 兼容仅提供 ID 的调用方；Agent 装配使用实例方法获取真实库名。 */
@@ -475,11 +479,11 @@ public class KnowledgesTool {
                 names.put(knowledgeId, "知识库" + knowledgeId);
             }
         }
-        return combineSystemPrompt(systemPrompt, names);
+        return combineSystemPrompt(systemPrompt, names, false);
     }
 
     private static String combineSystemPrompt(
-            String systemPrompt, Map<Long, String> knowledgeNames) {
+            String systemPrompt, Map<Long, String> knowledgeNames, boolean inlineCitations) {
         String knowledgeInfo = "";
         if (knowledgeNames != null && !knowledgeNames.isEmpty()) {
             StringBuilder sb = new StringBuilder("## **当前可用的知识库列表**：\n");
@@ -503,7 +507,9 @@ public class KnowledgesTool {
                         + "4. 【queryDocumentDetailByVisitUrl】根据文档访问链接visitUrl，直接获取当前可访问知识库范围内的文档全文\n\n"
                         + "## 知识库查询响应规范：\n"
                         + "- 所有信息必须来自工具查询结果，禁止虚构内容\n"
-                        + "- 引用文档时必须包含来源：《文档名》与真实URL链接，请勿回答中带有uuid信息\n"
+                        + (inlineCitations
+                                ? "- 引用文档时使用最终回答的参考引用格式，原样保留 visitUrl，不单独展示 UUID\n"
+                                : "- 引用文档时必须包含来源：《文档名》与真实URL链接，请勿回答中带有uuid信息\n")
                         + "- 未找到信息时需回复：\"暂未查找到相关文档，建议确认名称或提供更多关键词\"\n";
         return (systemPrompt == null ? "" : systemPrompt) + "\n\n" + toolPrompt;
     }

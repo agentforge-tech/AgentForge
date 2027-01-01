@@ -71,12 +71,6 @@
     </aside>
 
     <main class="workspace">
-      <div class="chat-header">
-        <div class="header-left">
-          <div class="chat-title">{{ title }}</div>
-        </div>
-      </div>
-
       <div class="message-input-wrapper" :class="{ 'input-at-bottom': messages.length > 0 }">
       <section ref="feed" class="chat-scroll" :class="{ 'has-interrupt': !!activeInterrupt }" @scroll.passive="onFeedScroll">
         <div class="chat-inner">
@@ -306,9 +300,6 @@ export default {
     pendingSessionId: ''
   }),
   computed: {
-    title() {
-      return this.sessionTitle || this.messages.find((m) => m.role === 'user')?.text || '新对话'
-    },
     agentName() { return this.agentBasic?.name || 'AgentForge' },
     agentAvatar() { return this.agentBasic?.avatar || '/logo.png' },
     canChat() { return Boolean(this.aid && this.agentBasic && !this.agentError) },

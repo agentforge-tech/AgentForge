@@ -34,6 +34,7 @@
     <!-- 最终回答 -->
     <div v-if="displayContent" class="answer">
       <MarkdownView
+        citations
         :content="displayContent"
         :streaming="contentStreaming"
         mode="typewriter-blur"
