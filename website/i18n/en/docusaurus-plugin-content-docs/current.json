@@ -118,6 +118,9 @@
     "message": "In-Memory Conversation Approval",
     "description": "The label for the doc item '内存级会话审批确认' in sidebar 'sdkSidebar', linking to the doc sdk/permission-approval/in-memory-session"
   },
+  "sidebar.serviceSidebar.category.创建知识库": {
+    "message": "Create a Knowledge Base"
+  },
   "sidebar.serviceSidebar.category.Agent组件": {
     "message": "Agent Components",
     "description": "The label for category 'Agent组件' in sidebar 'serviceSidebar'"

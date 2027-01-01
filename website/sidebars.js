@@ -100,6 +100,15 @@ const sidebars = {
         {type: 'doc', id: 'service/agent-components/model', label: '创建模型'},
         {type: 'doc', id: 'service/agent-components/http-plugin', label: '创建 HTTP 插件'},
         {type: 'doc', id: 'service/agent-components/mcp-plugin', label: '创建 MCP 插件'},
+        {
+          type: 'category',
+          label: '创建知识库',
+          items: [
+            {type: 'doc', id: 'service/agent-components/knowledge/custom'},
+            {type: 'doc', id: 'service/agent-components/knowledge/yuque'},
+            {type: 'doc', id: 'service/agent-components/knowledge/bind-agent'},
+          ],
+        },
       ],
     },
     {

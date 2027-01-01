@@ -113,7 +113,10 @@ AgentForge
 | ChatMemory | `ai_agent_memrory` 通过可插拔 `ChatMemoryStore` 持久化模型上下文（默认内存实现，Service 默认 SQLite，可切 MySQL） |
 | HTTP 插件 | HTTP 插件 / 方法 / 参数三层模型，支持 curl 与 JSON 导入、在线试运行、工具名 `{alias}__{method}` |
 | MCP 插件 | MCP 插件 / Server 管理、`mcpServers` 一键导入导出、工具探测、多 Server 聚合与单 Server 失败隔离 |
+| 知识库 | 自定义库支持目录、富文本、附件和 ZIP 导入导出。语雀库支持按目录或文档同步及目录自动同步；Agent 可同时关联两类库，使用关键词和可选向量检索、目录浏览、正文读取与回答引用 |
 | 流式交互 | 统一 SSE 事件（`session` / `think` / `resp` / `tool_call` / `resp_end` / `error`）、Markdown 流式渲染与 `__thought` 工具意图 |
+
+知识库能力由 `agentforge-service-knowledge` 提供，Service 在 Agent 运行时按已绑定的知识库注入内置工具。使用步骤见[自定义知识库](https://agentforge-tech.github.io/AgentForge/docs/service/agent-components/knowledge/custom)、[语雀知识库](https://agentforge-tech.github.io/AgentForge/docs/service/agent-components/knowledge/yuque)及 [Agent 关联知识库](https://agentforge-tech.github.io/AgentForge/docs/service/agent-components/knowledge/bind-agent)。
 
 后端按业务模块组织：
 

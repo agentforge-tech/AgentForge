@@ -113,7 +113,10 @@ Model config → Agent config → Debug → Version → Publish → Chat & sessi
 | ChatMemory | `ai_agent_memrory` persists the model context through a pluggable `ChatMemoryStore` (in-memory by default; the service uses SQLite by default and can switch to MySQL) |
 | HTTP plugins | HTTP plugin / method / parameter model, curl and JSON import, online test-run, namespaced tools (`{alias}__{method}`) |
 | MCP plugins | MCP plugin / server management, one-click `mcpServers` import / export, tool discovery, multi-server aggregation with per-server failure isolation |
+| Knowledge bases | Custom libraries with folders, rich-text editing, attachments, and ZIP import/export. Yuque libraries support selective and automatic folder sync. Agents can bind both sources, search by keyword or optional embeddings, browse folders, read documents, and cite sources in chat. |
 | Streaming UX | Unified SSE events (`session` / `think` / `resp` / `tool_call` / `resp_end` / `error`), streaming Markdown and `__thought` tool intent |
+
+The `agentforge-service-knowledge` module provides document management and retrieval. At runtime, Service registers the built-in knowledge tools for libraries bound to the Agent. See the guides for [custom libraries](website/i18n/en/docusaurus-plugin-content-docs/current/service/agent-components/knowledge/custom.md), [Yuque libraries](website/i18n/en/docusaurus-plugin-content-docs/current/service/agent-components/knowledge/yuque.md), and [Agent binding](website/i18n/en/docusaurus-plugin-content-docs/current/service/agent-components/knowledge/bind-agent.md).
 
 The backend is organized by business module:
 
@@ -123,7 +126,8 @@ agentforge-service-web
     ├── model      # Model configuration
     ├── agent      # Agent config, version, publish and runtime assembly
     ├── session    # Sessions, messages and SSE replay
-    └── plugins    # HTTP and MCP plugins
+    ├── plugins    # HTTP and MCP plugins
+    └── knowledge  # Custom and Yuque knowledge bases, sync and retrieval tools
 ```
 
 ### Harness Agent (initial local runtime)

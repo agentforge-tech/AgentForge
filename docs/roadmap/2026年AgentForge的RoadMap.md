@@ -179,22 +179,32 @@ AgentForge
 
 
 
-### HTTP插件工具
+### 插件配置
+
+#### HTTP插件工具
 
 - [x] 核心Agent插件之HTTP插件设计：[AgentForge Service 接入 HTTP 插件设计方案](../dev/backend/AgentForge核心模块设计原理文章系列/agentforge-service核心业务模块/后端/我的资源/http插件/AgentForge%20Service%20接入%20HTTP%20插件设计方案.md)
 
 
 
-### MCP插件服务
+#### MCP插件
 
 - [x] 核心Agent插件之MCP插件设计：[AgentForge MCP 方案设计与实现说明](../dev/backend/AgentForge核心模块设计原理文章系列/agentforge-service核心业务模块/后端/我的资源/MCP插件/AgentForge%20MCP%20方案设计与实现说明.md)
 
 
 
-### 本地插件工具（内置插件工具 & 插件市场）
+#### 本地插件工具（内置插件工具 & 插件市场）
 
 - [x] 核心Agent插件之本地插件（内置插件工具）& 插件市场设计：[AgentForge Service 本地插件（内置插件工具）设计方案](../dev/backend/AgentForge核心模块设计原理文章系列/agentforge-service核心业务模块/后端/我的资源/本地插件/AgentForge%20Service%20本地插件（内置插件工具）设计方案.md)
   - 实现：`ai_plugin_local_category`（分类）/ `ai_plugin_local`（内置 SQL 种子预置的插件定义 + 工具组）/ `ai_plugin_local_install`（用户安装实例，`plugin_config` 统一管理输入参数）三张表，定义与安装分离、同一定义支持多实例；`modules/plugins/local` 的 `LocalPluginController` / `LocalPluginServiceImpl` 提供插件市场列表、安装 / 卸载 / 配置 / 启停接口；`LocalPluginProvider` SPI + `LocalPluginInstanceFactory` 按 `impl` 实例化并注入配置（含实例缓存与白名单校验）；`LocalAgentToolLoader` + `PluginConfig.localPlugins` 接入 `ReActAgentFactory`，经 `LocalToolFactory.buildLocalToolsWithThought` 汇入 `ToolService`（与 HTTP / MCP 插件同链路），工具管控收敛到 Agent 绑定层 `toolNames`（为空 = 全集） → `...modules.plugins.local`、`...service.plugins.openreach` / `...service.plugins.localtime`
+
+
+
+### 知识库
+
+- [x] 支持自定义知识库设计与实现：[自定义知识库文档设计方案](../dev/backend/AgentForge核心模块设计原理文章系列/agentforge-service核心业务模块/后端/知识库/核心设计实现/自定义知识库文档设计方案.md)
+- [x] 支持外部来源-语雀知识库设计与实现：[语雀知识库文档同步设计方案](../dev/backend/AgentForge核心模块设计原理文章系列/agentforge-service核心业务模块/后端/知识库/核心设计实现/语雀知识库文档同步设计方案.md)
+- [x] 核心Agent绑定知识库tools核心设计：[Agent关联知识库Tool技术设计方案](../dev/backend/AgentForge核心模块设计原理文章系列/agentforge-service核心业务模块/后端/知识库/agent关联tool设计/Agent关联知识库Tool技术设计方案.md)
 
 
 
