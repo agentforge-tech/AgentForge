@@ -14,7 +14,7 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       // 后端地址按 .env.<mode> 读取，仍允许命令行环境变量覆盖。
       proxy: {
-        '/api': { target: env.VITE_PROXY_TARGET || 'http://localhost:8080', changeOrigin: true }
+        '/api': { target: env.VITE_PROXY_TARGET || 'http://localhost:8568', changeOrigin: true }
       }
     },
     build: {

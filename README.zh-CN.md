@@ -256,7 +256,7 @@ http://127.0.0.1:17080
 需要先完成第一部分的源码构建：
 
 ```bash
-# 后端（Spring Boot，默认 8080）
+# 后端（Spring Boot，默认 8568）
 cp agentforge-service/conf/application.yml.example agentforge-service/conf/application.yml
 export AGENTFORGE_MODEL_API_KEY=your-api-key
 mvn package -pl agentforge-service/agentforge-service-backend/agentforge-service-web -am -DskipTests
@@ -264,7 +264,7 @@ cd agentforge-service
 ./bin/local/upgrate-sqlite.sh
 java -jar agentforge-service-backend/agentforge-service-web/target/agentforge-service-web-1.0.2-SNAPSHOT.jar
 
-# 前端（Vue 2 + Vite，默认 5173，代理 /api 到 8080）
+# 前端（Vue 2 + Vite，默认 5173，代理 /api 到 8568）
 cd agentforge-service/agentforge-service-ui
 npm install && npm run dev
 ```

@@ -52,50 +52,53 @@
         </button>
       </div>
     </div>
-    <div ref="feed" class="agent-debug-feed" :class="{ 'has-interrupt': !!activeInterrupt }" @scroll.passive="onFeedScroll">
-      <div v-if="!messages.length" class="agent-debug-empty"><span>✦</span><b>开始一次调试对话</b><p>支持调试事件时间线与发布后交互展示两种模式。</p></div>
-      <template v-for="(message, index) in messages">
-        <div v-if="message.role === 'user'" :key="index" class="agent-debug-message-row agent-debug-message-row--user">
-          <div class="agent-debug-user-block">
-            <div v-if="message.attachments && message.attachments.length" class="user-attachments">
-              <template v-for="(item, attachmentIndex) in message.attachments">
-                <img
-                  v-if="isImage(item.fileType)"
-                  :key="'img-' + attachmentIndex"
-                  :src="item.visitUrl"
-                  :alt="item.name"
-                  class="bubble-image"
-                  @click="previewAttachment(item)"
-                />
-                <a
-                  v-else
-                  :key="'file-' + attachmentIndex"
-                  :href="item.visitUrl"
-                  target="_blank"
-                  rel="noopener"
-                  class="bubble-file"
-                >
-                  <i class="el-icon-document"></i>
-                  <span :title="item.name">{{ item.name }}</span>
-                </a>
-              </template>
+    <div class="agent-debug-conversation">
+      <PlanSidePanel v-if="mode === 'elegant' && messages.length" :key="sessionId" :messages="messages" />
+      <div ref="feed" class="agent-debug-feed" :class="{ 'has-interrupt': !!activeInterrupt }" @scroll.passive="onFeedScroll">
+        <div v-if="!messages.length" class="agent-debug-empty"><span>✦</span><b>开始一次调试对话</b><p>支持调试事件时间线与发布后交互展示两种模式。</p></div>
+        <template v-for="(message, index) in messages">
+          <div v-if="message.role === 'user'" :key="index" class="agent-debug-message-row agent-debug-message-row--user">
+            <div class="agent-debug-user-block">
+              <div v-if="message.attachments && message.attachments.length" class="user-attachments">
+                <template v-for="(item, attachmentIndex) in message.attachments">
+                  <img
+                    v-if="isImage(item.fileType)"
+                    :key="'img-' + attachmentIndex"
+                    :src="item.visitUrl"
+                    :alt="item.name"
+                    class="bubble-image"
+                    @click="previewAttachment(item)"
+                  />
+                  <a
+                    v-else
+                    :key="'file-' + attachmentIndex"
+                    :href="item.visitUrl"
+                    target="_blank"
+                    rel="noopener"
+                    class="bubble-file"
+                  >
+                    <i class="el-icon-document"></i>
+                    <span :title="item.name">{{ item.name }}</span>
+                  </a>
+                </template>
+              </div>
+              <div v-if="message.text" class="agent-debug-user-bubble">{{ message.text }}</div>
+              <div v-if="message.text" class="agent-debug-message-actions">
+                <button class="agent-debug-mini-btn" type="button" title="复制" @click="copy(message.text)"><i class="el-icon-document-copy"></i></button>
+              </div>
             </div>
-            <div v-if="message.text" class="agent-debug-user-bubble">{{ message.text }}</div>
-            <div v-if="message.text" class="agent-debug-message-actions">
-              <button class="agent-debug-mini-btn" type="button" title="复制" @click="copy(message.text)"><i class="el-icon-document-copy"></i></button>
+          </div>
+          <div v-else :key="index" class="agent-debug-message-row agent-debug-message-row--assistant">
+            <div class="agent-debug-bot-identity">
+              <div class="agent-debug-bot-avatar"><img :src="agentAvatar" :alt="displayAgentName" /></div>
+              <span class="agent-debug-bot-name">{{ displayAgentName }}</span>
+            </div>
+            <div class="agent-debug-bot-body">
+              <AgentMessageContent :message="message" :mode="mode" />
             </div>
           </div>
-        </div>
-        <div v-else :key="index" class="agent-debug-message-row agent-debug-message-row--assistant">
-          <div class="agent-debug-bot-identity">
-            <div class="agent-debug-bot-avatar"><img :src="agentAvatar" :alt="displayAgentName" /></div>
-            <span class="agent-debug-bot-name">{{ displayAgentName }}</span>
-          </div>
-          <div class="agent-debug-bot-body">
-            <AgentMessageContent :message="message" :mode="mode" />
-          </div>
-        </div>
-      </template>
+        </template>
+      </div>
     </div>
     <transition name="chat-scroll-btn">
       <button
@@ -222,6 +225,7 @@
 
 <script>
 import { RENDER_MODES, DEFAULT_RENDER_MODE } from '../../modes'
+import PlanSidePanel from '../../components/PlanSidePanel.vue'
 import AgentMessageContent from '../../components/AgentMessageContent.vue'
 import InterruptCard from '../../components/InterruptCard.vue'
 import chatAutoScroll from '../../utils/chatAutoScroll'
@@ -246,7 +250,7 @@ const MODE_KEY = 'agentforge.render.mode'
 const COMPOSER_MAX_HEIGHT = 120
 export default {
   name: 'AgentDebugPanel',
-  components: { AgentMessageContent, InterruptCard },
+  components: { PlanSidePanel, AgentMessageContent, InterruptCard },
   mixins: [chatAutoScroll],
   props: {
     aid: { type: String, required: true },

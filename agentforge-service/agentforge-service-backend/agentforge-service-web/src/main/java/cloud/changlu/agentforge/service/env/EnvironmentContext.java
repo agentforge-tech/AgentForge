@@ -22,7 +22,7 @@ public class EnvironmentContext {
     private static final String DEFAULT_UPLOAD_VISIT_PROTOCOL = "http";
     private static final String DEFAULT_UPLOAD_VISIT_HOST = "127.0.0.1";
     private static final String DEFAULT_UPLOAD_MAX_SIZE = "10MB";
-    private static final String DEFAULT_SERVER_PORT = "8080";
+    private static final String DEFAULT_SERVER_PORT = "8568";
     private static final String DEFAULT_CHAT_EVENT_STORE_TYPE = "mysql";
     private static final long DEFAULT_CHAT_CANCEL_WAIT_TIMEOUT_MS = 15_000L;
     private static final long DEFAULT_CHAT_CANCEL_POLL_INTERVAL_MS = 200L;

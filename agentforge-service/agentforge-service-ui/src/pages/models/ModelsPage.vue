@@ -685,12 +685,14 @@ export default {
         .filter(Boolean)
         .join(' ')
         .toLowerCase()
+      if (identity.includes('claude')) return 'Claude'
       if (identity.includes('deepseek')) return 'DeepSeek'
       if (/\bgpt(?:[-_. ]|\d|$)/.test(identity)) return 'OpenAI'
       return ''
     },
     modelLogo(model) {
       const logos = {
+        Claude: '/model-logos/claude.svg',
         DeepSeek: '/model-logos/deepseek.svg',
         OpenAI: '/model-logos/openai.svg'
       }

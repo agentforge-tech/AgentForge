@@ -38,7 +38,7 @@ public class LocalFileUploadServiceImplTest {
 
         assertTrue(result.getFileName().startsWith("1/"));
         assertTrue(result.getFileName().endsWith(".txt"));
-        assertEquals("http://127.0.0.1:8080/upload/" + result.getFileName(), result.getVisitUrl());
+        assertEquals("http://127.0.0.1:8568/upload/" + result.getFileName(), result.getVisitUrl());
         assertEquals("demo.TXT", result.getOriginFileName());
         assertEquals("txt", result.getFileType());
         assertEquals(content.length, result.getFileSize());

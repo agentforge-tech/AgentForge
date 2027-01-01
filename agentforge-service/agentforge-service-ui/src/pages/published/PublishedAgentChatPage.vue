@@ -1,6 +1,14 @@
 <template>
-  <div class="studio">
-    <aside class="sidebar">
+  <div class="studio" :class="{ 'sidebar-closed': !sidebarVisible }" @keydown.esc="closeDrawer">
+    <button
+      ref="sidebarToggle" type="button" class="chat-sidebar-toggle"
+      aria-controls="published-sidebar" :aria-expanded="String(sidebarVisible)"
+      :aria-label="sidebarLabel" :title="sidebarLabel" @click="toggleSidebar"
+    >
+      <i :class="sidebarVisible ? 'el-icon-s-fold' : 'el-icon-s-unfold'" aria-hidden="true"></i>
+    </button>
+    <div v-if="narrowScreen && sidebarVisible" class="chat-sidebar-mask" @click="closeDrawer"></div>
+    <aside v-show="sidebarVisible" id="published-sidebar" class="sidebar">
       <div class="sidebar-head">
         <div class="brand">
           <span class="brand-logo"><img :src="agentAvatar" :alt="agentName" /></span>
@@ -70,8 +78,9 @@
       </div>
     </aside>
 
-    <main class="workspace">
+    <main class="workspace" :inert="narrowScreen && sidebarVisible ? 'inert' : null">
       <div class="message-input-wrapper" :class="{ 'input-at-bottom': messages.length > 0 }">
+      <PlanSidePanel v-if="sessionId || messages.length" :key="sessionId" :messages="messages" />
       <section ref="feed" class="chat-scroll" :class="{ 'has-interrupt': !!activeInterrupt }" @scroll.passive="onFeedScroll">
         <div class="chat-inner">
           <div v-if="!messages.length" class="welcome">
@@ -245,6 +254,7 @@
 </template>
 
 <script>
+import PlanSidePanel from '../../components/PlanSidePanel.vue'
 import AgentMessageContent from '../../components/AgentMessageContent.vue'
 import InterruptCard from '../../components/InterruptCard.vue'
 import AppUserPanel from '../../components/AppUserPanel.vue'
@@ -285,11 +295,16 @@ function resolveAid(route) {
   return route.query.aid || ''
 }
 
+const sidebarPreference = 'agentforge.published.sidebarCollapsed'
+const narrowViewport = window.matchMedia('(max-width: 760px)')
+
 export default {
   name: 'PublishedAgentChatPage',
-  components: { AgentMessageContent, AppUserPanel, InterruptCard },
+  components: { PlanSidePanel, AgentMessageContent, AppUserPanel, InterruptCard },
   mixins: [chatAutoScroll],
   data: () => ({
+    narrowScreen: narrowViewport.matches, drawerOpen: false,
+    sidebarCollapsed: localStorage.getItem(sidebarPreference) === 'true',
     aid: '', agentBasic: null, agentLoading: false, agentError: '',
     draft: '', focused: false, running: false, stopping: false, sessionId: '', currentMessageId: null, controller: null, requestVersion: 0, sessionLoadVersion: 0, messages: [],
     attachments: [], uploading: false, attachmentMenuVisible: false, inputExpanded: false,
@@ -300,6 +315,8 @@ export default {
     pendingSessionId: ''
   }),
   computed: {
+    sidebarVisible() { return this.narrowScreen ? this.drawerOpen : !this.sidebarCollapsed },
+    sidebarLabel() { return this.sidebarVisible ? '收起侧边栏' : '展开侧边栏' },
     agentName() { return this.agentBasic?.name || 'AgentForge' },
     agentAvatar() { return this.agentBasic?.avatar || '/logo.png' },
     canChat() { return Boolean(this.aid && this.agentBasic && !this.agentError) },
@@ -338,7 +355,11 @@ export default {
     this.pendingSessionId = resolveSessionId(this.$route)
     this.loadAgentBasic().then(() => this.loadSessions())
   },
+  mounted() {
+    narrowViewport.addEventListener('change', this.onViewportChange)
+  },
   beforeDestroy() {
+    narrowViewport.removeEventListener('change', this.onViewportChange)
     // 离开页面只需脱离本地订阅，后台 Agent Run 继续执行；再次进入从会话查询续流。
     ++this.requestVersion
     ++this.sessionLoadVersion
@@ -347,6 +368,23 @@ export default {
     this.stopRemotePoll()
   },
   methods: {
+    onViewportChange(event) {
+      this.narrowScreen = event.matches
+      this.drawerOpen = false
+    },
+    toggleSidebar() {
+      if (this.narrowScreen) {
+        this.drawerOpen = !this.drawerOpen
+        return
+      }
+      this.sidebarCollapsed = !this.sidebarCollapsed
+      localStorage.setItem(sidebarPreference, String(this.sidebarCollapsed))
+    },
+    closeDrawer() {
+      if (!this.drawerOpen) return
+      this.drawerOpen = false
+      this.$refs.sidebarToggle?.focus()
+    },
     async loadAgentBasic() {
       if (!this.aid) return
       this.agentLoading = true; this.agentError = ''
@@ -360,6 +398,7 @@ export default {
       } finally { this.agentLoading = false }
     },
     newChat() {
+      this.closeDrawer()
       // 仅脱离当前 SSE，不调用后端 stop：新建/切换会话不应取消正在执行的任务。
       // 真正停止由输入框的“停止”按钮触发。
       if (this.running) this.detachCurrentRun()
@@ -470,6 +509,7 @@ export default {
       }
     },
     async openSession(item, { syncUrl = true } = {}) {
+      this.closeDrawer()
       if (!item) return
       // 已在当前会话且在流式输出，重复点击无需重连，避免无谓地 abort 再重连。
       if (item.id && this.running && item.id === this.activeSessionId) return

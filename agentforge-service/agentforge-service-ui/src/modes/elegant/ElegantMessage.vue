@@ -23,7 +23,6 @@
             <ElegantToolItem v-else-if="part.type === 'tool_card'" :key="'c' + idx" :part="part" />
             <AppendedUserMessage v-else-if="part.type === 'appended_user_message'" :key="'a' + idx" :part="part" />
             <CompactNotice v-else-if="part.type === 'compact_notice'" :key="'m' + idx" :part="part" />
-            <TodoBoard v-else-if="part.type === 'todo_card'" :key="'d' + idx" :state="part" />
             <InterruptTraceItem v-else-if="part.type === 'interrupt_card'" :key="'i' + idx" :part="part" mode="elegant" />
           </template>
         </div>
@@ -57,6 +56,7 @@
 </template>
 
 <script>
+import { TODO_PLAN_TOOL_NAME } from '../../utils/todoEventReducer'
 import MarkdownView from '../../components/MarkdownView.vue'
 import { formatElapsedDuration } from '../../utils/formatDuration'
 import ElegantThinkItem from './ElegantThinkItem.vue'
@@ -64,13 +64,12 @@ import ElegantToolItem from './ElegantToolItem.vue'
 import AppendedUserMessage from '../../components/AppendedUserMessage.vue'
 import RetryNotice from '../../components/RetryNotice.vue'
 import CompactNotice from '../../components/CompactNotice.vue'
-import TodoBoard from '../../components/TodoBoard.vue'
 import ResponseSegmentBlock from '../../components/ResponseSegmentBlock.vue'
 import InterruptTraceItem from '../../components/InterruptTraceItem.vue'
 
 export default {
   name: 'ElegantMessage',
-  components: { MarkdownView, ElegantThinkItem, ElegantToolItem, AppendedUserMessage, RetryNotice, CompactNotice, TodoBoard, ResponseSegmentBlock, InterruptTraceItem },
+  components: { MarkdownView, ElegantThinkItem, ElegantToolItem, AppendedUserMessage, RetryNotice, CompactNotice, ResponseSegmentBlock, InterruptTraceItem },
   props: {
     message: { type: Object, required: true }
   },
@@ -82,7 +81,7 @@ export default {
       return (this.message.parts || []).filter((p) =>
         (p.type !== 'response_segment' || String(p.content || '').trim()) &&
         p !== this.activeResponseSegment &&
-        (p.type === 'response_segment' || p.type === 'think' || p.type === 'tool_card' || p.type === 'appended_user_message' || p.type === 'compact_notice' || p.type === 'todo_card' || p.type === 'interrupt_card')
+        (p.type === 'response_segment' || p.type === 'think' || (p.type === 'tool_card' && p.toolName !== TODO_PLAN_TOOL_NAME) || p.type === 'appended_user_message' || p.type === 'compact_notice' || p.type === 'interrupt_card')
       )
     },
     activeResponseSegment() {

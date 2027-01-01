@@ -66,7 +66,7 @@ The default [OI]-compatible endpoint is `https://tokenrhythm.studio/v1` and the 
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `SERVER_PORT` | `8080` | Backend HTTP port |
+| `SERVER_PORT` | `8568` | Backend HTTP port |
 | `AGENTFORGE_DB_TYPE` | `sqlite` | Database mode: `sqlite` or `mysql` |
 | `AGENTFORGE_SQLITE_PATH` | `data/agentforge.db` | SQLite database file |
 | `AGENTFORGE_SQLITE_INCREMENT_DIR` | `sql/sqllite` | SQLite incremental SQL directory |

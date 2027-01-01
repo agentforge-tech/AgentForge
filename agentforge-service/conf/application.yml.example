@@ -9,7 +9,7 @@
 #   AGENTFORGE_DB_TYPE=mysql    # use the MySQL settings in the "mysql" profile below
 
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${SERVER_PORT:8568}
 
 agentforge:
   # 知识库模块（自定义知识库 / 语雀 / 向量化）

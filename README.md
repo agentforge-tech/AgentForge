@@ -249,7 +249,7 @@ The platform looks like this once started:
 Requires the source build from Part 1:
 
 ```bash
-# Backend (Spring Boot, default 8080)
+# Backend (Spring Boot, default 8568)
 cp agentforge-service/conf/application.yml.example agentforge-service/conf/application.yml
 export AGENTFORGE_MODEL_API_KEY=your-api-key
 mvn package -pl agentforge-service/agentforge-service-backend/agentforge-service-web -am -DskipTests
@@ -257,7 +257,7 @@ cd agentforge-service
 ./bin/local/upgrate-sqlite.sh
 java -jar agentforge-service-backend/agentforge-service-web/target/agentforge-service-web-1.0.2-SNAPSHOT.jar
 
-# Frontend (Vue 2 + Vite, default 5173, proxies /api to 8080)
+# Frontend (Vue 2 + Vite, default 5173, proxies /api to 8568)
 cd agentforge-service/agentforge-service-ui
 npm install && npm run dev
 ```
