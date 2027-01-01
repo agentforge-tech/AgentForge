@@ -40,7 +40,7 @@
             <span slot="title">模型列表</span>
           </el-menu-item>
           <el-menu-item index="/knowledge">
-            <AppNavIcon name="agents" />
+            <AppNavIcon name="knowledge" />
             <span slot="title">知识库</span>
           </el-menu-item>
           <el-submenu index="plugins">

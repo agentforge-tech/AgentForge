@@ -12,6 +12,10 @@
       <circle cx="12" cy="12" r="2.5" />
       <path d="M12 7.5V9.5M8.1 9.8l1.7 1M15.9 9.8l-1.7 1M12 14.5v2" />
     </template>
+    <template v-else-if="name === 'knowledge'">
+      <path d="M12 6.5C9.5 4.5 6.5 4 3 5v13c3.5-1 6.5-.5 9 1.5 2.5-2 5.5-2.5 9-1.5V5c-3.5-1-6.5-.5-9 1.5v13" />
+      <path d="M6.5 9.5c1-.1 1.8.1 2.5.5m6 0c.7-.4 1.5-.6 2.5-.5" />
+    </template>
     <template v-else-if="name === 'plugins'">
       <path d="M8.5 3v4M15.5 3v4" />
       <path d="M6 7h12v3a6 6 0 0 1-6 6v0a6 6 0 0 1-6-6V7Z" />
