@@ -1,5 +1,6 @@
 package cloud.changlu.agentforge.service.knowledge.controller;
 
+import cloud.changlu.agentforge.service.knowledge.domain.config.KnowledgeEmbeddingConfig;
 import cloud.changlu.agentforge.service.knowledge.domain.config.KnowledgeMilvusConfig;
 import cloud.changlu.agentforge.service.knowledge.domain.vo.KnowledgeVectorConfigVo;
 import cloud.changlu.agentforge.service.knowledge.domain.vo.KnowledgeVectorTestVo;
@@ -35,6 +36,11 @@ public class KnowledgeVectorConfigController {
         KnowledgeVectorConfigVo vo = new KnowledgeVectorConfigVo();
         vo.setEnabled(Boolean.valueOf(vectorConfigService.isEnabled()));
         vo.setMilvusConfig(vectorConfigService.getMilvusConfig());
+        KnowledgeEmbeddingConfig config = vectorConfigService.getEmbeddingConfig();
+        if (config != null) {
+            vo.embeddingConfig = config.withoutSecret();
+            vo.hasEmbeddingApiKey = org.springframework.util.StringUtils.hasText(config.apiKey);
+        }
         return vo;
     }
 
@@ -50,13 +56,25 @@ public class KnowledgeVectorConfigController {
         return getConfig();
     }
 
+    @PostMapping("/embedding")
+    public KnowledgeVectorConfigVo saveEmbedding(
+            @RequestBody KnowledgeEmbeddingConfig config,
+            @RequestParam(value = "clearApiKey", defaultValue = "false") boolean clearApiKey) {
+        vectorConfigService.saveEmbeddingConfig(config, clearApiKey);
+        return getConfig();
+    }
+
     @PostMapping("/test-milvus")
     public KnowledgeVectorTestVo testMilvus() {
         return vectorConfigService.testMilvus();
     }
 
     @PostMapping("/test-embedding")
-    public KnowledgeVectorTestVo testEmbedding() {
-        return vectorConfigService.testEmbedding();
+    public KnowledgeVectorTestVo testEmbedding(
+            @RequestBody(required = false) KnowledgeEmbeddingConfig config,
+            @RequestParam(value = "clearApiKey", defaultValue = "false") boolean clearApiKey) {
+        return config == null
+                ? vectorConfigService.testEmbedding()
+                : vectorConfigService.testEmbedding(config, clearApiKey);
     }
 }

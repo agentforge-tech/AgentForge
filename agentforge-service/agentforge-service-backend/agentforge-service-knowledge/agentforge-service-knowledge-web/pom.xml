@@ -15,6 +15,10 @@
 
     <dependencies>
         <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp</artifactId>
+        </dependency>
+        <dependency>
             <groupId>cloud.changlu.agentforge</groupId>
             <artifactId>agentforge-service-knowledge-service</artifactId>
             <version>${revision}</version>

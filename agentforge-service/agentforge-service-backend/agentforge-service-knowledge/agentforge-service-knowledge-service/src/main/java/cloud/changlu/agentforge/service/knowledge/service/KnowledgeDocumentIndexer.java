@@ -132,8 +132,8 @@ public class KnowledgeDocumentIndexer {
         vectors.addAll(embedded);
         KnowledgeMilvusConfig config = vectorConfigService.requireMilvusConfig();
         MilvusVectorStore store = embeddingFactory.getVectorStore(collectionName);
+        // 由 Milvus 自动刷新，逐篇强制 flush 会在批量同步时触发限流。
         store.insertBatch(collectionName, config.getDimension(), texts, metadatas, vectors);
-        store.flush(collectionName);
         return true;
     }
 }

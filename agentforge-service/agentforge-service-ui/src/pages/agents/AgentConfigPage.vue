@@ -97,22 +97,32 @@
 
       <section class="agent-config-panel agent-config-details">
         <div class="agent-config-panel__head">
-          <div><b>详细配置</b><p>配置 Agent 的模型与记忆策略</p></div>
+          <b>详细配置</b>
         </div>
-        <div class="agent-config-fields">
+        <nav class="agent-section-nav" aria-label="详细配置导航">
+          <button
+            v-for="(label, index) in configSections"
+            :key="label"
+            type="button"
+            :disabled="loading"
+            :aria-current="activeConfigSection === index ? 'location' : null"
+            @click="goToConfigSection(index)"
+          ><span>{{ index + 1 }}</span>{{ label }}</button>
+        </nav>
+        <div ref="configFields" class="agent-config-fields" @scroll.passive="syncConfigSection">
           <template v-if="loading">
             <div class="agent-skeleton agent-skeleton--summary">
               <span></span><span></span>
             </div>
             <div v-for="n in 4" :key="n" class="agent-skeleton-row"></div>
           </template>
-          <template v-else>
+          <el-form v-else :model="form" label-position="top" class="agent-config-form" @submit.native.prevent>
+            <h3 class="agent-config-section-title">基础配置</h3>
             <div class="agent-config-overview">
-            <div class="agent-config-summary"><span>Agent ID</span><code>{{ detail.aid }}</code></div>
-            <div class="agent-config-summary"><span>Agent 类型</span><b>Standard ReAct Agent</b></div>
-          </div>
+              <div class="agent-config-summary"><span>Agent ID</span><code>{{ detail.aid }}</code></div>
+              <div class="agent-config-summary"><span>Agent 类型</span><b>Standard ReAct Agent</b></div>
+            </div>
 
-          <el-form :model="form" label-width="112px" class="agent-config-form" @submit.native.prevent>
             <!-- Agent 描述统一在「Agent 列表」卡片编辑弹窗维护，这里不再重复 -->
             <el-form-item label="Agent 头像">
               <ImageUploadField v-model="form.avatar" round placeholder-icon="el-icon-user" />
@@ -165,114 +175,187 @@
               <div class="af-form-tip">配置 Chat 模型的最大上下文和最大输出参数，留空则按默认适配</div>
             </el-form-item>
 
-            <el-form-item label="本地插件">
-              <div class="agent-mcp-toolbar">
-                <el-button size="mini" icon="el-icon-folder-add" @click="openLocalPicker">选择本地插件</el-button>
-                <span class="af-form-tip">已绑定 {{ form.localPlugins.length }} 个插件实例</span>
+            <h3 class="agent-config-section-title">关联知识库</h3>
+            <el-form-item>
+              <div class="agent-knowledge-binding">
+                <el-select
+                  v-model="form.knowledgeIds"
+                  multiple
+                  clearable
+                  placeholder="选择要关联的知识库（可多选）"
+                  aria-label="关联知识库"
+                >
+                  <el-option
+                    v-for="option in knowledgeOptions"
+                    :key="option.value"
+                    :label="option.label"
+                    :value="option.value"
+                  />
+                </el-select>
+                <el-button icon="el-icon-refresh" :loading="knowledgeLoading" aria-label="刷新知识库列表" title="刷新知识库列表" @click="loadKnowledgeOptions" />
               </div>
-              <div v-if="!form.localPlugins.length" class="agent-mcp-empty">未绑定本地插件。</div>
-              <el-collapse v-else class="agent-mcp-collapse">
-                <el-collapse-item v-for="item in form.localPlugins" :key="item.pluginId" :name="'local-' + item.pluginId">
-                  <template slot="title">
-                    <div class="agent-mcp-item__title">
-                      <span class="agent-mcp-icon agent-mcp-icon--compact"><LocalPluginIcon :code="localInstanceCode(item.pluginId)" :size="26" /></span>
-                      <b>{{ localInstanceName(item.pluginId) }}</b>
-                      <el-tag size="mini" effect="plain">{{ (item.toolNames || []).length ? item.toolNames.length + ' 个工具' : '全部工具' }}</el-tag>
-                      <el-button type="text" class="af-text-danger agent-mcp-item__remove" @click.stop="removeLocalPlugin(item.pluginId)">移除</el-button>
-                    </div>
-                  </template>
-                  <ul class="agent-mcp-servers">
-                    <li v-for="tool in boundLocalTools(item)" :key="tool.name" :title="tool.name">
-                      <span class="agent-mcp-servers__name">{{ tool.name }}</span>
-                      <code class="agent-mcp-servers__code">{{ tool.description }}</code>
-                      <el-button type="text" class="af-text-danger agent-mcp-servers__remove" title="移除该工具" @click.stop="removeLocalTool(item.pluginId, tool.name)"><i class="el-icon-close"></i></el-button>
-                    </li>
-                    <li v-if="!boundLocalTools(item).length" class="agent-mcp-servers__empty">该插件实例下暂无已开启的工具。</li>
-                  </ul>
-                </el-collapse-item>
-              </el-collapse>
+              <div class="af-form-tip">已关联 {{ form.knowledgeIds.length }} 个知识库，Agent 可按需检索并阅读文档。</div>
             </el-form-item>
 
-            <el-form-item label="关联知识库">
-              <div class="agent-mcp-toolbar">
-                <span class="af-form-tip">已关联 {{ form.knowledgeIds.length }} 个知识库</span>
-                <el-button size="mini" icon="el-icon-refresh" :loading="knowledgeLoading" @click="loadKnowledgeOptions">刷新</el-button>
-              </div>
-              <el-select
-                v-model="form.knowledgeIds"
-                multiple
-                filterable
-                clearable
-                placeholder="选择要关联的知识库（可多选）"
-                style="width: 100%"
-              >
-                <el-option
-                  v-for="option in knowledgeOptions"
-                  :key="option.value"
-                  :label="option.label"
-                  :value="option.value"
-                />
-              </el-select>
-              <div class="af-form-tip">关联后 Agent 可在需要时调用知识库工具检索这些知识库（searchKnowledgeDocuments / queryDocumentsDetail / queryDocumentDetailByVisitUrl / browseKnowledgeDirectory）。</div>
-            </el-form-item>
-
-            <el-form-item label="MCP 插件">
-              <div class="agent-mcp-toolbar">
-                <el-button size="mini" icon="el-icon-folder-add" @click="openMcpPicker">选择 MCP 插件</el-button>
-                <span class="af-form-tip">已绑定 {{ form.mcpPlugins.length }} 个插件</span>
-              </div>
-              <div v-if="!form.mcpPlugins.length" class="agent-mcp-empty">未绑定 MCP 插件，Agent 仅使用内置工具。</div>
-              <el-collapse v-else v-model="expandedMcpPlugins" class="agent-mcp-collapse">
-                <el-collapse-item v-for="item in form.mcpPlugins" :key="item.pluginId" :name="String(item.pluginId)">
-                  <template slot="title">
-                    <div class="agent-mcp-item__title">
-                      <span class="agent-mcp-icon agent-mcp-icon--compact">
-                        <span>{{ mcpPluginInitial(item.pluginId) }}</span>
-                        <img v-if="mcpPluginIcon(item.pluginId)" :src="mcpPluginIcon(item.pluginId)" alt="" />
+            <h3 class="agent-config-section-title">插件配置</h3>
+            <el-form-item>
+              <div class="agent-plugin-group" role="group" aria-label="插件配置">
+                <section class="agent-plugin-group__section" aria-label="本地插件">
+                  <div class="agent-plugin-group__head">
+                    <button
+                      type="button"
+                      class="agent-plugin-group__toggle"
+                      :aria-expanded="expandedPluginTypes.local ? 'true' : 'false'"
+                      aria-controls="agent-plugins-local"
+                      @click="expandedPluginTypes.local = !expandedPluginTypes.local"
+                    >
+                      <span class="agent-plugin-group__icon agent-plugin-group__icon--local" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          <rect x="5" y="5" width="14" height="14" rx="3" />
+                          <rect x="9" y="9" width="6" height="6" rx="1" />
+                          <path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3" />
+                        </svg>
                       </span>
-                      <b>{{ mcpPluginName(item.pluginId) }}</b>
-                      <el-tag size="mini" effect="plain">
-                        {{ (item.serverIds || []).length ? (item.serverIds || []).length + ' 个服务' : '全部服务' }}
-                      </el-tag>
-                      <el-button type="text" class="af-text-danger agent-mcp-item__remove" @click.stop="removeMcpPlugin(item.pluginId)">移除</el-button>
+                      <strong>本地插件</strong>
+                      <span class="agent-plugin-group__count" :class="{ 'is-bound': form.localPlugins.length }">
+                        {{ form.localPlugins.length ? '已绑定 ' + form.localPlugins.length + ' 个实例' : '未绑定' }}
+                      </span>
+                      <i class="el-icon-arrow-right agent-plugin-group__arrow" aria-hidden="true"></i>
+                    </button>
+                    <el-button size="mini" icon="el-icon-plus" aria-label="选择本地插件" @click="openLocalPicker">选择</el-button>
+                  </div>
+                  <el-collapse-transition>
+                    <div v-show="expandedPluginTypes.local" id="agent-plugins-local" class="agent-plugin-group__body">
+                      <el-collapse v-if="form.localPlugins.length" class="agent-mcp-collapse">
+                        <el-collapse-item v-for="item in form.localPlugins" :key="item.pluginId" :name="'local-' + item.pluginId">
+                          <template slot="title">
+                            <div class="agent-mcp-item__title">
+                              <span class="agent-mcp-icon agent-mcp-icon--compact"><LocalPluginIcon :code="localInstanceCode(item.pluginId)" :size="26" /></span>
+                              <b>{{ localInstanceName(item.pluginId) }}</b>
+                              <el-tag size="mini" effect="plain">{{ (item.toolNames || []).length ? item.toolNames.length + ' 个工具' : '全部工具' }}</el-tag>
+                              <el-button type="text" class="af-text-danger agent-mcp-item__remove" @click.stop="removeLocalPlugin(item.pluginId)">移除</el-button>
+                            </div>
+                          </template>
+                          <ul class="agent-mcp-servers">
+                            <li v-for="tool in boundLocalTools(item)" :key="tool.name" :title="tool.name">
+                              <span class="agent-mcp-servers__name">{{ tool.name }}</span>
+                              <code class="agent-mcp-servers__code">{{ tool.description }}</code>
+                              <el-button type="text" class="af-text-danger agent-mcp-servers__remove" title="移除该工具" @click.stop="removeLocalTool(item.pluginId, tool.name)"><i class="el-icon-close"></i></el-button>
+                            </li>
+                            <li v-if="!boundLocalTools(item).length" class="agent-mcp-servers__empty">该插件实例下暂无已开启的工具。</li>
+                          </ul>
+                        </el-collapse-item>
+                      </el-collapse>
+                      <div v-else class="agent-plugin-group__empty">暂未绑定本地插件</div>
                     </div>
-                  </template>
-                  <ul class="agent-mcp-servers">
-                    <li v-for="server in boundMcpServers(item)" :key="server.id">
-                      <span>{{ server.serverName }}</span>
-                      <el-tag v-if="server.status !== 1" size="mini" type="info">已禁用</el-tag>
-                    </li>
-                    <li v-if="!boundMcpServers(item).length" class="agent-mcp-servers__empty">
-                      未指定具体服务，默认调用该插件下全部 Server（后续新增自动生效）。
-                    </li>
-                  </ul>
-                </el-collapse-item>
-              </el-collapse>
-            </el-form-item>
-
-            <el-form-item label="HTTP 插件">
-              <div class="agent-mcp-toolbar">
-                <el-button size="mini" icon="el-icon-link" @click="openHttpPicker">选择 HTTP 工具</el-button>
-                <span class="af-form-tip">已绑定 {{ form.httpPlugins.length }} 个插件</span>
+                  </el-collapse-transition>
+                </section>
+                <section class="agent-plugin-group__section" aria-label="MCP 插件">
+                  <div class="agent-plugin-group__head">
+                    <button
+                      type="button"
+                      class="agent-plugin-group__toggle"
+                      :aria-expanded="expandedPluginTypes.mcp ? 'true' : 'false'"
+                      aria-controls="agent-plugins-mcp"
+                      @click="expandedPluginTypes.mcp = !expandedPluginTypes.mcp"
+                    >
+                      <span class="agent-plugin-group__icon agent-plugin-group__icon--mcp" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M9.5 11 6 7m8.5 4L18 7m-6 8v3" />
+                          <circle cx="12" cy="12.5" r="3" />
+                          <circle cx="5" cy="5.5" r="2.25" />
+                          <circle cx="19" cy="5.5" r="2.25" />
+                          <circle cx="12" cy="20" r="2" />
+                        </svg>
+                      </span>
+                      <strong>MCP 插件</strong>
+                      <span class="agent-plugin-group__count" :class="{ 'is-bound': form.mcpPlugins.length }">
+                        {{ form.mcpPlugins.length ? '已绑定 ' + form.mcpPlugins.length + ' 个插件' : '未绑定' }}
+                      </span>
+                      <i class="el-icon-arrow-right agent-plugin-group__arrow" aria-hidden="true"></i>
+                    </button>
+                    <el-button size="mini" icon="el-icon-plus" aria-label="选择MCP 插件" @click="openMcpPicker">选择</el-button>
+                  </div>
+                  <el-collapse-transition>
+                    <div v-show="expandedPluginTypes.mcp" id="agent-plugins-mcp" class="agent-plugin-group__body">
+                      <el-collapse v-if="form.mcpPlugins.length" v-model="expandedMcpPlugins" class="agent-mcp-collapse">
+                        <el-collapse-item v-for="item in form.mcpPlugins" :key="item.pluginId" :name="String(item.pluginId)">
+                          <template slot="title">
+                            <div class="agent-mcp-item__title">
+                              <span class="agent-mcp-icon agent-mcp-icon--compact">
+                                <span>{{ mcpPluginInitial(item.pluginId) }}</span>
+                                <img v-if="mcpPluginIcon(item.pluginId)" :src="mcpPluginIcon(item.pluginId)" alt="" />
+                              </span>
+                              <b>{{ mcpPluginName(item.pluginId) }}</b>
+                              <el-tag size="mini" effect="plain">
+                                {{ (item.serverIds || []).length ? (item.serverIds || []).length + ' 个服务' : '全部服务' }}
+                              </el-tag>
+                              <el-button type="text" class="af-text-danger agent-mcp-item__remove" @click.stop="removeMcpPlugin(item.pluginId)">移除</el-button>
+                            </div>
+                          </template>
+                          <ul class="agent-mcp-servers">
+                            <li v-for="server in boundMcpServers(item)" :key="server.id">
+                              <span>{{ server.serverName }}</span>
+                              <el-tag v-if="server.status !== 1" size="mini" type="info">已禁用</el-tag>
+                            </li>
+                            <li v-if="!boundMcpServers(item).length" class="agent-mcp-servers__empty">
+                              未指定具体服务，默认调用该插件下全部 Server（后续新增自动生效）。
+                            </li>
+                          </ul>
+                        </el-collapse-item>
+                      </el-collapse>
+                      <div v-else class="agent-plugin-group__empty">暂未绑定MCP 插件</div>
+                    </div>
+                  </el-collapse-transition>
+                </section>
+                <section class="agent-plugin-group__section" aria-label="HTTP 插件">
+                  <div class="agent-plugin-group__head">
+                    <button
+                      type="button"
+                      class="agent-plugin-group__toggle"
+                      :aria-expanded="expandedPluginTypes.http ? 'true' : 'false'"
+                      aria-controls="agent-plugins-http"
+                      @click="expandedPluginTypes.http = !expandedPluginTypes.http"
+                    >
+                      <span class="agent-plugin-group__icon agent-plugin-group__icon--http" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M11 21a9 9 0 1 1 10-10M3 12h11M12 3c-5 5-5 13 0 18M12 3c2 2 3 4.5 3.4 6.5" />
+                          <path d="M14 17h8m-3.5-3.5L22 17l-3.5 3.5" />
+                        </svg>
+                      </span>
+                      <strong>HTTP 插件</strong>
+                      <span class="agent-plugin-group__count" :class="{ 'is-bound': form.httpPlugins.length }">
+                        {{ form.httpPlugins.length ? '已绑定 ' + form.httpPlugins.length + ' 个插件' : '未绑定' }}
+                      </span>
+                      <i class="el-icon-arrow-right agent-plugin-group__arrow" aria-hidden="true"></i>
+                    </button>
+                    <el-button size="mini" icon="el-icon-plus" aria-label="选择HTTP 插件" @click="openHttpPicker">选择</el-button>
+                  </div>
+                  <el-collapse-transition>
+                    <div v-show="expandedPluginTypes.http" id="agent-plugins-http" class="agent-plugin-group__body">
+                      <el-collapse v-if="form.httpPlugins.length" class="agent-mcp-collapse">
+                        <el-collapse-item v-for="item in form.httpPlugins" :key="item.pluginId" :name="'http-' + item.pluginId">
+                          <template slot="title">
+                            <div class="agent-mcp-item__title">
+                              <span class="agent-mcp-icon agent-mcp-icon--compact"><i class="el-icon-link"></i></span>
+                              <b>{{ httpPluginName(item.pluginId) }}</b>
+                              <el-tag size="mini" effect="plain">{{ (item.pluginMethodIds || []).length ? item.pluginMethodIds.length + ' 个工具' : '全部工具' }}</el-tag>
+                              <el-button type="text" class="af-text-danger agent-mcp-item__remove" @click.stop="removeHttpPlugin(item.pluginId)">移除</el-button>
+                            </div>
+                          </template>
+                          <ul class="agent-mcp-servers">
+                            <li v-for="method in boundHttpMethods(item)" :key="method.id" :title="method.toolName"><span class="agent-mcp-servers__name">{{ method.displayName || method.methodName }}</span><code class="agent-mcp-servers__code">{{ method.toolName }}</code><el-button type="text" class="af-text-danger agent-mcp-servers__remove" title="移除该工具" @click.stop="removeHttpMethod(item.pluginId, method.id)"><i class="el-icon-close"></i></el-button></li>
+                          </ul>
+                        </el-collapse-item>
+                      </el-collapse>
+                      <div v-else class="agent-plugin-group__empty">暂未绑定HTTP 插件</div>
+                    </div>
+                  </el-collapse-transition>
+                </section>
               </div>
-              <div v-if="!form.httpPlugins.length" class="agent-mcp-empty">未绑定 HTTP 插件。</div>
-              <el-collapse v-else class="agent-mcp-collapse">
-                <el-collapse-item v-for="item in form.httpPlugins" :key="item.pluginId" :name="'http-' + item.pluginId">
-                  <template slot="title">
-                    <div class="agent-mcp-item__title">
-                      <span class="agent-mcp-icon agent-mcp-icon--compact"><i class="el-icon-link"></i></span>
-                      <b>{{ httpPluginName(item.pluginId) }}</b>
-                      <el-tag size="mini" effect="plain">{{ (item.pluginMethodIds || []).length ? item.pluginMethodIds.length + ' 个工具' : '全部工具' }}</el-tag>
-                      <el-button type="text" class="af-text-danger agent-mcp-item__remove" @click.stop="removeHttpPlugin(item.pluginId)">移除</el-button>
-                    </div>
-                  </template>
-                  <ul class="agent-mcp-servers">
-                    <li v-for="method in boundHttpMethods(item)" :key="method.id" :title="method.toolName"><span class="agent-mcp-servers__name">{{ method.displayName || method.methodName }}</span><code class="agent-mcp-servers__code">{{ method.toolName }}</code><el-button type="text" class="af-text-danger agent-mcp-servers__remove" title="移除该工具" @click.stop="removeHttpMethod(item.pluginId, method.id)"><i class="el-icon-close"></i></el-button></li>
-                  </ul>
-                </el-collapse-item>
-              </el-collapse>
             </el-form-item>
 
+            <h3 class="agent-config-section-title">记忆与内置能力</h3>
             <el-form-item label="记忆类型">
               <el-select v-model.number="form.chatMemoryType" style="width: 100%">
                 <el-option :value="1" label="窗口会话记忆" />
@@ -319,7 +402,6 @@
               </div>
             </el-form-item>
           </el-form>
-          </template>
         </div>
       </section>
 
@@ -670,6 +752,9 @@ export default {
   components: { AgentDebugPanel, ImageUploadField, LocalPluginIcon },
   data() {
     return {
+      configSections: ['基础', '知识库', '插件', '记忆与能力'],
+      activeConfigSection: 0,
+      configScrollTarget: null,
       loading: true,
       saving: false,
       publishing: false,
@@ -713,6 +798,7 @@ export default {
       mcpPickerVisible: false,
       mcpDraft: [],
       expandedMcpPickerPlugins: [],
+      expandedPluginTypes: { local: false, mcp: false, http: false },
       expandedMcpPlugins: [],
       mcpKeyword: '',
       mcpPage: 1,
@@ -833,6 +919,39 @@ export default {
     }
   },
   methods: {
+    goToConfigSection(index) {
+      const fields = this.$refs.configFields
+      const heading = fields.querySelectorAll('.agent-config-section-title')[index]
+      if (!heading) return
+      const top = fields.scrollTop + heading.getBoundingClientRect().top - fields.getBoundingClientRect().top
+      this.activeConfigSection = index
+      // 靠近底部的多个标题可能共用同一个滚动终点，保留用户点击的选项。
+      const target = Math.min(fields.scrollHeight - fields.clientHeight, Math.max(0, top - 18))
+      this.configScrollTarget = null
+      if (Math.abs(fields.scrollTop - target) < 1) return
+      this.configScrollTarget = { index, top: target }
+      fields.scrollTo({
+        top: target,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+      })
+    },
+    syncConfigSection() {
+      const fields = this.$refs.configFields
+      const target = this.configScrollTarget
+      if (target && Math.abs(fields.scrollTop - target.top) < 1) {
+        this.activeConfigSection = target.index
+        this.configScrollTarget = null
+        return
+      }
+      const headings = fields.querySelectorAll('.agent-config-section-title')
+      const threshold = fields.getBoundingClientRect().top + 22
+      let current = 0
+      headings.forEach((heading, index) => {
+        if (heading.getBoundingClientRect().top <= threshold) current = index
+      })
+      if (fields.scrollTop + fields.clientHeight >= fields.scrollHeight - 1) current = headings.length - 1
+      this.activeConfigSection = current
+    },
     backToList() { this.$router.push('/agents') },
     async loadKnowledgeOptions() {
       this.knowledgeLoading = true
@@ -896,7 +1015,11 @@ export default {
     toggleHttpMethod(pluginId, methodId, checked) { let item = this.httpDraft.find((entry) => Number(entry.pluginId) === Number(pluginId)); if (!item) { if (!checked) return; item = { pluginId, pluginMethodIds: [] }; this.httpDraft.push(item) } if (checked) { if (!item.pluginMethodIds.some((id) => Number(id) === Number(methodId))) item.pluginMethodIds.push(methodId) } else { if (!item.pluginMethodIds.length) { const plugin = this.httpPlugins.find((entry) => Number(entry.id) === Number(pluginId)); item.pluginMethodIds = ((plugin && plugin.methods) || []).map((method) => method.id) } item.pluginMethodIds = item.pluginMethodIds.filter((id) => Number(id) !== Number(methodId)); if (!item.pluginMethodIds.length) this.httpDraft = this.httpDraft.filter((entry) => Number(entry.pluginId) !== Number(pluginId)) } },
     gotoHttpPage(page) { if (page < 1 || page > this.httpTotalPages) return; this.httpPage = page },
     changeHttpPageSize(size) { this.httpPageSize = size; this.httpPage = 1 },
-    confirmHttpPicker() { this.form.httpPlugins = this.httpDraft.map((item) => ({ pluginId: item.pluginId, pluginMethodIds: [...item.pluginMethodIds] })); this.httpPickerVisible = false },
+    confirmHttpPicker() {
+      this.form.httpPlugins = this.httpDraft.map((item) => ({ pluginId: item.pluginId, pluginMethodIds: [...item.pluginMethodIds] }))
+      this.expandedPluginTypes.http = true
+      this.httpPickerVisible = false
+    },
     httpPluginName(pluginId) { const plugin = this.httpPlugins.find((item) => Number(item.id) === Number(pluginId)); return plugin ? plugin.name : '插件 #' + pluginId },
     boundHttpMethods(item) { const plugin = this.httpPlugins.find((entry) => Number(entry.id) === Number(item.pluginId)); const methods = (plugin && plugin.methods) || []; const ids = (item.pluginMethodIds || []).map(Number); return ids.length ? methods.filter((method) => ids.includes(Number(method.id))) : methods },
     removeHttpPlugin(pluginId) { this.form.httpPlugins = this.form.httpPlugins.filter((item) => Number(item.pluginId) !== Number(pluginId)) },
@@ -981,6 +1104,7 @@ export default {
     },
     confirmLocalPicker() {
       this.form.localPlugins = this.localDraft.map((item) => ({ pluginId: item.pluginId, toolNames: [...item.toolNames] }))
+      this.expandedPluginTypes.local = true
       this.localPickerVisible = false
     },
     gotoLocalPage(page) { if (page < 1 || page > this.localTotalPages) return; this.localPage = page },
@@ -1090,6 +1214,7 @@ export default {
     changeMcpPageSize(size) { this.mcpPageSize = size; this.mcpPage = 1 },
     confirmMcpPicker() {
       this.form.mcpPlugins = this.mcpDraft.map((item) => ({ pluginId: item.pluginId, serverIds: [...item.serverIds] }))
+      this.expandedPluginTypes.mcp = true
       this.mcpPickerVisible = false
     },
     mcpPluginServers(pluginId) {
@@ -1446,8 +1571,63 @@ export default {
 .agent-config-layout--loading textarea { pointer-events: none; }
 .agent-config-layout { height: calc(100vh - 64px); display: grid; grid-template-columns: minmax(260px, .78fr) minmax(300px, .9fr) minmax(400px, 1.32fr); gap: 12px; padding: 12px; }
 .agent-config-prompt textarea { flex: 1; width: 100%; resize: none; border: 0; outline: 0; padding: 18px; color: $color-text; font: 13px/1.75 $font-mono; }
+.agent-config-details > .agent-config-panel__head { padding-bottom: 8px; border-bottom: 0; }
+.agent-section-nav {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 10px 10px;
+  border-bottom: 1px solid $color-border;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, .04);
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: auto;
+    gap: 4px;
+    padding: 5px 4px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: $color-text-muted;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .18s, color .18s;
+    &:hover { background: $color-hover; color: $color-text; }
+    &[aria-current] { background: $color-brand-soft; color: $color-brand-dark; border-color: rgba(64, 158, 255, .2); }
+    &:disabled { cursor: default; opacity: .6; }
+  }
+  span { font-size: 10px; font-weight: 700; opacity: .8; }
+}
 .agent-config-fields { display: flex; flex-direction: column; gap: 18px; padding: 18px; overflow-y: auto; }
-.agent-config-form { display: flex; flex-direction: column; gap: 4px; }
+.agent-config-details .agent-config-form { flex: none; }
+@media (max-width: 1100px) {
+  .agent-config-details { max-height: 85vh; }
+}
+.agent-config-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  > .agent-config-overview,
+  > .el-form-item {
+    margin-left: 12px;
+    min-width: 0;
+  }
+  > .el-form-item {
+    margin-bottom: 12px;
+    > .el-form-item__label {
+      display: block;
+      padding: 0 0 6px;
+      text-align: left;
+      line-height: 20px;
+    }
+  }
+}
 .agent-model-settings { margin-top: 10px; }
 .agent-capability-list { display: flex; flex-direction: column; gap: 8px; }
 .agent-capability-row { display: flex; align-items: center; gap: 12px; min-height: 28px; white-space: nowrap; }
@@ -1464,8 +1644,113 @@ export default {
 .agent-config-group__title { color: $color-text-secondary; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
 .agent-config-overview { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .agent-config-summary { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 8px; background: $color-sidebar; span { color: $color-text-muted; font-size: 11px; } code, b { overflow: hidden; color: $color-text-secondary; font-size: 12px; text-overflow: ellipsis; } }
-.agent-mcp-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; .af-form-tip { margin-top: 0; white-space: nowrap; } }
-.agent-mcp-empty { padding: 10px 12px; border-radius: 8px; background: $color-sidebar; color: $color-text-muted; font-size: 12px; }
+.agent-config-form > .agent-config-overview {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 12px;
+}
+.agent-config-section-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 8px;
+  color: $color-text;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+
+  &::before {
+    content: '';
+    width: 3px;
+    height: 15px;
+    border-radius: 2px;
+    background: $color-brand;
+  }
+
+  &:not(:first-child) {
+    border-top: 1px solid $color-border;
+    padding-top: 18px;
+  }
+}
+.agent-knowledge-binding {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  .el-select { flex: 1; min-width: 0; }
+  .el-select__tags .el-tag {
+    max-width: calc(100% - 6px);
+    height: auto;
+    padding-block: 2px;
+    line-height: 18px;
+  }
+  .el-select__tags-text {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .el-button { flex: none; padding-inline: 10px; }
+}
+.agent-plugin-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  line-height: 1.5;
+  &__section {
+    min-width: 0;
+    border: 1px solid $color-border;
+    border-radius: 10px;
+    background: #fff;
+  }
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-right: 12px;
+    .el-button { flex: none; color: $color-brand-dark; }
+  }
+  &__toggle {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 10px;
+    flex: 1;
+    min-width: 0;
+    padding: 10px 0 10px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    strong { color: $color-text; font-size: 13px; font-weight: 600; }
+    &:focus-visible { outline: 2px solid $color-brand; }
+    &:hover strong, &:hover .agent-plugin-group__arrow { color: $color-brand; }
+    &[aria-expanded="true"] .agent-plugin-group__arrow { transform: rotate(90deg); }
+  }
+  &__arrow {
+    grid-area: 1 / 3 / 3 / 4;
+    color: $color-text-muted;
+    font-size: 14px;
+    transition: transform .2s ease;
+  }
+  &__body { padding: 0 12px 12px; }
+  &__empty { font-size: 12px; color: $color-text-muted; padding-left: 38px; }
+  &__icon {
+    grid-row: 1 / 3;
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    &--local { color: $color-brand-dark; background: $color-brand-soft; }
+    &--mcp { color: #7251c9; background: #f1edff; }
+    &--http { color: #087f78; background: #e4f7f3; }
+  }
+  &__count {
+    grid-column: 2;
+    color: $color-text-muted;
+    font-size: 12px;
+    &.is-bound { color: $color-brand-dark; }
+  }
+}
 .agent-mcp-collapse { border: 1px solid $color-border; border-radius: 9px; overflow: hidden; .el-collapse-item__header { height: 46px; padding: 0 12px; border-bottom-color: $color-border; background: $color-sidebar; font-size: 12.5px; } .el-collapse-item__wrap { border-bottom-color: $color-border; background: #fff; } .el-collapse-item:last-child .el-collapse-item__header, .el-collapse-item:last-child .el-collapse-item__wrap { border-bottom: 0; } .el-collapse-item__content { padding-bottom: 0; } }
 .agent-mcp-item__title { display: flex; width: 100%; min-width: 0; align-items: center; gap: 8px; b { flex: 0 1 auto; min-width: 0; overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; } }
 .agent-mcp-item__remove { margin-left: auto; padding: 0 2px; font-size: 12px; }

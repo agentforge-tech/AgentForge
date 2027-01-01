@@ -51,6 +51,7 @@ agentforge-service/sql/local/
 # Local SQLite database files
 agentforge-service/data/*.db
 agentforge-service/data/*.db-*
+agentforge-service/data/knowledge-assets/
 
 # Docker runtime data
 agentforge-service/docker/.env

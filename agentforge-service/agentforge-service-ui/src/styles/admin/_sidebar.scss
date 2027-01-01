@@ -15,8 +15,46 @@
 }
 
 .af-sidebar__head {
+  @include flex(space-between, center);
   padding: $space-4 $space-3 $space-3;
   border-bottom: 1px solid $color-border;
+}
+
+.af-sidebar__toggle {
+  @include button-reset;
+  @include flex(center, center);
+  width: 34px;
+  height: 34px;
+  border-radius: $radius-md;
+  color: $color-text-secondary;
+  font-size: 18px;
+  &:hover { background: $color-hover; }
+  @include respond('md') { display: none; }
+}
+
+.af-sidebar--collapsed {
+  width: 68px;
+  .af-sidebar__head { justify-content: center; }
+  .af-sidebar__scroll { padding-inline: 6px; }
+  .af-shared-user__meta { display: none; }
+  .af-menu.el-menu--collapse {
+    width: 100%;
+    > .el-submenu > .el-submenu__title {
+      justify-content: center;
+      padding: 0 !important;
+      .af-nav-icon {
+        display: inline-flex;
+        width: 20px;
+        height: 20px;
+        visibility: visible;
+        margin: 0;
+      }
+    }
+    > .el-submenu.is-active > .el-submenu__title {
+      background: $color-brand-soft;
+      color: $color-brand-dark;
+    }
+  }
 }
 
 .af-brand {

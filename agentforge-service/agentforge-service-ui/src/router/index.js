@@ -29,6 +29,11 @@ const routes = [
     meta: { title: '知识库' }
   },
   {
+    path: '/knowledge/:slug/:documentUuid',
+    component: () => import('../pages/knowledge/KnowledgeDetailPage.vue'),
+    meta: { title: '知识库文档' }
+  },
+  {
     path: '/knowledge/:id',
     name: 'knowledge-detail',
     component: () => import('../pages/knowledge/KnowledgeDetailPage.vue'),

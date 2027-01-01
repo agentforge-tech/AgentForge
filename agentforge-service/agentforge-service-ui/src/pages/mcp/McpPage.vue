@@ -32,7 +32,7 @@
         </div>
       </header>
 
-      <section class="af-content">
+      <section ref="content" class="af-content">
         <div class="af-content__inner">
           <!-- ------------------------- 列表：MCP 插件 ------------------------- -->
           <template v-if="view === 'list'">
@@ -43,7 +43,7 @@
                 clearable
                 prefix-icon="el-icon-search"
                 placeholder="搜索插件名称或描述..."
-                @input="loadPlugins"
+                @input="searchPlugins"
               />
               <span class="af-list-toolbar__spacer"></span>
               <span class="mcp-count">{{ plugins.length }} 个 MCP 插件</span>
@@ -63,7 +63,7 @@
             </div>
 
             <div v-else class="af-grid">
-              <article v-for="item in plugins" :key="item.id" class="af-model-card mcp-card" @click="enterPlugin(item)">
+              <article v-for="item in visiblePlugins" :key="item.id" class="af-model-card mcp-card" @click="enterPlugin(item)">
                 <div class="af-model-card__head">
                   <span class="af-model-card__avatar mcp-avatar">
                     <img v-if="item.icon" :src="item.icon" alt="" @error="onIconError" />
@@ -94,6 +94,19 @@
                   </div>
                 </div>
               </article>
+            </div>
+            <div v-if="!loading && plugins.length" class="af-pagination">
+              <div class="af-pagination__summary">共 {{ plugins.length }} 个插件，第 {{ pluginPage }} / {{ pluginPageCount }} 页</div>
+              <el-pagination
+                background
+                layout="sizes, prev, pager, next, jumper"
+                :page-sizes="[12, 24, 48]"
+                :page-size="pluginPageSize"
+                :current-page="pluginPage"
+                :total="plugins.length"
+                @size-change="changePluginPageSize"
+                @current-change="changePluginPage"
+              />
             </div>
           </template>
 
@@ -380,6 +393,9 @@ export default {
       loading: true,
       keyword: '',
       plugins: [],
+      pluginPage: 1,
+      pluginPageSize: 12,
+      pluginRequestId: 0,
       plugin: null,
       pluginLoading: false,
       servers: [],
@@ -392,6 +408,15 @@ export default {
       toolsDialog: { visible: false, loading: false, ok: false, error: '', tools: [], serverId: null, serverName: '' },
       exportDialog: { visible: false, loading: false, json: '' },
       testingServer: null
+    }
+  },
+  computed: {
+    pluginPageCount() {
+      return Math.max(1, Math.ceil(this.plugins.length / this.pluginPageSize))
+    },
+    visiblePlugins() {
+      const start = (this.pluginPage - 1) * this.pluginPageSize
+      return this.plugins.slice(start, start + this.pluginPageSize)
     }
   },
   async created() {
@@ -433,14 +458,31 @@ export default {
       this.servers = []
     },
     // ---------- 插件 ----------
+    searchPlugins() {
+      this.pluginPage = 1
+      return this.loadPlugins()
+    },
+    changePluginPageSize(size) {
+      this.pluginPageSize = size
+      this.changePluginPage(1)
+    },
+    changePluginPage(page) {
+      this.pluginPage = Math.max(1, Math.min(page, this.pluginPageCount))
+      this.$refs.content.scrollTop = 0
+    },
     async loadPlugins() {
+      const requestId = ++this.pluginRequestId
       this.loading = true
       try {
-        this.plugins = (await fetchMcpPlugins(this.keyword)) || []
+        const plugins = await fetchMcpPlugins(this.keyword)
+        if (requestId !== this.pluginRequestId) return
+        this.plugins = plugins || []
+        this.pluginPage = Math.min(this.pluginPage, this.pluginPageCount)
       } catch (e) {
+        if (requestId !== this.pluginRequestId) return
         this.toast('加载 MCP 插件失败：' + e.message, true)
       } finally {
-        this.loading = false
+        if (requestId === this.pluginRequestId) this.loading = false
       }
     },
     async loadPlugin(id) {

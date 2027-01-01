@@ -218,22 +218,15 @@ public class MilvusVectorStore {
         ensureCollection(collectionName, dimension);
         MilvusServiceClient serviceClient = client();
         List<String> textValues = new ArrayList<String>();
-        List<String> metadataValues = new ArrayList<String>();
         List<List<Float>> vectorValues = new ArrayList<List<Float>>();
         for (int i = 0; i < texts.size(); i++) {
             textValues.add(texts.get(i) == null ? "" : texts.get(i));
-            Map<String, Object> meta =
-                    metadatas == null || i >= metadatas.size()
-                            ? Collections.<String, Object>emptyMap()
-                            : metadatas.get(i);
-            metadataValues.add(
-                    gson.toJson(meta == null ? Collections.<String, Object>emptyMap() : meta));
             vectorValues.add(vectors.get(i));
         }
         List<InsertParam.Field> fields = new ArrayList<InsertParam.Field>();
         fields.add(new InsertParam.Field(vectorFieldName(), vectorValues));
         fields.add(new InsertParam.Field(textFieldName(), textValues));
-        fields.add(new InsertParam.Field(metadataFieldName(), metadataValues));
+        fields.add(metadataField(metadatas, texts.size()));
         R<?> insert =
                 serviceClient.insert(
                         InsertParam.newBuilder()
@@ -241,6 +234,17 @@ public class MilvusVectorStore {
                                 .withFields(fields)
                                 .build());
         checkSuccess(insert, "写入 Milvus 失败: " + collectionName);
+    }
+
+    InsertParam.Field metadataField(List<Map<String, Object>> metadatas, int rowCount) {
+        // Milvus SDK 的 JSON 列需要 JsonObject，不能传序列化后的字符串。
+        List<JsonObject> values = new ArrayList<>(rowCount);
+        for (int i = 0; i < rowCount; i++) {
+            Map<String, Object> meta =
+                    metadatas != null && i < metadatas.size() ? metadatas.get(i) : null;
+            values.add(meta == null ? new JsonObject() : gson.toJsonTree(meta).getAsJsonObject());
+        }
+        return new InsertParam.Field(metadataFieldName(), values);
     }
 
     /** 立即刷新集合数据。 */
@@ -370,7 +374,7 @@ public class MilvusVectorStore {
         return matches;
     }
 
-    private Map<String, Object> parseMetadata(String json) {
+    Map<String, Object> parseMetadata(String json) {
         if (json == null || json.trim().isEmpty()) {
             return Collections.emptyMap();
         }
@@ -380,7 +384,13 @@ public class MilvusVectorStore {
             if (obj != null) {
                 for (String key : obj.keySet()) {
                     if (obj.get(key) != null && !obj.get(key).isJsonNull()) {
-                        map.put(key, gson.fromJson(obj.get(key), Object.class));
+                        if (KnowledgeConstants.META_DOCUMENT_ID.equals(key)
+                                || KnowledgeConstants.META_KNOWLEDGE_ID.equals(key)) {
+                            // 从原始 JSON 解析，避免 Object -> Double 丢失大整数精度。
+                            map.put(key, obj.get(key).getAsBigDecimal().longValueExact());
+                        } else {
+                            map.put(key, gson.fromJson(obj.get(key), Object.class));
+                        }
                     }
                 }
             }
@@ -391,11 +401,17 @@ public class MilvusVectorStore {
         }
     }
 
-    private List<String> extractStringField(SearchResultData data, String fieldName) {
+    static List<String> extractStringField(SearchResultData data, String fieldName) {
         List<String> values = new ArrayList<String>();
         for (FieldData fieldData : data.getFieldsDataList()) {
             if (fieldName.equals(fieldData.getFieldName())) {
-                if (fieldData.hasScalars()) {
+                if (fieldData.getScalars().hasJsonData()) {
+                    fieldData
+                            .getScalars()
+                            .getJsonData()
+                            .getDataList()
+                            .forEach(value -> values.add(value.toStringUtf8()));
+                } else if (fieldData.hasScalars()) {
                     values.addAll(fieldData.getScalars().getStringData().getDataList());
                 }
                 break;

@@ -2,6 +2,10 @@ package cloud.changlu.agentforge.service.knowledge.vector;
 
 import cloud.changlu.agentforge.model.embedding.EmbeddingModel;
 import cloud.changlu.agentforge.model.embedding.batching.BatchingEmbeddingModel;
+import cloud.changlu.agentforge.model.registry.LlmFactory;
+import cloud.changlu.agentforge.model.registry.config.LlmBasicConfig;
+import cloud.changlu.agentforge.model.registry.constant.LlmConstant;
+import cloud.changlu.agentforge.service.knowledge.domain.config.KnowledgeEmbeddingConfig;
 import cloud.changlu.agentforge.service.knowledge.domain.config.KnowledgeMilvusConfig;
 import cloud.changlu.agentforge.service.knowledge.domain.vo.KnowledgeVectorTestVo;
 import cloud.changlu.agentforge.service.knowledge.service.KnowledgeVectorConfigService;
@@ -18,8 +22,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 知识库向量化工厂：统一管理 Embedding 模型与 Milvus 向量存储实例。
  *
- * <p>Embedding 模型来自 {@link EmbeddingModelProvider} 扩展点（默认由宿主应用从模型配置表构建系统内置 embedding 模型）； Milvus
- * 连接参数来自 {@link KnowledgeVectorConfigService} 持久化配置，配置变更后调用 {@link #reset()} 使缓存失效。
+ * <p>Embedding 模型来自 {@link EmbeddingModelProvider} 扩展点（默认由宿主应用从知识库配置构建模型）； Milvus 连接参数来自 {@link
+ * KnowledgeVectorConfigService} 持久化配置，配置变更后调用 {@link #reset()} 使缓存失效。
  *
  * @author changlu
  * @since 2026-12-27
@@ -57,8 +61,7 @@ public class KnowledgeEmbeddingFactory {
                     }
                     EmbeddingModel raw = embeddingModelProvider.getDefaultEmbeddingModel();
                     if (raw == null) {
-                        throw new IllegalStateException(
-                                "系统内置 embedding 模型尚未配置，请先在模型配置页面维护 embedding 模型");
+                        throw new IllegalStateException("请先在知识库配置第 3 步保存 Embedding 模型");
                     }
                     int batchSize = vectorConfigService.getEmbeddingBatchSize();
                     defaultEmbeddingModel =
@@ -110,11 +113,14 @@ public class KnowledgeEmbeddingFactory {
         return dimension == null ? 0 : dimension.intValue();
     }
 
-    /** 重置缓存（配置变更或测试后调用）。 */
-    public void reset() {
+    public void resetModel() {
         synchronized (modelLock) {
             defaultEmbeddingModel = null;
         }
+    }
+
+    public void reset() {
+        resetModel();
         synchronized (storeLock) {
             if (defaultMilvusVectorStore != null) {
                 try {
@@ -145,13 +151,51 @@ public class KnowledgeEmbeddingFactory {
         }
     }
 
-    /** 测试系统 Embedding 模型连通性。 */
+    public static EmbeddingModel buildConfiguredModel(KnowledgeEmbeddingConfig config) {
+        return LlmFactory.buildEmbeddingModel(
+                LlmBasicConfig.builder()
+                        .provider(config.provider)
+                        .url(config.url)
+                        .modelName(config.modelName)
+                        .apiKey(config.apiKey)
+                        .prop(LlmConstant.EMBEDDING_BATCH_SIZE, String.valueOf(config.batchSize))
+                        .build());
+    }
+
+    /** 单独测试表单中的模型，不读取 Milvus 配置或复用运行时模型缓存。 */
+    public KnowledgeVectorTestVo testEmbeddingConnection(KnowledgeEmbeddingConfig config) {
+        return testEmbedding(() -> buildConfiguredModel(config), false);
+    }
+
+    /** 测试已保存的模型及其与 Milvus 的维度兼容性。 */
     public KnowledgeVectorTestVo testEmbeddingConnection() {
+        return testEmbedding(this::getDefaultEmbeddingModel, true);
+    }
+
+    private KnowledgeVectorTestVo testEmbedding(
+            java.util.function.Supplier<EmbeddingModel> modelSupplier,
+            boolean checkMilvusDimension) {
         try {
-            EmbeddingModel model = getDefaultEmbeddingModel();
-            List<Float> vector = model.embed("知识库向量化连通性测试");
+            List<Float> vector = modelSupplier.get().embed("知识库向量化连通性测试");
+            if (vector == null || vector.isEmpty()) {
+                return new KnowledgeVectorTestVo(false, "Embedding 模型未返回有效向量", null);
+            }
+            KnowledgeMilvusConfig milvus =
+                    checkMilvusDimension ? vectorConfigService.getMilvusConfig() : null;
+            if (milvus != null
+                    && milvus.getDimension() != null
+                    && milvus.getDimension() != vector.size()) {
+                return new KnowledgeVectorTestVo(
+                        false,
+                        "Embedding 返回维度 "
+                                + vector.size()
+                                + " 与已保存的 Milvus 维度 "
+                                + milvus.getDimension()
+                                + " 不一致",
+                        vector.size());
+            }
             return new KnowledgeVectorTestVo(
-                    true, "系统 Embedding 模型连接成功，向量大小：" + vector.size(), vector.size());
+                    true, "知识库 Embedding 模型连接成功，向量大小：" + vector.size(), vector.size());
         } catch (Exception e) {
             LOGGER.warn("系统 Embedding 模型连通性测试失败", e);
             return new KnowledgeVectorTestVo(false, "系统 Embedding 模型连接失败: " + rootMessage(e), null);

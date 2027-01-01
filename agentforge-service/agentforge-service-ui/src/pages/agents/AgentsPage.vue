@@ -333,7 +333,7 @@ export default {
   position: relative;
 }
 
-.agent-card-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.agent-card-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 
 .af-agent-card--opening {
   cursor: progress;

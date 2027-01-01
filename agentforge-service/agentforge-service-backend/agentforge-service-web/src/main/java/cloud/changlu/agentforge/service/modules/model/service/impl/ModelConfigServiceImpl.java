@@ -74,6 +74,11 @@ public class ModelConfigServiceImpl implements IModelConfigService {
         }
         ModelConfigPojo pojo = ModelConfigTransfer.toPojo(req);
         validateEnums(pojo);
+        if (pojo.getModelType() == null) {
+            pojo.setModelType(LlmModelTypeEnum.CHAT.getCode());
+        } else if (pojo.getModelType() != LlmModelTypeEnum.CHAT.getCode()) {
+            throw new IllegalArgumentException("Embedding 模型请在知识库配置中维护");
+        }
         // 入口归一 model_param：非对象 JSON 抛错，脏值洗掉，空对象落 null
         pojo.setModelParam(ModelParamSupport.normalize(pojo.getModelParam()));
         Date now = new Date();
@@ -145,11 +150,8 @@ public class ModelConfigServiceImpl implements IModelConfigService {
             providers.add(new ModelConfigOptionVo(provider.getCode(), provider.getDesc(), null));
         }
         List<ModelConfigOptionVo> modelTypes = new ArrayList<>();
-        for (LlmModelTypeEnum modelType : LlmModelTypeEnum.values()) {
-            modelTypes.add(
-                    new ModelConfigOptionVo(
-                            modelType.getCode(), modelType.getDesc(), modelType.getName()));
-        }
+        LlmModelTypeEnum chat = LlmModelTypeEnum.CHAT;
+        modelTypes.add(new ModelConfigOptionVo(chat.getCode(), chat.getDesc(), chat.getName()));
         return new ModelConfigOptionsVo(providers, modelTypes);
     }
 

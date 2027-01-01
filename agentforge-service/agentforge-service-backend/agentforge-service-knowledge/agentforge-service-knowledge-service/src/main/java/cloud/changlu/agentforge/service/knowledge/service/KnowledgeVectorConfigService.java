@@ -1,6 +1,7 @@
 package cloud.changlu.agentforge.service.knowledge.service;
 
 import cloud.changlu.agentforge.service.knowledge.dao.KnowledgeVectorConfigMapper;
+import cloud.changlu.agentforge.service.knowledge.domain.config.KnowledgeEmbeddingConfig;
 import cloud.changlu.agentforge.service.knowledge.domain.config.KnowledgeMilvusConfig;
 import cloud.changlu.agentforge.service.knowledge.domain.pojo.KnowledgeVectorConfigPojo;
 import cloud.changlu.agentforge.service.knowledge.domain.vo.KnowledgeVectorTestVo;
@@ -11,6 +12,7 @@ import cloud.changlu.agentforge.service.knowledge.vector.KnowledgeEmbeddingFacto
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -48,7 +50,8 @@ public class KnowledgeVectorConfigService {
     public KnowledgeVectorConfigService(
             KnowledgeVectorConfigMapper configMapper,
             ObjectMapper objectMapper,
-            KnowledgeEmbeddingFactory embeddingFactory,
+            // 工厂构造时依赖本服务，仅在重置缓存或测试连接时解析工厂。
+            @Lazy KnowledgeEmbeddingFactory embeddingFactory,
             KnowledgeMilvusEnvironment environment) {
         this.configMapper = configMapper;
         this.objectMapper = objectMapper;
@@ -110,7 +113,76 @@ public class KnowledgeVectorConfigService {
         }
     }
 
+    public KnowledgeEmbeddingConfig getEmbeddingConfig() {
+        KnowledgeVectorConfigPojo row =
+                configMapper.selectByKey(KnowledgeConstants.CONFIG_KEY_EMBEDDING);
+        if (row == null || !StringUtils.hasText(row.getConfigValue())) {
+            return null;
+        }
+        try {
+            return objectMapper.readValue(row.getConfigValue(), KnowledgeEmbeddingConfig.class);
+        } catch (Exception e) {
+            throw new IllegalStateException("知识库 Embedding 配置格式错误", e);
+        }
+    }
+
+    private void prepareEmbeddingConfig(KnowledgeEmbeddingConfig config, boolean clearApiKey) {
+        if (config == null
+                || config.provider == null
+                || (config.provider != 1 && config.provider != 4 && config.provider != 5)
+                || !StringUtils.hasText(config.modelName)
+                || !StringUtils.hasText(config.url)) {
+            throw new IllegalArgumentException("请填写支持的 Embedding 协议、模型名称和服务地址");
+        }
+        config.modelName = config.modelName.trim();
+        config.url = config.url.trim();
+        java.net.URI uri = java.net.URI.create(config.url);
+        if (uri.getHost() == null
+                || uri.getUserInfo() != null
+                || uri.getQuery() != null
+                || uri.getFragment() != null
+                || !("https".equalsIgnoreCase(uri.getScheme())
+                        || "http".equalsIgnoreCase(uri.getScheme()))) {
+            throw new IllegalArgumentException("请输入有效的 HTTP(S) 服务地址");
+        }
+        if (config.batchSize == null
+                || config.batchSize < 1
+                || config.batchSize > KnowledgeConstants.MAX_EMBEDDING_BATCH_SIZE) {
+            throw new IllegalArgumentException("Embedding 批次大小必须在 1 到 1000 之间");
+        }
+        if (clearApiKey) {
+            config.apiKey = null;
+        } else if (!StringUtils.hasText(config.apiKey)) {
+            KnowledgeEmbeddingConfig old = getEmbeddingConfig();
+            if (old != null
+                    && StringUtils.hasText(old.apiKey)
+                    && (!config.url.equals(old.url) || !config.provider.equals(old.provider))) {
+                throw new IllegalArgumentException("更换服务地址或协议后请重新填写或清除 API Key");
+            }
+            config.apiKey = old == null ? null : old.apiKey;
+        }
+    }
+
+    public void saveEmbeddingConfig(KnowledgeEmbeddingConfig config, boolean clearApiKey) {
+        prepareEmbeddingConfig(config, clearApiKey);
+        try {
+            saveConfig(
+                    KnowledgeConstants.CONFIG_KEY_EMBEDDING,
+                    objectMapper.writeValueAsString(config),
+                    "知识库 Embedding 模型配置");
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            throw new IllegalStateException("知识库 Embedding 配置序列化失败", e);
+        }
+        if (embeddingFactory != null) {
+            embeddingFactory.resetModel();
+        }
+    }
+
     public int getEmbeddingBatchSize() {
+        KnowledgeEmbeddingConfig embedding = getEmbeddingConfig();
+        if (embedding != null && embedding.batchSize != null) {
+            return embedding.batchSize;
+        }
         KnowledgeMilvusConfig config = getMilvusConfig();
         if (config == null || config.getEmbeddingBatchSize() == null) {
             return KnowledgeConstants.DEFAULT_EMBEDDING_BATCH_SIZE;
@@ -197,5 +269,12 @@ public class KnowledgeVectorConfigService {
     /** 测试系统 Embedding 模型连通性。 */
     public KnowledgeVectorTestVo testEmbedding() {
         return embeddingFactory.testEmbeddingConnection();
+    }
+
+    /** 用表单配置测试模型，不更新已保存配置或模型缓存。 */
+    public KnowledgeVectorTestVo testEmbedding(
+            KnowledgeEmbeddingConfig config, boolean clearApiKey) {
+        prepareEmbeddingConfig(config, clearApiKey);
+        return embeddingFactory.testEmbeddingConnection(config);
     }
 }

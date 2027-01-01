@@ -1,10 +1,13 @@
 package cloud.changlu.agentforge.service.knowledge.controller;
 
+import cloud.changlu.agentforge.service.knowledge.dao.KnowledgeBaseMapper;
 import cloud.changlu.agentforge.service.knowledge.dao.KnowledgeYuqueSyncRecordMapper;
+import cloud.changlu.agentforge.service.knowledge.domain.pojo.KnowledgeBasePojo;
 import cloud.changlu.agentforge.service.knowledge.domain.pojo.KnowledgeYuqueSyncRecordPojo;
-import cloud.changlu.agentforge.service.knowledge.service.impl.YuqueSyncServiceImpl;
-import cloud.changlu.agentforge.service.knowledge.yuque.YuqueClient;
-import cloud.changlu.agentforge.service.knowledge.yuque.model.YuQueKnowledgeBaseInfo;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.YuqueClient;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.model.YuQueKnowledgeBaseInfo;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.support.YuqueKnowledgeConfig;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.service.YuqueSyncService;
 
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,14 +33,17 @@ import java.util.Map;
 @CrossOrigin
 public class YuqueApiController {
 
+    private final KnowledgeBaseMapper bases;
     private final YuqueClient yuqueClient;
-    private final YuqueSyncServiceImpl yuqueSyncService;
+    private final YuqueSyncService yuqueSyncService;
     private final KnowledgeYuqueSyncRecordMapper syncRecordMapper;
 
     public YuqueApiController(
+            KnowledgeBaseMapper bases,
             YuqueClient yuqueClient,
-            YuqueSyncServiceImpl yuqueSyncService,
+            YuqueSyncService yuqueSyncService,
             KnowledgeYuqueSyncRecordMapper syncRecordMapper) {
+        this.bases = bases;
         this.yuqueClient = yuqueClient;
         this.yuqueSyncService = yuqueSyncService;
         this.syncRecordMapper = syncRecordMapper;
@@ -51,13 +57,30 @@ public class YuqueApiController {
         return yuqueClient.getKnowledgeBaseInfo(url, token);
     }
 
-    /** 全量同步（按知识库 ID）。 */
+    // 兼容按 URL、Token 提交的语雀任务，绑定已经配置的目标知识库。
+    private Long resolveId(Long id, String url, String token) {
+        if (id != null) return id;
+        if (url == null || token == null || token.trim().isEmpty())
+            throw new IllegalArgumentException("请提供知识库 ID 或语雀 URL 和 Token");
+        KnowledgeBasePojo query = new KnowledgeBasePojo();
+        query.setType("YUQUE");
+        for (KnowledgeBasePojo base : bases.selectList(query)) {
+            YuqueKnowledgeConfig config = YuqueKnowledgeConfig.fromJson(base.getSourceConfig());
+            if (config != null && url.equals(config.getUrl()) && token.equals(config.getToken()))
+                return base.getId();
+        }
+        throw new IllegalArgumentException("没有匹配的语雀知识库，请检查地址和 Token");
+    }
+
+    /** 全量同步。 */
     @PostMapping("/fullSync")
     public Map<String, Object> fullSync(
             @RequestParam(value = "knowledgeBaseId", required = false) Long knowledgeBaseId,
             @RequestParam(value = "knowledgeBaseUrl", required = false) String knowledgeBaseUrl,
             @RequestParam(value = "token", required = false) String token) {
-        Long recordId = yuqueSyncService.startAsyncFullSync(knowledgeBaseId);
+        Long recordId =
+                yuqueSyncService.startAsyncFullSync(
+                        resolveId(knowledgeBaseId, knowledgeBaseUrl, token));
         Map<String, Object> res = new LinkedHashMap<String, Object>();
         res.put("message", "全量同步任务已提交");
         res.put("syncRecordId", String.valueOf(recordId));
@@ -67,9 +90,13 @@ public class YuqueApiController {
     /** 目录同步。 */
     @PostMapping("/directorySync")
     public Map<String, Object> directorySync(
-            @RequestParam("knowledgeBaseId") Long knowledgeBaseId,
+            @RequestParam(value = "knowledgeBaseId", required = false) Long knowledgeBaseId,
+            @RequestParam(value = "knowledgeBaseUrl", required = false) String knowledgeBaseUrl,
+            @RequestParam(value = "token", required = false) String token,
             @RequestParam("uuid") String uuid) {
-        Long recordId = yuqueSyncService.startAsyncDirectorySync(knowledgeBaseId, uuid);
+        Long recordId =
+                yuqueSyncService.startAsyncDirectorySync(
+                        resolveId(knowledgeBaseId, knowledgeBaseUrl, token), uuid);
         Map<String, Object> res = new LinkedHashMap<String, Object>();
         res.put("message", "目录同步任务已提交");
         res.put("syncRecordId", String.valueOf(recordId));

@@ -9,12 +9,13 @@ import cloud.changlu.agentforge.service.knowledge.fake.InMemoryKnowledgeReposito
 import cloud.changlu.agentforge.service.knowledge.fake.ToggleableVectorConfigService;
 import cloud.changlu.agentforge.service.knowledge.service.impl.KnowledgeBaseServiceImpl;
 import cloud.changlu.agentforge.service.knowledge.service.impl.KnowledgeDocumentServiceImpl;
-import cloud.changlu.agentforge.service.knowledge.service.impl.YuqueSyncServiceImpl;
-import cloud.changlu.agentforge.service.knowledge.yuque.YuqueClient;
-import cloud.changlu.agentforge.service.knowledge.yuque.model.ArticleResponse;
-import cloud.changlu.agentforge.service.knowledge.yuque.model.RecentUpdatedDoc;
-import cloud.changlu.agentforge.service.knowledge.yuque.model.TocItem;
-import cloud.changlu.agentforge.service.knowledge.yuque.model.YuQueKnowledgeBaseInfo;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.YuqueClient;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.model.ArticleResponse;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.model.RecentUpdatedDoc;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.model.TocItem;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.model.YuQueKnowledgeBaseInfo;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.service.YuqueSyncServiceImpl;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.task.YuqueIncrementalSyncTask;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -39,14 +40,17 @@ public class YuqueSyncServiceImplTest {
     private KnowledgeDocumentServiceImpl documentService;
     private YuqueSyncServiceImpl syncService;
     private Long kbId;
+    private KnowledgeBaseServiceImpl knowledgeBaseService;
 
     private static class StubYuqueClient extends YuqueClient {
+        int loads;
         YuQueKnowledgeBaseInfo info;
         ArticleResponse article;
         List<RecentUpdatedDoc> recent = new ArrayList<RecentUpdatedDoc>();
 
         @Override
         public YuQueKnowledgeBaseInfo getKnowledgeBaseInfo(String url, String token) {
+            loads++;
             return info;
         }
 
@@ -124,7 +128,7 @@ public class YuqueSyncServiceImplTest {
                         indexer,
                         vectorConfig,
                         directExecutor());
-        KnowledgeBaseServiceImpl knowledgeBaseService =
+        knowledgeBaseService =
                 new KnowledgeBaseServiceImpl(
                         repos.baseMapper(),
                         repos.documentMapper(),
@@ -147,6 +151,16 @@ public class YuqueSyncServiceImplTest {
         kbId = knowledgeBaseService.upsertKnowledgeBase(req, 1L);
     }
 
+    @Test
+    public void shouldRefreshYuqueTocOnlyOnDemand() {
+        prepareInfo();
+        assertTrue(!knowledgeBaseService.getYuQueKnowledgeTree(kbId, false).isEmpty());
+        knowledgeBaseService.getYuQueKnowledgeTree(kbId, false);
+        assertEquals(1, stubClient.loads);
+        knowledgeBaseService.getYuQueKnowledgeTree(kbId, true);
+        assertEquals(2, stubClient.loads);
+    }
+
     private void prepareInfo() {
         YuQueKnowledgeBaseInfo info = new YuQueKnowledgeBaseInfo();
         info.setBookId("book-1");
@@ -160,6 +174,24 @@ public class YuqueSyncServiceImplTest {
                         toc("toc-doc-2", "部署文档", "doc-2", "DOC", "toc-dir"),
                         toc("toc-link", "外部链接", "https://example.com", "LINK", "")));
         stubClient.info = info;
+    }
+
+    @Test
+    public void shouldAccumulateProgressAcrossFullAndPartialBatches() {
+        prepareInfo();
+        stubClient.info.setTocList(
+                Arrays.asList(
+                        toc("d1", "文档1", "doc-1", "DOC", ""),
+                        toc("d2", "文档2", "doc-2", "DOC", ""),
+                        toc("d3", "文档3", "doc-3", "DOC", ""),
+                        toc("d4", "文档4", "doc-4", "DOC", ""),
+                        toc("d5", "文档5", "doc-5", "DOC", ""),
+                        toc("d6", "文档6", "doc-6", "DOC", "")));
+        stubClient.article = article("# 文档\n正文", "2026-12-27T10:00:00.000Z");
+        Long recordId = syncService.startAsyncFullSync(kbId);
+        KnowledgeYuqueSyncRecordPojo record = repos.syncRecordMapper().selectById(recordId);
+        assertEquals("SUCCESS", record.getStatus());
+        assertEquals(Integer.valueOf(6), record.getSyncedDocuments());
     }
 
     @Test
@@ -281,16 +313,17 @@ public class YuqueSyncServiceImplTest {
         java.util.Date last = null;
         try {
             last =
-                    cloud.changlu.agentforge.service.knowledge.yuque.support.ISO8601DateUtils.parse(
-                            "2026-12-25T00:00:00.000Z");
+                    cloud.changlu.agentforge.service.knowledge.source.yuque.client.support
+                            .ISO8601DateUtils.parse("2026-12-25T00:00:00.000Z");
         } catch (Exception e) {
             throw new AssertionError(e);
         }
         monitor.setLastSyncTime(last);
         repos.monitorMapper().insert(monitor);
 
-        syncService.monitorYuqueKnowledgeSync(
-                kbId, Collections.singletonList("toc-dir"), Collections.singletonList(monitor));
+        YuqueIncrementalSyncTask task =
+                new YuqueIncrementalSyncTask(repos.monitorMapper(), knowledgeBaseService);
+        task.executeIncrementalSync();
 
         List<KnowledgeDocumentPojo> docs =
                 repos.documentMapper()
@@ -308,6 +341,9 @@ public class YuqueSyncServiceImplTest {
         }
         assertTrue("新增文档应被同步", hasNew);
         assertTrue("已删除文档应被清理", !hasDeleted);
-        assertNotNull(monitor.getLastSyncTime());
+        assertTrue(monitor.getLastSyncTime().after(last));
+        java.util.Date checkpoint = monitor.getLastSyncTime();
+        task.executeIncrementalSync();
+        assertEquals(checkpoint, monitor.getLastSyncTime());
     }
 }

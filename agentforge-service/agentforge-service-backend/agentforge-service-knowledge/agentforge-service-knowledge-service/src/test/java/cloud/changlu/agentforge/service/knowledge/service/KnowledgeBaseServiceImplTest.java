@@ -10,12 +10,12 @@ import cloud.changlu.agentforge.service.knowledge.domain.vo.KnowledgeOptionVo;
 import cloud.changlu.agentforge.service.knowledge.fake.DisabledEmbeddingFactory;
 import cloud.changlu.agentforge.service.knowledge.fake.InMemoryKnowledgeRepositories;
 import cloud.changlu.agentforge.service.knowledge.fake.ToggleableVectorConfigService;
-import cloud.changlu.agentforge.service.knowledge.service.impl.CustomKnowledgeDocumentServiceImpl;
 import cloud.changlu.agentforge.service.knowledge.service.impl.KnowledgeBaseServiceImpl;
 import cloud.changlu.agentforge.service.knowledge.service.impl.KnowledgeDocumentServiceImpl;
-import cloud.changlu.agentforge.service.knowledge.service.impl.YuqueSyncServiceImpl;
+import cloud.changlu.agentforge.service.knowledge.source.custom.service.CustomKnowledgeDocumentServiceImpl;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.YuqueClient;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.service.YuqueSyncServiceImpl;
 import cloud.changlu.agentforge.service.knowledge.support.KnowledgePageResult;
-import cloud.changlu.agentforge.service.knowledge.yuque.YuqueClient;
 
 import org.junit.Before;
 import org.junit.Test;

@@ -32,6 +32,7 @@ public final class SystemPropertyUtil {
         setLogDir();
         setDataDir();
         setLocalUploadFileDir();
+        setKnowledgeUploadDir();
         setTempFileDir();
     }
 
@@ -55,6 +56,11 @@ public final class SystemPropertyUtil {
         setCustomDir("upload");
     }
 
+    /** 知识库图片与附件根目录，按知识库 ID、文档 ID 分层。 */
+    public static void setKnowledgeUploadDir() {
+        setCustomDir("upload.knowledge", new File(getUploadDir(), "knowledge"));
+    }
+
     /** 临时文件目录。 */
     public static void setTempFileDir() {
         setCustomDir("temp");
@@ -62,7 +68,10 @@ public final class SystemPropertyUtil {
 
     /** 解析 {@code dirName} 目录并写入系统属性 {@code user.dir.<dirName>}（绝对路径，以 / 结尾）。 */
     public static void setCustomDir(String dirName) {
-        File resolved = new File(serviceHome(), dirName);
+        setCustomDir(dirName, new File(serviceHome(), dirName));
+    }
+
+    private static void setCustomDir(String dirName, File resolved) {
         if (!resolved.exists() && !resolved.mkdirs()) {
             log.warn("Failed to create {} directory: {}", dirName, resolved.getAbsolutePath());
         }
@@ -114,6 +123,10 @@ public final class SystemPropertyUtil {
 
     public static String getUploadDir() {
         return System.getProperty("user.dir.upload");
+    }
+
+    public static String getKnowledgeUploadDir() {
+        return System.getProperty("user.dir.upload.knowledge");
     }
 
     /** Service home directory that contains {@code conf}, {@code sql}, {@code data} and so on. */

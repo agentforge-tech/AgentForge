@@ -34,10 +34,6 @@ export function deleteKnowledge(id) {
   return request(KB_BASE + '/' + id, { method: 'DELETE' })
 }
 
-export function batchTransferKnowledge(payload) {
-  return request(KB_BASE + '/batchTransfer', { method: 'POST', body: JSON.stringify(payload) })
-}
-
 export function getKnowledgeOptions() {
   return request(KB_BASE + '/options')
 }
@@ -124,8 +120,18 @@ export function testMilvus() {
   return request(VECTOR_BASE + '/test-milvus', { method: 'POST' })
 }
 
-export function testEmbedding() {
-  return request(VECTOR_BASE + '/test-embedding', { method: 'POST' })
+export function saveEmbeddingConfig(config, clearApiKey = false) {
+  return request(VECTOR_BASE + '/embedding?clearApiKey=' + clearApiKey, {
+    method: 'POST', body: JSON.stringify(config)
+  })
+}
+
+export function testEmbedding(config, clearApiKey = false) {
+  const path = VECTOR_BASE + '/test-embedding'
+  if (!config) return request(path, { method: 'POST' })
+  return request(path + buildQuery({ clearApiKey }), {
+    method: 'POST', body: JSON.stringify(config)
+  })
 }
 
 // ---------- 语雀 ----------

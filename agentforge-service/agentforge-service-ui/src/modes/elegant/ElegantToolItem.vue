@@ -1,7 +1,9 @@
 <template>
   <div class="elegant-tool" :class="{ done: part.isFinish }">
     <div class="elegant-tool-head" @click="open = !open">
-      <svg v-if="part.isFinish" class="elegant-tool-icon elegant-tool-wrench" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <i v-if="!part.isFinish" class="elegant-tool-icon el-icon-loading" aria-hidden="true"></i>
+      <i v-else-if="knowledgeTool" class="elegant-tool-icon" :class="knowledgeTool.icon" aria-hidden="true"></i>
+      <svg v-else class="elegant-tool-icon elegant-tool-wrench" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path
           d="M14.7 6.3a4.1 4.1 0 0 0-5.1 5.1L3.5 17.5a2.1 2.1 0 0 0 3 3l6.1-6.1a4.1 4.1 0 0 0 5.1-5.1l-2.5 2.5-3-3 2.5-2.5Z"
           stroke="currentColor"
@@ -10,8 +12,7 @@
           stroke-linejoin="round"
         />
       </svg>
-      <i v-else class="elegant-tool-icon el-icon-loading"></i>
-      <span class="elegant-tool-name">{{ part.toolName }}</span>
+      <span class="elegant-tool-name" :title="knowledgeTool ? part.toolName : null">{{ knowledgeTool ? knowledgeTool.label : part.toolName }}</span>
       <span v-if="thought" class="elegant-tool-thought" :title="thought">{{ thought }}</span>
       <span v-if="part.isFinish && durationText" class="elegant-tool-dur">（{{ durationText }}）</span>
       <i class="el-icon-arrow-down elegant-tool-arrow" :class="{ open }"></i>
@@ -30,6 +31,12 @@
 
 <script>
 const THOUGHT_PARAMETER_NAME = '__thought'
+const KNOWLEDGE_TOOLS = new Map([
+  ['searchKnowledgeDocuments', { label: '检索知识库文档', icon: 'el-icon-search' }],
+  ['queryDocumentsDetail', { label: '读取文档正文', icon: 'el-icon-document' }],
+  ['queryDocumentDetailByVisitUrl', { label: '通过链接读取文档', icon: 'el-icon-link' }],
+  ['browseKnowledgeDirectory', { label: '浏览知识库目录', icon: 'el-icon-folder-opened' }]
+])
 
 export default {
   name: 'ElegantToolItem',
@@ -40,6 +47,9 @@ export default {
     return { open: false }
   },
   computed: {
+    knowledgeTool() {
+      return KNOWLEDGE_TOOLS.get(this.part.toolName)
+    },
     thought() {
       const params = this.parseInputParams(this.part.inputParams)
       if (!params || typeof params !== 'object' || Array.isArray(params)) return ''

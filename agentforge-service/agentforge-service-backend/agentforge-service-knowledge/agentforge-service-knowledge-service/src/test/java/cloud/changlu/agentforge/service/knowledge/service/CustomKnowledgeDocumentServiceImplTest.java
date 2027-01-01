@@ -12,11 +12,11 @@ import cloud.changlu.agentforge.service.knowledge.domain.vo.DocumentTreeNodeVo;
 import cloud.changlu.agentforge.service.knowledge.fake.DisabledEmbeddingFactory;
 import cloud.changlu.agentforge.service.knowledge.fake.InMemoryKnowledgeRepositories;
 import cloud.changlu.agentforge.service.knowledge.fake.ToggleableVectorConfigService;
-import cloud.changlu.agentforge.service.knowledge.service.impl.CustomKnowledgeDocumentServiceImpl;
 import cloud.changlu.agentforge.service.knowledge.service.impl.KnowledgeBaseServiceImpl;
 import cloud.changlu.agentforge.service.knowledge.service.impl.KnowledgeDocumentServiceImpl;
-import cloud.changlu.agentforge.service.knowledge.service.impl.YuqueSyncServiceImpl;
-import cloud.changlu.agentforge.service.knowledge.yuque.YuqueClient;
+import cloud.changlu.agentforge.service.knowledge.source.custom.service.CustomKnowledgeDocumentServiceImpl;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.YuqueClient;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.service.YuqueSyncServiceImpl;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -103,6 +103,12 @@ public class CustomKnowledgeDocumentServiceImplTest {
         CustomKnowledgeDocumentDetailVo doc = service.addDocument(docReq);
         assertNotNull(doc.getVisitUrl());
         assertTrue(doc.getVisitUrl().contains(doc.getUuid()));
+        assertEquals(doc.getDocumentId(), service.requireDocumentId(kbId, doc.getUuid()));
+        org.junit.Assert.assertThrows(
+                IllegalArgumentException.class,
+                () -> service.requireDocumentId(kbId, dir.getUuid()));
+        org.junit.Assert.assertThrows(
+                IllegalArgumentException.class, () -> service.requireDocumentId(kbId, ""));
 
         List<DocumentTreeNodeVo> tree = service.getDocumentTree(kbId);
         assertEquals(1, tree.size());

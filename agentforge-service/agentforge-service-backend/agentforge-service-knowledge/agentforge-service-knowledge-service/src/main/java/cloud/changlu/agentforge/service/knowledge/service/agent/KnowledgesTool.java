@@ -43,7 +43,6 @@ public class KnowledgesTool {
     private static final int MAX_HITS = 20;
     private static final int DOCUMENT_CONTENT_LIMIT = 100_000_000;
 
-    private final List<Long> knowledgeIds;
     private final Map<Long, KnowledgeBasePojo> knowledgeBases =
             new LinkedHashMap<Long, KnowledgeBasePojo>();
     private final KnowledgeBaseMapper knowledgeBaseMapper;
@@ -57,13 +56,17 @@ public class KnowledgesTool {
             KnowledgeDocumentMapper knowledgeDocumentMapper,
             KnowledgeVectorConfigService vectorConfigService,
             KnowledgeEmbeddingFactory embeddingFactory) {
-        this.knowledgeIds =
-                knowledgeIds == null ? new ArrayList<Long>() : new ArrayList<Long>(knowledgeIds);
         this.knowledgeBaseMapper = knowledgeBaseMapper;
         this.knowledgeDocumentMapper = knowledgeDocumentMapper;
         this.vectorConfigService = vectorConfigService;
         this.embeddingFactory = embeddingFactory;
-        for (Long knowledgeId : this.knowledgeIds) {
+        if (CollectionUtils.isEmpty(knowledgeIds)) {
+            return;
+        }
+        for (Long knowledgeId : knowledgeIds) {
+            if (knowledgeId == null || knowledgeBases.containsKey(knowledgeId)) {
+                continue;
+            }
             try {
                 KnowledgeBasePojo pojo = knowledgeBaseMapper.selectById(knowledgeId);
                 if (pojo != null) {
@@ -109,6 +112,7 @@ public class KnowledgesTool {
     public KnowledgeSearchVo searchKnowledgeDocuments(
             @P(value = "知识库ID，必须从可用知识库中选择", required = true) Long knowledgeId,
             @P(value = "搜索关键词，需包含文档名称或核心内容描述", required = true) String question) {
+        long start = System.nanoTime();
         KnowledgeSearchVo result = new KnowledgeSearchVo();
         result.setQuestion(question);
         if (!StringUtils.hasText(question)) {
@@ -186,6 +190,14 @@ public class KnowledgesTool {
                                 hit1.getId() == null ? 0L : hit1.getId());
                     });
             result.setHits(hits);
+            LOGGER.info(
+                    "[knowledge-{}] 文档搜索: 向量片段={}, 向量文档={}, 关键词候选={}, 最终返回={}, 耗时={}ms",
+                    knowledgeId,
+                    vectorMatches.size(),
+                    vectorMatchedDocIds.size(),
+                    keywordDocuments == null ? 0 : keywordDocuments.size(),
+                    hits.size(),
+                    (System.nanoTime() - start) / 1_000_000L);
             return result;
         } catch (Exception e) {
             LOGGER.error("searchKnowledgeDocuments error, knowledgeId={}", knowledgeId, e);
@@ -296,19 +308,23 @@ public class KnowledgesTool {
             value = "根据文档访问链接visitUrl查询文档详细信息，仅返回当前可访问知识库中匹配的文档。")
     public DocumentDetailVo queryDocumentDetailByVisitUrl(
             @P(value = "文档访问链接visitUrl，需传入完整链接并精确匹配", required = true) String visitUrl) {
-        if (!StringUtils.hasText(visitUrl) || CollectionUtils.isEmpty(knowledgeIds)) {
+        if (!StringUtils.hasText(visitUrl) || knowledgeBases.isEmpty()) {
             return new DocumentDetailVo(
                     "当前可访问知识库中暂无检索到该 visitUrl 对应文档",
                     Collections.<DocumentDetailVo.DocumentContent>emptyList());
         }
         List<KnowledgeDocumentPojo> matched = new ArrayList<KnowledgeDocumentPojo>();
-        for (Long knowledgeId : knowledgeIds) {
+        for (Long knowledgeId : knowledgeBases.keySet()) {
             String matchValue = resolveVisitUrlMatchValue(knowledgeId, visitUrl);
             List<KnowledgeDocumentPojo> docs =
                     knowledgeDocumentMapper.selectDocumentDetailsByVisitUrl(
                             matchValue, knowledgeId);
             if (!CollectionUtils.isEmpty(docs)) {
-                matched.addAll(docs);
+                for (KnowledgeDocumentPojo doc : docs) {
+                    if (knowledgeId.equals(doc.getKnowledgeBaseId())) {
+                        matched.add(doc);
+                    }
+                }
             }
         }
         if (CollectionUtils.isEmpty(matched)) {
@@ -448,14 +464,10 @@ public class KnowledgesTool {
 
     /** 合并系统提示词：注入可用知识库列表与工具使用说明。 */
     public String combineSystemPrompt(String systemPrompt) {
-        Map<Long, String> names = new LinkedHashMap<Long, String>();
-        for (Map.Entry<Long, KnowledgeBasePojo> entry : knowledgeBases.entrySet()) {
-            names.put(entry.getKey(), entry.getValue().getName());
-        }
-        return combineSystemPrompt(systemPrompt, names);
+        return combineSystemPrompt(systemPrompt, getAvailableKnowledgeBases());
     }
 
-    /** 静态版本，便于 Agent 装配层无需构造工具实例也能拼装提示词。 */
+    /** 兼容仅提供 ID 的调用方；Agent 装配使用实例方法获取真实库名。 */
     public static String combineSystemPrompt(String systemPrompt, List<Long> knowledgeIds) {
         Map<Long, String> names = new LinkedHashMap<Long, String>();
         if (knowledgeIds != null) {

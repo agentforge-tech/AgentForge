@@ -8,7 +8,7 @@ import cloud.changlu.agentforge.service.knowledge.domain.req.CustomKnowledgeDocu
 import cloud.changlu.agentforge.service.knowledge.domain.vo.CustomKnowledgeDocumentDetailVo;
 import cloud.changlu.agentforge.service.knowledge.domain.vo.CustomKnowledgeDocumentSearchVo;
 import cloud.changlu.agentforge.service.knowledge.domain.vo.DocumentTreeNodeVo;
-import cloud.changlu.agentforge.service.knowledge.service.impl.CustomKnowledgeDocumentServiceImpl;
+import cloud.changlu.agentforge.service.knowledge.source.custom.service.CustomKnowledgeDocumentService;
 
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,10 +32,9 @@ import java.util.List;
 @CrossOrigin
 public class KnowledgeCustomDocumentController {
 
-    private final CustomKnowledgeDocumentServiceImpl customDocumentService;
+    private final CustomKnowledgeDocumentService customDocumentService;
 
-    public KnowledgeCustomDocumentController(
-            CustomKnowledgeDocumentServiceImpl customDocumentService) {
+    public KnowledgeCustomDocumentController(CustomKnowledgeDocumentService customDocumentService) {
         this.customDocumentService = customDocumentService;
     }
 

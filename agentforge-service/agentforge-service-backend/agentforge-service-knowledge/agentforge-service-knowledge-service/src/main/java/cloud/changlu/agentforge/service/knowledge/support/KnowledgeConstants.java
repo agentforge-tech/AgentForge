@@ -16,8 +16,8 @@ public final class KnowledgeConstants {
     /** Milvus 配置持久化配置键 */
     public static final String CONFIG_KEY_MILVUS_CONFIG = "knowledge_milvus_config";
 
-    /** 系统内置 Embedding 模型名称 */
-    public static final String SYSTEM_EMBEDDING_MODEL_NAME = "系统内置embedding模型";
+    /** 知识库 Embedding 模型持久化配置键 */
+    public static final String CONFIG_KEY_EMBEDDING = "knowledge_embedding_config";
 
     public static final String META_KNOWLEDGE_ID = "knowledge_id";
     public static final String META_DOCUMENT_ID = "document_id";

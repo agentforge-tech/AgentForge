@@ -11,118 +11,107 @@
           <span class="af-crumb__sep">/</span>
           <span class="af-crumb__current">知识库配置</span>
         </div>
-        <div class="af-topbar__actions">
-          <el-button icon="el-icon-refresh" :loading="loading" @click="loadConfig">刷新配置</el-button>
-          <el-button type="primary" icon="el-icon-s-promotion" :loading="testingAll" @click="quickTest">快速测试</el-button>
-        </div>
+        <el-button icon="el-icon-refresh" :loading="knowledgeConfigLoading" @click="loadConfig">刷新配置</el-button>
       </header>
-
       <section class="af-content">
-        <div class="af-content__inner knowledge-settings">
-          <div class="af-page-head">
-            <div class="af-page-head__text">
-              <h1 class="af-page-head__title">知识库配置</h1>
-              <p class="af-page-head__desc">完成三步配置后，知识库即可使用 Embedding 向量化和 Milvus 混合检索能力。</p>
-            </div>
-            <el-tag :type="enabled ? 'success' : 'info'" effect="plain">
-              {{ enabled ? '向量能力已开启' : '向量能力已关闭' }}
-            </el-tag>
+    <div class="knowledge-config-layout" v-loading="knowledgeConfigLoading">
+      <div class="system-config-panel knowledge-vector-panel">
+        <div class="panel-header">
+          <div>
+            <h3>知识库向量化支持</h3>
+            <span>默认关闭；开启后文档同步和知识库查询将使用 Milvus 与知识库 Embedding 模型</span>
           </div>
+        </div>
 
-          <el-steps :active="step" finish-status="success" align-center class="knowledge-steps">
-            <el-step title="开启向量能力" description="启用 Embedding 与检索" />
-            <el-step title="配置 Milvus" description="设置向量数据库连接" />
-            <el-step title="测试并保存" description="验证服务连通性" />
-          </el-steps>
+        <div class="knowledge-step">
+          <div class="knowledge-step__index">1</div>
+          <div class="knowledge-step__content">
+            <div class="config-item__label">是否开启知识库向量化支持</div>
+            <div class="config-item__desc">关闭时，文档同步、删除、补偿任务和查询都会省略 Milvus。</div>
+            <div class="knowledge-step__actions">
+              <el-switch v-model="knowledgeVectorEnabled" active-text="开启" inactive-text="关闭" />
+              <el-button type="primary" :loading="savingKnowledgeVectorEnabled" @click="saveKnowledgeVectorEnabled">保存开关</el-button>
+            </div>
+          </div>
+        </div>
 
-          <div v-loading="loading" class="knowledge-settings__body">
-            <el-card v-show="step === 0" shadow="never" class="knowledge-settings__card">
-              <div class="settings-card-title">第一步：开启向量能力</div>
-              <div class="settings-card-desc">开启后，自定义知识库和语雀知识库可以执行文档向量化，并通过向量检索和关键词检索进行混合召回。</div>
-              <div class="settings-switch-row">
-                <div>
-                  <div class="settings-switch-row__title">知识库向量化</div>
-                  <div class="settings-switch-row__desc">Embedding 模型由宿主模型注册配置提供，Milvus 用于保存文档向量。</div>
-                </div>
-                <el-switch v-model="enabled" active-text="已开启" inactive-text="已关闭" />
-              </div>
-              <el-alert title="建议先配置 Embedding 模型，再开启向量能力。没有可用 Embedding 模型时，知识库仍可保存文档，但无法完成向量化。" type="info" :closable="false" show-icon />
-            </el-card>
-
-            <el-card v-show="step === 1" shadow="never" class="knowledge-settings__card">
-              <div class="settings-card-title">第二步：配置 Milvus</div>
-              <div class="settings-card-desc">填写 Milvus 服务地址和默认集合参数。字段映射保持默认即可，只有使用已有集合时才需要调整。</div>
-              <el-form label-width="132px" class="settings-form" @submit.native.prevent>
+        <template v-if="knowledgeVectorEnabled">
+          <div class="knowledge-step">
+            <div class="knowledge-step__index">2</div>
+            <div class="knowledge-step__content">
+              <div class="config-item__label">Milvus 配置</div>
+              <div class="config-item__desc">首次启动会从 application.yml 读取 Milvus 配置并写入数据库，之后以此处配置为准。</div>
+              <el-form label-position="top" class="knowledge-milvus-form">
                 <el-form-item label="Milvus 地址" required>
-                  <el-input v-model.trim="milvus.uri" placeholder="例如：http://127.0.0.1:19530" />
+                  <el-input v-model.trim="knowledgeMilvusConfig.uri" placeholder="例：http://127.0.0.1:19530" />
                 </el-form-item>
-                <el-form-item label="数据库名称">
-                  <el-input v-model.trim="milvus.databaseName" placeholder="default" />
+                <el-form-item label="默认库" required>
+                  <el-input v-model.trim="knowledgeMilvusConfig.databaseName" placeholder="例：default" />
                 </el-form-item>
                 <el-form-item label="默认集合" required>
-                  <el-input v-model.trim="milvus.collectionName" placeholder="agentforge_knowledge" />
+                  <el-input v-model.trim="knowledgeMilvusConfig.collectionName" placeholder="例：yuque_collection" />
                 </el-form-item>
-                <el-row :gutter="16">
-                  <el-col :span="12">
-                    <el-form-item label="向量维度" required>
-                      <el-input-number v-model="milvus.dimension" :min="1" :max="65536" controls-position="right" style="width: 100%" />
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12">
-                    <el-form-item label="Embedding 批次">
-                      <el-input-number v-model="milvus.embeddingBatchSize" :min="1" :max="1000" controls-position="right" style="width: 100%" />
-                    </el-form-item>
-                  </el-col>
-                </el-row>
-                <el-row :gutter="16">
-                  <el-col :span="12">
-                    <el-form-item label="用户名">
-                      <el-input v-model.trim="milvus.username" placeholder="选填" />
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12">
-                    <el-form-item label="密码">
-                      <el-input v-model="milvus.password" type="password" show-password placeholder="选填" />
-                    </el-form-item>
-                  </el-col>
-                </el-row>
+                <el-form-item label="向量大小" required>
+                  <el-input-number v-model="knowledgeMilvusConfig.dimension" :min="1" :max="65536" controls-position="right" />
+                </el-form-item>
+                <el-form-item label="用户名（可选）">
+                  <el-input v-model.trim="knowledgeMilvusConfig.username" autocomplete="off" />
+                </el-form-item>
+                <el-form-item label="密码（可选）">
+                  <el-input v-model="knowledgeMilvusConfig.password" type="password" show-password autocomplete="new-password" />
+                </el-form-item>
               </el-form>
-              <el-collapse class="settings-advanced">
-                <el-collapse-item title="高级字段映射" name="mapping">
-                  <el-form label-width="132px" class="settings-form">
-                    <el-form-item label="ID 字段"><el-input v-model.trim="milvus.idFieldName" placeholder="id" /></el-form-item>
-                    <el-form-item label="文本字段"><el-input v-model.trim="milvus.textFieldName" placeholder="text" /></el-form-item>
-                    <el-form-item label="元数据字段"><el-input v-model.trim="milvus.metadataFieldName" placeholder="metadata" /></el-form-item>
-                    <el-form-item label="向量字段"><el-input v-model.trim="milvus.vectorFieldName" placeholder="vector" /></el-form-item>
-                  </el-form>
-                </el-collapse-item>
-              </el-collapse>
-            </el-card>
-
-            <el-card v-show="step === 2" shadow="never" class="knowledge-settings__card">
-              <div class="settings-card-title">第三步：测试并保存</div>
-              <div class="settings-card-desc">先保存当前配置，再测试 Milvus 和 Embedding 服务。测试结果会显示在下方。</div>
-              <div class="settings-summary">
-                <div class="settings-summary__item"><span>向量能力</span><b>{{ enabled ? '开启' : '关闭' }}</b></div>
-                <div class="settings-summary__item"><span>Milvus 地址</span><b>{{ milvus.uri || '未填写' }}</b></div>
-                <div class="settings-summary__item"><span>数据库 / 集合</span><b>{{ milvus.databaseName || 'default' }} / {{ milvus.collectionName || '未填写' }}</b></div>
-                <div class="settings-summary__item"><span>向量维度</span><b>{{ milvus.dimension || '未填写' }}</b></div>
+              <div class="knowledge-step__actions">
+                <el-button type="primary" :loading="savingKnowledgeMilvusConfig" @click="saveKnowledgeMilvusConfig()">保存 Milvus 配置</el-button>
+                <el-button :loading="testingMilvus" @click="runMilvusTest">测试 Milvus</el-button>
               </div>
-              <el-alert v-if="testMessage" :title="testMessage" :type="testSuccess ? 'success' : 'error'" :closable="false" show-icon />
-              <div class="settings-test-actions">
-                <el-button :loading="testingMilvus" @click="test('milvus')">测试 Milvus</el-button>
-                <el-button :loading="testingEmbedding" @click="test('embedding')">测试 Embedding</el-button>
-                <el-button type="primary" :loading="saving" @click="save">保存全部配置</el-button>
-              </div>
-            </el-card>
+            </div>
           </div>
 
-          <div class="knowledge-settings__footer">
-            <el-button :disabled="step === 0 || loading || saving" @click="previousStep">上一步</el-button>
-            <el-button v-if="step < 2" type="primary" :disabled="loading" @click="nextStep">下一步</el-button>
-            <el-button v-else type="primary" :loading="saving" @click="save">保存配置</el-button>
+          <div class="knowledge-step">
+            <div class="knowledge-step__index">3</div>
+            <div class="knowledge-step__content">
+              <div class="config-item__label">Embedding 模型配置</div>
+              <div class="config-item__desc">测试使用当前表单，仅验证模型能否生成向量，不保存配置。向量维度与 Milvus 是否一致，可在一键测试中检查。切换模型后请重新生成已有文档的向量。</div>
+              <el-form label-position="top" class="knowledge-milvus-form">
+                <el-form-item label="模型协议" required>
+                  <el-select v-model="embedding.provider" style="width: 100%" @change="changeProtocol">
+                    <el-option v-for="item in protocols" :key="item.value" :label="item.label" :value="item.value" />
+                  </el-select>
+                </el-form-item>
+                <el-form-item label="模型 ID" required>
+                  <el-input v-model.trim="embedding.modelName" :placeholder="protocol.example" />
+                </el-form-item>
+                <el-form-item label="服务地址（Base URL）" required>
+                  <el-input v-model.trim="embedding.url" :placeholder="protocol.url" />
+                </el-form-item>
+                <el-form-item label="API Key">
+                  <el-input v-model.trim="embedding.apiKey" type="password" show-password autocomplete="new-password"
+                    :disabled="clearApiKey" :placeholder="hasApiKey ? '已配置，留空保留原密钥' : '无需鉴权时可留空'" />
+                  <el-checkbox v-if="hasApiKey" v-model="clearApiKey">清除已保存的密钥</el-checkbox>
+                </el-form-item>
+                <el-form-item label="Embedding 请求批次大小" required>
+                  <el-input-number v-model="embedding.batchSize" :min="1" :max="1000" :step="1" step-strictly controls-position="right" />
+                  <div class="config-item__desc">单次提交给 Embedding 服务的文本片段数，默认 10；请根据模型服务的批次上限调整。</div>
+                </el-form-item>
+              </el-form>
+              <div class="knowledge-step__actions">
+                <el-button type="primary" :loading="savingEmbedding" @click="saveEmbedding">保存 Embedding 配置</el-button>
+                <el-button :loading="testingEmbedding" @click="runEmbeddingTest">测试 Embedding 模型配置</el-button>
+              </div>
+            </div>
           </div>
-        </div>
+
+          <div class="knowledge-test-all">
+            <div>
+              <div class="config-item__label">一键测试</div>
+              <div class="config-item__desc">保存当前 Milvus 和 Embedding 配置，验证连接和向量维度。</div>
+            </div>
+            <el-button type="success" icon="el-icon-connection" :loading="testingAll" @click="runAllKnowledgeTests">一键测试全部配置</el-button>
+          </div>
+        </template>
+      </div>
+    </div>
       </section>
     </main>
   </div>
@@ -130,12 +119,19 @@
 
 <script>
 import AppSidebar from '../../components/AppSidebar.vue'
-import { getVectorConfig, saveMilvusConfig, setVectorEnabled, testEmbedding, testMilvus } from '../../api/knowledge'
+import {getVectorConfig, setVectorEnabled, saveMilvusConfig, saveEmbeddingConfig, testMilvus, testEmbedding} from '../../api/knowledge'
 
-const defaultMilvus = () => ({
+const protocols = [
+  { value: 1, label: 'OpenAI 兼容', url: 'https://api.openai.com/v1', example: 'text-embedding-3-small' },
+  { value: 4, label: 'DashScope（阿里云百炼）', url: 'https://dashscope.aliyuncs.com/compatible-mode/v1', example: 'text-embedding-v3' },
+  { value: 5, label: 'Xinference', url: 'http://127.0.0.1:9997/v1', example: '输入已部署模型的 UID' }
+]
+const newEmbedding = () => ({ provider: 1, url: '', modelName: '', apiKey: '', batchSize: 10 })
+
+const createDefaultKnowledgeMilvusConfig = () => ({
   uri: '',
   databaseName: 'default',
-  collectionName: 'agentforge_knowledge',
+  collectionName: 'yuque_collection',
   dimension: 1024,
   embeddingBatchSize: 10,
   username: '',
@@ -148,127 +144,252 @@ const defaultMilvus = () => ({
 })
 
 export default {
-  name: 'KnowledgeSettingsPage',
-  components: { AppSidebar },
+  components: {AppSidebar},
   data() {
     return {
       navOpen: false,
-      loading: false,
-      saving: false,
+      protocols,
+      embedding: newEmbedding(),
+      hasApiKey: false,
+      clearApiKey: false,
+      savingEmbedding: false,
+      knowledgeConfigLoading: false,
+      knowledgeVectorEnabled: false,
+      knowledgeMilvusConfig: createDefaultKnowledgeMilvusConfig(),
+      savingKnowledgeVectorEnabled: false,
+      savingKnowledgeMilvusConfig: false,
       testingAll: false,
       testingMilvus: false,
-      testingEmbedding: false,
-      step: 0,
-      enabled: false,
-      milvus: defaultMilvus(),
-      testMessage: '',
-      testSuccess: false
+      testingEmbedding: false
     }
   },
-  created() {
-    this.loadConfig()
+  created() { this.loadConfig() },
+  computed: {
+    protocol() {
+      return protocols.find(item => item.value === this.embedding.provider) || protocols[0]
+    }
   },
   methods: {
-    async loadConfig() {
-      this.loading = true
-      try {
-        const data = await getVectorConfig()
-        this.enabled = Boolean(data && data.enabled)
-        this.milvus = { ...defaultMilvus(), ...((data && data.milvusConfig) || {}) }
-      } catch (e) {
-        this.$message.error('加载知识库配置失败：' + e.message)
-      } finally {
-        this.loading = false
-      }
+    changeProtocol(value) {
+      this.embedding = { ...newEmbedding(), provider: value, url: this.protocol.url }
+      this.clearApiKey = false
     },
-    nextStep() {
-      if (this.step === 1 && !this.validateMilvus()) return
-      this.step = Math.min(2, this.step + 1)
+    async persistEmbedding() {
+      const saved = await saveEmbeddingConfig(this.embedding, this.clearApiKey)
+      this.hasApiKey = saved.hasEmbeddingApiKey
+      this.embedding.apiKey = ''
+      this.clearApiKey = false
     },
-    previousStep() {
-      this.step = Math.max(0, this.step - 1)
+    saveEmbedding() {
+      if (!this.validateEmbedding()) return
+      return this.perform('savingEmbedding', async () => {
+        await this.persistEmbedding()
+        this.$message.success('Embedding 配置已保存')
+      })
     },
-    validateMilvus() {
-      if (!this.milvus.uri) {
-        this.$message.warning('请输入 Milvus 地址')
-        return false
-      }
-      if (!this.milvus.collectionName) {
-        this.$message.warning('请输入默认集合名称')
-        return false
-      }
-      if (!this.milvus.dimension || this.milvus.dimension < 1) {
-        this.$message.warning('请输入有效的向量维度')
+    validateKnowledgeMilvusConfig() {
+      if (!this.knowledgeMilvusConfig.uri || !this.knowledgeMilvusConfig.databaseName || !this.knowledgeMilvusConfig.collectionName || !this.knowledgeMilvusConfig.dimension) {
+        this.$message.warning('请填写 Milvus 地址、默认库、默认集合和向量大小')
         return false
       }
       return true
     },
-    async save() {
-      if (!this.validateMilvus()) return
-      this.saving = true
-      try {
-        await setVectorEnabled(this.enabled)
-        await saveMilvusConfig(this.milvus)
-        this.$message.success('知识库配置已保存')
-        this.testMessage = '配置已保存，可以开始连通性测试。'
-        this.testSuccess = true
-        return true
-      } catch (e) {
-        this.$message.error('保存知识库配置失败：' + e.message)
+    validateEmbedding() {
+      if (!this.embedding.modelName || !this.embedding.url) {
+        this.$message.warning('请填写 Embedding 模型 ID 和服务地址')
         return false
+      }
+      const batchSize = Number(this.embedding.batchSize)
+      if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 1000) {
+        this.$message.warning('Embedding 请求批次大小必须是 1 到 1000 之间的整数')
+        return false
+      }
+      return true
+    },
+    async perform(flag, action) {
+      if (this[flag]) return
+      this[flag] = true
+      try {
+        await action()
+      } catch (error) {
+        this.$message.error(error.message || '操作失败')
       } finally {
-        this.saving = false
+        this[flag] = false
       }
     },
-    async test(type) {
-      if (type === 'milvus') this.testingMilvus = true
-      else this.testingEmbedding = true
-      try {
-        const result = type === 'milvus' ? await testMilvus() : await testEmbedding()
-        this.testSuccess = Boolean(result && result.success)
-        this.testMessage = (result && result.message) || (this.testSuccess ? '测试通过' : '测试未通过')
-      } catch (e) {
-        this.testSuccess = false
-        this.testMessage = '测试失败：' + e.message
-      } finally {
-        this.testingMilvus = false
-        this.testingEmbedding = false
-      }
+    loadConfig() {
+      return this.perform('knowledgeConfigLoading', async () => {
+        const config = await getVectorConfig()
+        this.knowledgeVectorEnabled = config.enabled
+        this.embedding = { ...newEmbedding(), batchSize: config.milvusConfig?.embeddingBatchSize || 10, ...config.embeddingConfig, apiKey: '' }
+        this.hasApiKey = config.hasEmbeddingApiKey
+        this.clearApiKey = false
+        this.knowledgeMilvusConfig = {...createDefaultKnowledgeMilvusConfig(), ...config.milvusConfig}
+      })
     },
-    async quickTest() {
-      if (!this.validateMilvus()) return
-      this.testingAll = true
-      try {
-        const saved = await this.save()
-        if (!saved) return
-        await this.test('milvus')
-        if (this.testSuccess) await this.test('embedding')
-      } finally {
-        this.testingAll = false
-      }
+    saveKnowledgeVectorEnabled() {
+      const enabled = this.knowledgeVectorEnabled
+      if (enabled && (!this.validateKnowledgeMilvusConfig() || !this.validateEmbedding())) return
+      return this.perform('savingKnowledgeVectorEnabled', async () => {
+        if (enabled) {
+          await saveMilvusConfig(this.knowledgeMilvusConfig)
+          await this.persistEmbedding()
+        }
+        await setVectorEnabled(enabled)
+        this.$message.success('向量化开关已保存')
+      })
+    },
+    saveKnowledgeMilvusConfig() {
+      if (!this.validateKnowledgeMilvusConfig()) return
+      return this.perform('savingKnowledgeMilvusConfig', async () => {
+        await saveMilvusConfig(this.knowledgeMilvusConfig)
+        this.$message.success('Milvus 配置已保存')
+      })
+    },
+    async check(test) {
+      const result = await test()
+      if (!result.success) throw new Error(result.message || '连接失败')
+      return result.message
+    },
+    runMilvusTest() {
+      if (!this.validateKnowledgeMilvusConfig()) return
+      return this.perform('testingMilvus', async () => {
+        await saveMilvusConfig(this.knowledgeMilvusConfig)
+        this.$message.success(await this.check(testMilvus) || 'Milvus 连接正常')
+      })
+    },
+    runEmbeddingTest() {
+      if (!this.validateEmbedding()) return
+      return this.perform('testingEmbedding', async () => {
+        const message = await this.check(() => testEmbedding(this.embedding, this.clearApiKey))
+        this.$message.success(message || 'Embedding 模型配置测试通过')
+      })
+    },
+    runAllKnowledgeTests() {
+      if (!this.validateKnowledgeMilvusConfig() || !this.validateEmbedding()) return
+      return this.perform('testingAll', async () => {
+        await saveMilvusConfig(this.knowledgeMilvusConfig)
+        await this.persistEmbedding()
+        const results = await Promise.allSettled([this.check(testMilvus), this.check(testEmbedding)])
+        const errors = results.filter(r => r.status === 'rejected').map(r => r.reason.message)
+        if (errors.length) throw new Error(errors.join('，'))
+        this.$message.success('Milvus 与知识库 Embedding 模型连接均正常')
+      })
     }
   }
 }
 </script>
-
 <style lang="scss" scoped>
-.knowledge-settings { max-width: 1120px; }
-.knowledge-steps { margin: 4px 0 24px; }
-.knowledge-settings__body { min-height: 390px; }
-.knowledge-settings__card { border-radius: 12px; }
-.settings-card-title { font-size: 17px; font-weight: 700; color: #1f2a44; margin-bottom: 8px; }
-.settings-card-desc { color: #74809a; line-height: 1.7; margin-bottom: 24px; }
-.settings-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px; margin-bottom: 20px; border: 1px solid #e7ebf2; border-radius: 10px; background: #fafcff; }
-.settings-switch-row__title { font-weight: 600; color: #27334d; margin-bottom: 5px; }
-.settings-switch-row__desc { color: #8a94a8; font-size: 12px; }
-.settings-form { max-width: 820px; }
-.settings-advanced { margin-top: 8px; }
-.settings-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
-.settings-summary__item { padding: 14px 16px; border: 1px solid #e7ebf2; border-radius: 8px; background: #fafcff; }
-.settings-summary__item span, .settings-summary__item b { display: block; }
-.settings-summary__item span { color: #8a94a8; font-size: 12px; margin-bottom: 5px; }
-.settings-summary__item b { color: #27334d; font-size: 13px; word-break: break-all; }
-.settings-test-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
-.knowledge-settings__footer { display: flex; justify-content: space-between; margin-top: 20px; }
-@media (max-width: 700px) { .settings-summary { grid-template-columns: 1fr; } .settings-test-actions { flex-wrap: wrap; justify-content: flex-start; } }
+.system-config-panel {
+  width: 100%;
+  padding: 24px 28px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #ebeef5;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    color: #1f2937;
+  }
+
+  span {
+    color: #6b7280;
+    font-size: 13px;
+  }
+}
+
+.config-item__label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 6px;
+}
+
+.config-item__desc {
+  font-size: 12px;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+.knowledge-config-layout {
+  max-width: 1080px;
+}
+
+.knowledge-vector-panel {
+  border-color: #dbeafe;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+}
+
+.knowledge-step {
+  display: flex;
+  gap: 16px;
+  padding: 22px 0;
+  border-top: 1px solid #edf2f7;
+}
+
+.knowledge-step__index {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: #409eff;
+  font-weight: 600;
+}
+
+.knowledge-step__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.knowledge-step__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.knowledge-milvus-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+  margin-top: 18px;
+}
+
+.knowledge-test-all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 8px;
+  padding: 20px;
+  border-radius: 12px;
+  background: #f0f9eb;
+  border: 1px solid #c2e7b0;
+}
+
+ .knowledge-step__actions { flex-wrap: wrap; }
+@media (max-width: 1200px) {
+  .knowledge-milvus-form {
+    grid-template-columns: 1fr;
+  }
+
+  .knowledge-test-all {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
 </style>

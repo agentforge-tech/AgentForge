@@ -1,5 +1,8 @@
 package cloud.changlu.agentforge.service.knowledge.service.agent;
 
+import cloud.changlu.agentforge.agent.component.tool.local.LocalToolFactory;
+import cloud.changlu.agentforge.model.chat.message.ToolExecutionRequest;
+import cloud.changlu.agentforge.model.tool.ToolExecutor;
 import cloud.changlu.agentforge.model.tool.spec.ToolSpecification;
 import cloud.changlu.agentforge.model.tool.spec.ToolSpecifications;
 import cloud.changlu.agentforge.service.knowledge.domain.pojo.KnowledgeDocumentPojo;
@@ -13,9 +16,11 @@ import cloud.changlu.agentforge.service.knowledge.service.agent.vo.KnowledgeDire
 import cloud.changlu.agentforge.service.knowledge.service.agent.vo.KnowledgeSearchVo;
 import cloud.changlu.agentforge.service.knowledge.service.impl.KnowledgeBaseServiceImpl;
 import cloud.changlu.agentforge.service.knowledge.service.impl.KnowledgeDocumentServiceImpl;
-import cloud.changlu.agentforge.service.knowledge.service.impl.YuqueSyncServiceImpl;
-import cloud.changlu.agentforge.service.knowledge.yuque.YuqueClient;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.YuqueClient;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.service.YuqueSyncServiceImpl;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -119,6 +124,47 @@ public class KnowledgesToolTest {
                 embeddingFactory);
     }
 
+    private JsonNode executeTool(
+            Map<ToolSpecification, ToolExecutor> tools, String name, String arguments)
+            throws Exception {
+        ToolExecutor executor =
+                tools.entrySet().stream()
+                        .filter(entry -> name.equals(entry.getKey().name()))
+                        .findFirst()
+                        .get()
+                        .getValue();
+        ToolExecutionRequest request =
+                ToolExecutionRequest.builder().id("test").name(name).arguments(arguments).build();
+        JsonNode result = new ObjectMapper().readTree(executor.execute(request, null));
+        assertTrue(name + " 应返回 JSON 对象，实际为 " + result, result.isObject());
+        return result;
+    }
+
+    @Test
+    public void shouldReturnStructuredJsonThroughAgentExecutors() throws Exception {
+        Map<ToolSpecification, ToolExecutor> tools =
+                LocalToolFactory.buildLocalToolsWithThought(
+                        Collections.<Object>singletonList(tool(kbId)), true);
+        String base = "{\"knowledgeId\":" + kbId;
+        JsonNode directory = executeTool(tools, "browseKnowledgeDirectory", base + ",\"depth\":2}");
+        assertEquals("目录1", directory.at("/nodes/0/title").asText());
+        assertEquals(2, directory.at("/nodes/0/children").size());
+        JsonNode search =
+                executeTool(tools, "searchKnowledgeDocuments", base + ",\"question\":\"接口\"}");
+        assertEquals("接口使用手册", search.at("/hits/0/title").asText());
+        JsonNode hit = search.at("/hits/0");
+        JsonNode detail =
+                executeTool(
+                        tools, "queryDocumentsDetail", base + ",\"ids\":[" + hit.get("id") + "]}");
+        assertTrue(detail.at("/documents/0/content").asText().contains("接口调用说明"));
+        JsonNode byUrl =
+                executeTool(
+                        tools,
+                        "queryDocumentDetailByVisitUrl",
+                        "{\"visitUrl\":" + hit.get("visitUrl") + "}");
+        assertEquals(detail.at("/documents/0"), byUrl.at("/documents/0"));
+    }
+
     @Test
     public void shouldExposeExpectedTools() {
         KnowledgesTool tool = tool(kbId);
@@ -204,6 +250,20 @@ public class KnowledgesToolTest {
         assertEquals(1, childPage2.getNodes().size());
         assertFalse(
                 childPage2.getNodes().get(0).getTitle().equals(child.getNodes().get(0).getTitle()));
+    }
+
+    @Test
+    public void shouldUseOnlyLoadedKnowledgeBasesForPromptAndUrlLookup() {
+        insertDoc(9999L, "残留文档", "orphan", null, "DOC", 0);
+        KnowledgesTool tool = tool(kbId, kb2Id, 9999L);
+        String prompt = tool.combineSystemPrompt("基础提示");
+        assertTrue(prompt.contains("知识库ID: " + kbId + ", 名称: 知识库A"));
+        assertTrue(prompt.contains("知识库ID: " + kb2Id + ", 名称: 知识库B"));
+        assertFalse(prompt.contains("9999"));
+        assertTrue(
+                tool.queryDocumentDetailByVisitUrl("/#/knowledge/slug/orphan")
+                        .getDocuments()
+                        .isEmpty());
     }
 
     @Test

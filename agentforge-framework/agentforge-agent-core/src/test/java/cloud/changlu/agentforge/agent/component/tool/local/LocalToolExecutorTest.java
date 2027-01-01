@@ -27,7 +27,24 @@ public class LocalToolExecutorTest {
         SLOW
     }
 
+    public static class ResultNode {
+        public ResultNode parent;
+        public transient String ignored = "hidden";
+
+        public String getTitle() {
+            return "文档\"A";
+        }
+    }
+
     public static class SampleTools {
+
+        @Tool(name = "nested", value = "nested result")
+        public Map<String, List<ResultNode[]>> nested() {
+            ResultNode node = new ResultNode();
+            node.parent = node;
+            return java.util.Collections.singletonMap(
+                    "nodes", java.util.Collections.singletonList(new ResultNode[] {node, node}));
+        }
 
         @Tool(name = "echo", value = "echo a string")
         public String echo(@P("text") String text) {
@@ -72,6 +89,14 @@ public class LocalToolExecutorTest {
         public String boom(@P("msg") String msg) {
             throw new IllegalStateException("boom:" + msg);
         }
+    }
+
+    @Test
+    public void shouldSerializeNestedBeansWithoutExpandingCycles() {
+        String node = "{\"title\":\"文档\\\"A\",\"parent\":null}";
+        assertEquals(
+                "{\"nodes\":[[" + node + "," + node + "]]}",
+                execute(ToolExecutionRequest.from("1", "nested", "{}")));
     }
 
     @Test

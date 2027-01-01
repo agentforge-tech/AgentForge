@@ -1,21 +1,23 @@
 package cloud.changlu.agentforge.service.knowledge.autoconfigure;
 
+import cloud.changlu.agentforge.service.knowledge.controller.KnowledgeArchiveController;
+import cloud.changlu.agentforge.service.knowledge.controller.KnowledgeAssets;
 import cloud.changlu.agentforge.service.knowledge.controller.KnowledgeBaseController;
 import cloud.changlu.agentforge.service.knowledge.controller.KnowledgeCustomDocumentController;
 import cloud.changlu.agentforge.service.knowledge.controller.KnowledgeVectorConfigController;
 import cloud.changlu.agentforge.service.knowledge.controller.YuqueApiController;
 import cloud.changlu.agentforge.service.knowledge.service.KnowledgeDocumentIndexer;
 import cloud.changlu.agentforge.service.knowledge.service.KnowledgeVectorConfigService;
-import cloud.changlu.agentforge.service.knowledge.service.impl.CustomKnowledgeDocumentServiceImpl;
 import cloud.changlu.agentforge.service.knowledge.service.impl.KnowledgeBaseServiceImpl;
 import cloud.changlu.agentforge.service.knowledge.service.impl.KnowledgeDocumentServiceImpl;
-import cloud.changlu.agentforge.service.knowledge.service.impl.YuqueSyncServiceImpl;
+import cloud.changlu.agentforge.service.knowledge.source.custom.service.CustomKnowledgeDocumentServiceImpl;
+import cloud.changlu.agentforge.service.knowledge.source.custom.task.CustomKnowledgeEmbeddingSyncTask;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.YuqueClient;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.service.YuqueSyncServiceImpl;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.task.YuqueIncrementalSyncTask;
 import cloud.changlu.agentforge.service.knowledge.support.KnowledgeMilvusEnvironment;
-import cloud.changlu.agentforge.service.knowledge.task.CustomKnowledgeEmbeddingSyncTask;
 import cloud.changlu.agentforge.service.knowledge.task.KnowledgeVectorConfigInitializer;
-import cloud.changlu.agentforge.service.knowledge.task.YuqueIncrementalSyncTask;
 import cloud.changlu.agentforge.service.knowledge.vector.KnowledgeEmbeddingFactory;
-import cloud.changlu.agentforge.service.knowledge.yuque.YuqueClient;
 
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -24,6 +26,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 /**
  * 知识库模块 Spring Boot 自动装配。
@@ -44,6 +47,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
     KnowledgeBaseServiceImpl.class,
     YuqueClient.class,
     KnowledgeBaseController.class,
+    KnowledgeAssets.class,
+    KnowledgeArchiveController.class,
     KnowledgeCustomDocumentController.class,
     KnowledgeVectorConfigController.class,
     YuqueApiController.class,
@@ -52,6 +57,17 @@ import org.springframework.scheduling.annotation.EnableScheduling;
     YuqueIncrementalSyncTask.class
 })
 public class KnowledgeAutoConfiguration {
+
+    @Bean
+    @ConditionalOnMissingBean(name = "knowledgeSyncExecutor")
+    public ThreadPoolTaskExecutor knowledgeSyncExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setThreadNamePrefix("knowledge-sync-");
+        executor.setCorePoolSize(2);
+        executor.setMaxPoolSize(4);
+        executor.setQueueCapacity(64);
+        return executor;
+    }
 
     /** 默认 Milvus 环境配置，从 application.yml 读取（首次启动写入持久化配置）。 */
     @Bean

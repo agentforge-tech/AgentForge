@@ -45,7 +45,7 @@
           <!-- 模型卡片网格 -->
           <div v-else-if="models.length" class="af-grid">
             <article v-for="m in models" :key="m.id" class="af-model-card">
-              <div class="af-model-card__head">
+              <div class="af-model-card__head" :title="m.name">
                 <span
                   class="af-model-card__avatar"
                   :class="{ 'af-model-card__avatar--logo': modelLogo(m) }"
@@ -60,27 +60,21 @@
                   </div>
                   <div class="af-model-card__provider">{{ m.providerName || '未知协议' }}</div>
                 </div>
+                <time class="model-date" :title="'更新时间：' + formatTime(m.modifyTime || m.createTime)">
+                  {{ formatTime(m.modifyTime || m.createTime, true) }}
+                </time>
               </div>
 
-              <p class="af-model-card__desc">
+              <p class="af-model-card__desc" :title="[m.modelname, m.url].filter(Boolean).join(' · ')">
                 {{ m.modelname }}<template v-if="m.url"> · {{ m.url }}</template>
               </p>
 
               <div class="af-model-card__tags">
                 <span class="af-tag af-tag--brand">{{ m.modelTypeName || modelTypeLabel(m.modelType) }}</span>
-                <span class="af-tag">{{ createTypeLabel(m.createType) }}</span>
-                <span class="af-tag">{{ cardImageLabel(m) }}</span>
-                <span class="af-tag">{{ cardContextLabel(m) }}</span>
+                <span v-for="tag in cardTags(m)" :key="tag" class="af-tag">{{ tag }}</span>
               </div>
 
               <div class="af-model-card__footer">
-                <div class="af-model-card__meta">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M12 7v5l3 2" />
-                  </svg>
-                  <span>{{ formatTime(m.modifyTime || m.createTime) }}</span>
-                </div>
                 <div class="af-model-card__ops">
                   <button class="af-btn af-btn--ghost af-btn--sm" :disabled="testing === m.id" @click="onTestConn(m)">
                     {{ testing === m.id ? '测试中' : '测试连接' }}
@@ -157,9 +151,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="模型类别" required>
-              <el-select v-model.number="form.modelType" placeholder="请选择类别" style="width: 100%">
-                <el-option v-for="t in options.modelTypes" :key="t.value" :label="t.label" :value="t.value" />
-              </el-select>
+              <el-input :value="form.modelType === 1 ? 'Embedding（请在知识库配置中维护）' : 'Chat'" disabled />
             </el-form-item>
           </el-col>
         </el-row>
@@ -430,10 +422,10 @@ export default {
       this.form = this.emptyForm()
       this.advancedOpen = false
       if (this.options.providers.length) this.form.provider = this.options.providers[0].value
-      if (this.options.modelTypes.length) this.form.modelType = this.options.modelTypes[0].value
       this.dialogVisible = true
     },
     async openCopy(model) {
+      if (Number(model.modelType) === 1) return this.$message.warning('Embedding 模型请在知识库配置第 3 步维护')
       if (this.copyingId !== null) return
       this.copyingId = model.id
       try {
@@ -476,6 +468,7 @@ export default {
       return candidate
     },
     async openEdit(model) {
+      if (Number(model.modelType) === 1) return this.$message.warning('Embedding 模型请在知识库配置第 3 步维护')
       if (this.editingId !== null) return
       this.copyFromName = ''
       this.editingId = model.id
@@ -710,25 +703,19 @@ export default {
       const found = this.options.modelTypes.find((t) => t.value === modelType)
       return found ? found.label : '未知'
     },
-    createTypeLabel(createType) {
-      return createType === 0 ? '系统内置' : '用户创建'
+    cardTags(model) {
+      const tags = []
+      if (model.createType === 0) tags.push('系统内置')
+      const { supportsImage, maxInputKTokens } = parseModelParam(model.modelParam)
+      if (typeof supportsImage === 'boolean') tags.push(formatImageSupport(supportsImage))
+      if (maxInputKTokens > 0) tags.push('上下文 ' + formatKTokens(maxInputKTokens))
+      return tags
     },
-    /** 卡片图片能力标签：从 modelParam 解析三态（脏数据按自动处理）。 */
-    cardImageLabel(model) {
-      const parsed = parseModelParam(model && model.modelParam)
-      return '图片·' + formatImageSupport(parsed.supportsImage)
-    },
-    /** 卡片容量标签：显式配置显示具体值，未配置显示自动。 */
-    cardContextLabel(model) {
-      const parsed = parseModelParam(model && model.modelParam)
-      const label = formatKTokens(parsed.maxInputKTokens)
-      return label === '自动' ? '上下文·自动' : '上下文·' + label
-    },
-    formatTime(value) {
+    formatTime(value, dateOnly = false) {
       if (!value) return '—'
       const date = new Date(value)
       if (isNaN(date.getTime())) return '—'
-      return date.toLocaleString('zh-CN', { hour12: false })
+      return dateOnly ? date.toLocaleDateString('zh-CN') : date.toLocaleString('zh-CN', { hour12: false })
     },
     toast(text, isError = false) {
       this.$message({ message: text, type: isError ? 'error' : 'success', duration: 2400 })
@@ -738,6 +725,54 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.af-content { min-height: 0; padding: 14px 18px 12px; }
+.af-content__inner { height: 100%; }
+.af-list-toolbar { flex: none; margin-bottom: 10px; }
+.af-grid {
+  container: model-grid / size;
+  flex: 1;
+  min-height: 0;
+  align-content: start;
+  overflow-y: auto;
+  padding: 4px;
+  gap: 10px;
+}
+.af-pagination {
+  flex: none;
+  padding-top: 10px;
+  .el-pagination { max-width: 100%; overflow-x: auto; }
+}
+.af-model-card {
+  min-width: 0;
+  padding: 10px 12px;
+  &__head { gap: 8px; margin-bottom: 6px; }
+  &__heading { flex: 1; }
+  &__avatar {
+    width: 34px;
+    height: 34px;
+    img { width: 25px; height: 25px; }
+  }
+  &__provider, &__desc {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  &__desc { min-height: 0; margin: 0 0 7px; font-size: 12px; line-height: 18px; }
+  &__tags { gap: 4px; margin-bottom: 8px; }
+  &__footer { padding-top: 7px; justify-content: flex-end; }
+  &__ops .af-btn { padding-inline: 6px; }
+}
+.model-date { flex: none; font-size: 11px; color: #667085; }
+
+@container model-grid (min-height: 550px) {
+  .af-model-card {
+    padding-block: 14px;
+    &__head { margin-bottom: 10px; }
+    &__footer { padding-top: 11px; }
+  }
+}
+
 .af-copy-tip {
   margin: -4px 0 14px;
   padding: 8px 12px;

@@ -2,6 +2,7 @@ package cloud.changlu.agentforge.agent.component.tool.local;
 
 import cloud.changlu.agentforge.agent.component.tool.local.support.LocalToolArgumentConverter;
 import cloud.changlu.agentforge.agent.component.tool.local.support.LocalToolExecutionRequestUtil;
+import cloud.changlu.agentforge.agent.component.tool.local.support.LocalToolResultConverter;
 import cloud.changlu.agentforge.model.chat.message.ToolExecutionRequest;
 import cloud.changlu.agentforge.model.internal.json.Json;
 import cloud.changlu.agentforge.model.tool.P;
@@ -148,7 +149,7 @@ public class LocalToolExecutor implements ToolExecutor {
         } else if (returnType == String.class) {
             return (String) result;
         } else {
-            return Json.stringify(result);
+            return Json.stringify(LocalToolResultConverter.convert(result));
         }
     }
 

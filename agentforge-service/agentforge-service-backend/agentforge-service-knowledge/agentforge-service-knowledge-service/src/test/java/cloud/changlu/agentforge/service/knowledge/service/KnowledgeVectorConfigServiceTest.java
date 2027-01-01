@@ -1,12 +1,17 @@
 package cloud.changlu.agentforge.service.knowledge.service;
 
+import cloud.changlu.agentforge.service.knowledge.domain.config.KnowledgeEmbeddingConfig;
 import cloud.changlu.agentforge.service.knowledge.domain.config.KnowledgeMilvusConfig;
 import cloud.changlu.agentforge.service.knowledge.fake.InMemoryKnowledgeRepositories;
 import cloud.changlu.agentforge.service.knowledge.fake.ToggleableVectorConfigService;
 import cloud.changlu.agentforge.service.knowledge.support.KnowledgeConstants;
 import cloud.changlu.agentforge.service.knowledge.support.KnowledgeMilvusEnvironment;
+import cloud.changlu.agentforge.service.knowledge.vector.EmbeddingModelProvider;
+import cloud.changlu.agentforge.service.knowledge.vector.KnowledgeEmbeddingFactory;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.Test;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -15,6 +20,65 @@ import static org.junit.Assert.fail;
 
 /** {@link KnowledgeVectorConfigService} 校验与持久化行为。 */
 public class KnowledgeVectorConfigServiceTest {
+
+    @Test
+    public void shouldPersistIndependentEmbeddingAndProtectKey() {
+        InMemoryKnowledgeRepositories repos = new InMemoryKnowledgeRepositories();
+        KnowledgeVectorConfigService service =
+                new KnowledgeVectorConfigService(
+                        repos.vectorConfigMapper(), new ObjectMapper(), null, env());
+        KnowledgeEmbeddingConfig config = new KnowledgeEmbeddingConfig();
+        config.provider = 1;
+        config.url = "https://example.org/v1";
+        config.modelName = "example";
+        config.apiKey = "test-only";
+        config.batchSize = 7;
+        service.saveEmbeddingConfig(config, false);
+        service.initializeFromApplicationConfigIfAbsent();
+        assertEquals(7, service.getEmbeddingBatchSize());
+        KnowledgeEmbeddingConfig edited = service.getEmbeddingConfig().withoutSecret();
+        assertEquals(null, edited.apiKey);
+        edited.modelName = "another";
+        service.saveEmbeddingConfig(edited, false);
+        assertEquals("test-only", service.getEmbeddingConfig().apiKey);
+        edited = service.getEmbeddingConfig().withoutSecret();
+        edited.url = "http://localhost:9997/v1";
+        edited.provider = 5;
+        try {
+            service.saveEmbeddingConfig(edited, false);
+            fail("不能将密钥转发到新地址");
+        } catch (IllegalArgumentException expected) {
+            assertEquals("another", service.getEmbeddingConfig().modelName);
+        }
+        service.saveEmbeddingConfig(edited, true);
+        assertEquals(null, service.getEmbeddingConfig().apiKey);
+        edited.provider = 2;
+        try {
+            service.saveEmbeddingConfig(edited, false);
+            fail("不能保存不支持的协议");
+        } catch (IllegalArgumentException expected) {
+            assertEquals(Integer.valueOf(5), service.getEmbeddingConfig().provider);
+        }
+    }
+
+    @Test
+    public void shouldStartWithoutCircularReferencesAndInitializeConfig() {
+        try (AnnotationConfigApplicationContext context =
+                new AnnotationConfigApplicationContext()) {
+            context.setAllowCircularReferences(false);
+            InMemoryKnowledgeRepositories repos = new InMemoryKnowledgeRepositories();
+            context.getBeanFactory().registerSingleton("configMapper", repos.vectorConfigMapper());
+            context.getBeanFactory().registerSingleton("objectMapper", new ObjectMapper());
+            context.getBeanFactory().registerSingleton("environmentConfig", env());
+            context.registerBean(EmbeddingModelProvider.class, () -> () -> null);
+            context.register(KnowledgeVectorConfigService.class, KnowledgeEmbeddingFactory.class);
+            context.refresh();
+
+            context.getBean(KnowledgeVectorConfigService.class)
+                    .initializeFromApplicationConfigIfAbsent();
+            assertEquals(1024, context.getBean(KnowledgeEmbeddingFactory.class).getDimension());
+        }
+    }
 
     private static KnowledgeMilvusEnvironment env() {
         return new KnowledgeMilvusEnvironment() {

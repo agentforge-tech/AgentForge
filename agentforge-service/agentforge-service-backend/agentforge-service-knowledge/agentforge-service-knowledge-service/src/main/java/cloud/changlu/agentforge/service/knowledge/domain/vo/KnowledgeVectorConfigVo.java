@@ -1,5 +1,6 @@
 package cloud.changlu.agentforge.service.knowledge.domain.vo;
 
+import cloud.changlu.agentforge.service.knowledge.domain.config.KnowledgeEmbeddingConfig;
 import cloud.changlu.agentforge.service.knowledge.domain.config.KnowledgeMilvusConfig;
 
 /**
@@ -10,6 +11,8 @@ import cloud.changlu.agentforge.service.knowledge.domain.config.KnowledgeMilvusC
  */
 public class KnowledgeVectorConfigVo {
 
+    public KnowledgeEmbeddingConfig embeddingConfig;
+    public boolean hasEmbeddingApiKey;
     private Boolean enabled;
     private KnowledgeMilvusConfig milvusConfig;
 

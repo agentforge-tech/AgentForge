@@ -189,11 +189,22 @@ public class ReActAgentFactory {
         }
         middlewares.add(agentTraceMiddleware);
         String systemPrompt = standardAgentConfig.getSystemPrompt();
-        boolean knowledgeEnabled = !standardAgentConfig.knowledgeIds().isEmpty();
-        if (knowledgeEnabled) {
-            systemPrompt =
-                    KnowledgesTool.combineSystemPrompt(
-                            systemPrompt, standardAgentConfig.knowledgeIds());
+        KnowledgesTool knowledgesTool = null;
+        if (!standardAgentConfig.knowledgeIds().isEmpty()
+                && knowledgeBaseMapper != null
+                && knowledgeDocumentMapper != null) {
+            knowledgesTool =
+                    new KnowledgesTool(
+                            standardAgentConfig.knowledgeIds(),
+                            knowledgeBaseMapper,
+                            knowledgeDocumentMapper,
+                            knowledgeVectorConfigService,
+                            knowledgeEmbeddingFactory);
+            if (knowledgesTool.getAvailableKnowledgeBases().isEmpty()) {
+                knowledgesTool = null;
+            } else {
+                systemPrompt = knowledgesTool.combineSystemPrompt(systemPrompt);
+            }
         }
         if (todoEnabled) {
             systemPrompt = TodoPlanTool.appendSystemPrompt(systemPrompt);
@@ -210,7 +221,8 @@ public class ReActAgentFactory {
                                 chatMemoryProviderFactory.getChatMemoryProvider(
                                         standardAgentConfig.getChatMemoryConfig()))
                         .middlewares(middlewares)
-                        .toolService(buildToolService(standardAgentConfig, todoEnabled));
+                        .toolService(
+                                buildToolService(standardAgentConfig, todoEnabled, knowledgesTool));
         if (standardAgentConfig.isAskUserEnabled()) {
             // 交互式场景用 DEFAULT：只执行规则，显式 ASK 规则或 ask_user 才产生中断；
             // 无人值守场景（如定时任务）用 DONT_ASK：仅显式 ALLOW 放行，其余直接拒绝，不产生等待人工的 HITL 中断。
@@ -237,19 +249,12 @@ public class ReActAgentFactory {
     }
 
     private ToolService buildToolService(
-            StandardAgentConfig standardAgentConfig, boolean todoEnabled) {
+            StandardAgentConfig standardAgentConfig,
+            boolean todoEnabled,
+            KnowledgesTool knowledgesTool) {
         ToolService toolService = new ToolService();
         // 关联知识库工具（多知识库检索、文档详情、目录浏览）
-        if (!standardAgentConfig.knowledgeIds().isEmpty()
-                && knowledgeBaseMapper != null
-                && knowledgeDocumentMapper != null) {
-            KnowledgesTool knowledgesTool =
-                    new KnowledgesTool(
-                            standardAgentConfig.knowledgeIds(),
-                            knowledgeBaseMapper,
-                            knowledgeDocumentMapper,
-                            knowledgeVectorConfigService,
-                            knowledgeEmbeddingFactory);
+        if (knowledgesTool != null) {
             Map<ToolSpecification, ToolExecutor> knowledgeTools =
                     LocalToolFactory.buildLocalToolsWithThought(
                             Collections.<Object>singletonList(knowledgesTool), true);

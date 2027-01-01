@@ -17,16 +17,17 @@ import cloud.changlu.agentforge.service.knowledge.domain.vo.KnowledgeInfoVo;
 import cloud.changlu.agentforge.service.knowledge.domain.vo.KnowledgeOptionVo;
 import cloud.changlu.agentforge.service.knowledge.service.KnowledgeBaseService;
 import cloud.changlu.agentforge.service.knowledge.service.KnowledgeDocumentIndexer;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.YuqueClient;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.model.YuQueKnowledgeBaseInfo;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.support.YuqueKnowledgeConfig;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.toc.TreeNode;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.client.toc.YuqueTreeBuilder;
+import cloud.changlu.agentforge.service.knowledge.source.yuque.service.YuqueSyncService;
 import cloud.changlu.agentforge.service.knowledge.support.KnowledgeConstants;
 import cloud.changlu.agentforge.service.knowledge.support.KnowledgeDocumentTreeBuilder;
 import cloud.changlu.agentforge.service.knowledge.support.KnowledgeIdGenerator;
 import cloud.changlu.agentforge.service.knowledge.support.KnowledgePageResult;
 import cloud.changlu.agentforge.service.knowledge.vector.KnowledgeEmbeddingFactory;
-import cloud.changlu.agentforge.service.knowledge.yuque.YuqueClient;
-import cloud.changlu.agentforge.service.knowledge.yuque.model.YuQueKnowledgeBaseInfo;
-import cloud.changlu.agentforge.service.knowledge.yuque.support.YuqueKnowledgeConfig;
-import cloud.changlu.agentforge.service.knowledge.yuque.toc.TreeNode;
-import cloud.changlu.agentforge.service.knowledge.yuque.toc.YuqueTreeBuilder;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,11 +37,14 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
@@ -58,8 +62,27 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
     private final KnowledgeDocumentMapper knowledgeDocumentMapper;
     private final KnowledgeYuqueMonitorSyncMapper monitorSyncMapper;
     private final KnowledgeDocumentServiceImpl knowledgeDocumentService;
-    private final YuqueSyncServiceImpl yuqueSyncService;
+    private final YuqueSyncService yuqueSyncService;
     private final YuqueClient yuqueClient;
+
+    // 只缓存远端目录。同步和监控状态每次从本地库重新计算。
+    private static class CachedToc {
+        final YuQueKnowledgeBaseInfo info;
+        final long loadedAt = System.nanoTime();
+
+        CachedToc(YuQueKnowledgeBaseInfo info) {
+            this.info = info;
+        }
+    }
+
+    private final Map<Long, CachedToc> tocCache =
+            Collections.synchronizedMap(
+                    new LinkedHashMap<Long, CachedToc>(16, 0.75f, true) {
+                        @Override
+                        protected boolean removeEldestEntry(Map.Entry<Long, CachedToc> eldest) {
+                            return size() > 64;
+                        }
+                    });
     private final KnowledgeDocumentIndexer documentIndexer;
     private final KnowledgeEmbeddingFactory embeddingFactory;
 
@@ -68,7 +91,7 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
             KnowledgeDocumentMapper knowledgeDocumentMapper,
             KnowledgeYuqueMonitorSyncMapper monitorSyncMapper,
             KnowledgeDocumentServiceImpl knowledgeDocumentService,
-            YuqueSyncServiceImpl yuqueSyncService,
+            YuqueSyncService yuqueSyncService,
             YuqueClient yuqueClient,
             KnowledgeDocumentIndexer documentIndexer,
             KnowledgeEmbeddingFactory embeddingFactory) {
@@ -143,6 +166,7 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
 
     private KnowledgeInfoVo toInfoVo(KnowledgeBasePojo pojo) {
         KnowledgeInfoVo vo = KnowledgeInfoVo.from(pojo);
+        vo.setSourceConfig(null);
         if (KnowledgeEnums.KnowledgeBaseType.YUQUE.getCode().equalsIgnoreCase(pojo.getType())) {
             try {
                 YuqueKnowledgeConfig config = YuqueKnowledgeConfig.fromJson(pojo.getSourceConfig());
@@ -182,6 +206,7 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
                 String url = req.getConfig().get(KnowledgeConstants.YUQUE_CONFIG_URL);
                 String token = req.getConfig().get(KnowledgeConstants.YUQUE_CONFIG_TOKEN);
                 if (YuqueKnowledgeConfig.isMaskedToken(token)) {
+                    if (req.getId() == null) throw new IllegalArgumentException("请输入有效的语雀 Token");
                     // 掩码 token 沿用旧配置
                     if (req.getId() != null) {
                         KnowledgeBasePojo existing = knowledgeBaseMapper.selectById(req.getId());
@@ -189,6 +214,8 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
                             YuqueKnowledgeConfig old =
                                     YuqueKnowledgeConfig.fromJson(existing.getSourceConfig());
                             if (old != null) {
+                                if (!old.getUrl().equals(url))
+                                    throw new IllegalArgumentException("修改语雀地址后请重新输入 Token");
                                 token = old.getToken();
                             }
                         }
@@ -218,6 +245,7 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
                     req.getIsPublic() == null ? existing.getIsPublic() : req.getIsPublic());
             existing.setModifyTime(now);
             knowledgeBaseMapper.update(existing);
+            tocCache.remove(existing.getId());
             return existing.getId();
         }
         if (isKnowledgeBaseExist(req.getTitle().trim())) {
@@ -264,6 +292,7 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
                 LOGGER.warn("删除知识库向量集合失败: {}", pojo.getCollectionName(), e);
             }
         }
+        tocCache.remove(id);
         return knowledgeBaseMapper.deleteById(id);
     }
 
@@ -353,7 +382,7 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
                         vo.setSourceConfig(config.toMaskedJson());
                     }
                 } catch (Exception e) {
-                    vo.setSourceConfig(pojo.getSourceConfig());
+                    vo.setSourceConfig(null);
                 }
             } else {
                 vo.setSourceConfig(pojo.getSourceConfig());
@@ -422,10 +451,16 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
         if (config == null) {
             throw new IllegalArgumentException("语雀知识库配置缺失");
         }
-        YuQueKnowledgeBaseInfo info =
-                yuqueClient.getKnowledgeBaseInfo(config.getUrl(), config.getToken());
+        if (isForce) tocCache.remove(knowledgeBaseId);
+        CachedToc toc = tocCache.get(knowledgeBaseId);
+        if (toc == null || System.nanoTime() - toc.loadedAt >= TimeUnit.MINUTES.toNanos(5)) {
+            toc =
+                    new CachedToc(
+                            yuqueClient.getKnowledgeBaseInfo(config.getUrl(), config.getToken()));
+            tocCache.put(knowledgeBaseId, toc);
+        }
         List<TreeNode> treeNodes =
-                YuqueTreeBuilder.buildKnowledgeTree(info.getTocList(), config.getUrl());
+                YuqueTreeBuilder.buildKnowledgeTree(toc.info.getTocList(), config.getUrl());
 
         Set<String> syncedUuids = new HashSet<String>();
         KnowledgeDocumentPojo query = new KnowledgeDocumentPojo();
